@@ -138,6 +138,7 @@ local function ZoneName(st)
     zoneNames[key] = name
     return name
 end
+MM.ZoneName = ZoneName   -- [1.4.2] TransportTimes.lua names destinations with it
 
 local function DB() return TomoModForeverDB and TomoModForeverDB.mapMarkers end
 
@@ -171,14 +172,28 @@ local function GetPin(canvas)
         p:RegisterForClicks("LeftButtonUp")
         p.tex = p:CreateTexture(nil, "OVERLAY")
         p.tex:SetAllPoints()
-        p:SetScript("OnEnter", function(self)
+        local function Fill(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:AddLine(self.title or "", 1, 0.82, 0)
             if self.sub then GameTooltip:AddLine(self.sub, 0.9, 0.9, 0.9, true) end
+            -- [1.4.2] departure times of a dock (TransportTimes.lua)
+            local TT = TomoMod_TransportTimes
+            if self.dock and TT and TT.AddTooltip then TT.AddTooltip(GameTooltip, self.dock.c, self.dock.x, self.dock.y) end
             GameTooltip:AddLine(T("Clic : point de passage", "Click: set a waypoint"), 0.55, 0.55, 0.55)
             GameTooltip:Show()
+        end
+        p:SetScript("OnEnter", function(self)
+            Fill(self)
+            -- A dock's countdowns tick while hovered.
+            if self.dock then
+                local acc = 0
+                self:SetScript("OnUpdate", function(me, dt)
+                    acc = acc + dt
+                    if acc >= 1 then acc = 0; Fill(me) end
+                end)
+            end
         end)
-        p:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        p:SetScript("OnLeave", function(self) self:SetScript("OnUpdate", nil); GameTooltip:Hide() end)
         p:SetScript("OnClick", function(self)
             local WP = TomoMod_Waypoint
             if WP and WP.NewWaypoint and self.wpMap then
@@ -214,6 +229,7 @@ local function Place(canvas, kind, x, y, title, sub, wpMap, wpX, wpY, atlas)
     p:SetSize(s, s)
     Atlas(p.tex, kind, atlas)
     p.title, p.sub, p.wpMap, p.wpX, p.wpY = title, sub, wpMap, wpX, wpY
+    p.dock = nil
     p:SetFrameLevel(canvas:GetFrameLevel() + 2100)
     p:ClearAllPoints()
     -- Position in canvas units: the pin's own scale undoes the zoom.
@@ -313,6 +329,7 @@ local function DrawTransports(canvas, mapID)
             end
             Place(canvas, d.kind, px, py, TITLES[d.kind] or TITLES.boat,
                 T("Vers : ", "To: ") .. table.concat(names, ", "), mapID, px * 100, py * 100)
+            pins[used].dock = d   -- [1.4.2] for its departure times
         end
     end
 end

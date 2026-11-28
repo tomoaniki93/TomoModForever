@@ -75,6 +75,9 @@
     <Include file="Forever\Fishing.lua" />
     <Include file="Forever\ResourceGlow.lua" />
     <Include file="Forever\MapMarkers.lua" />
+    <!-- 1.4.2: boat, zeppelin and airship departure times -->
+    <Include file="Forever\TransportTimesData.lua" />
+    <Include file="Forever\TransportTimes.lua" />
     <Include file="Forever\EdgeAlerts.lua" />
     <Include file="Forever\Triage.lua" />
     <Include file="Forever\MapRevealData.lua" />

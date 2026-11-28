@@ -145,7 +145,7 @@ TomoMod_Defaults = {
         titleByDifficulty = false,
         showTooltips = true,
         combatAlpha = 1,
-        itemSide = "left",        -- quest item buttons: "left" | "right"
+        itemSide = "auto",        -- quest item buttons: "auto" (side with room, 1.4.2) | "left" | "right"
         scale = 1.0,
         animateProgress = true,   -- [1.3.7] bars glide, objectives flash when they move
         zoneBanner = true,        -- [1.3.7] zone name above the tracker on zone change
@@ -952,6 +952,11 @@ TomoMod_Defaults = {
         fillMode = "drain",       -- drain | fill
         mapTooltip = true,        -- duration in the flight map node tooltip
         position = { point = "TOP", relativePoint = "TOP", x = 0, y = -150 },
+        -- [1.4.2] boats, zeppelins and airships (TransportTimes.lua)
+        transportTimes = true,    -- learn the timetables from rides, times in the map tooltips of docks
+        transportBar   = true,    -- near a dock: a small bar with the next departures
+        transportShare = true,    -- share learnt timetables with the group
+        transportPos   = { point = "TOP", relativePoint = "TOP", x = 0, y = -200 },
     },
 
     cooldownManager = {
@@ -2294,6 +2299,17 @@ local function TomoMod_RunMigrations()
         if TomoMod_Layout and TomoMod_Layout.MigrateAll then
             TomoMod_Layout.MigrateAll(TomoModForeverDB)
         end
+    end
+
+    -- 1.4.2: quest item buttons default to "auto" (the side of the tracker
+    -- with room). "left" was the old default and MergeTables stored it in
+    -- every profile: move it to "auto" once. With the tracker on the right
+    -- that changes nothing; on the left the buttons stop sitting off the
+    -- screen edge. A forced "right" is kept; "left" chosen again sticks.
+    if not done.otItemSideAuto142 then
+        done.otItemSideAuto142 = true
+        local ot = TomoModForeverDB.objectiveTracker
+        if type(ot) == "table" and ot.itemSide == "left" then ot.itemSide = "auto" end
     end
 end
 

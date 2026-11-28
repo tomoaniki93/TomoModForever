@@ -67,6 +67,8 @@ CHANGELOG = {
         highlights = {
             L["wn_142_briefing"],
             L["wn_142_party"],
+            L["wn_142_items"],
+            L["wn_142_boats"],
         },
     },
     {

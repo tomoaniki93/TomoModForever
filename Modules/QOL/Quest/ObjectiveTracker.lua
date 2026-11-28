@@ -86,7 +86,7 @@ local DEFAULTS = {
     titleByDifficulty = false,
     showTooltips = true,
     combatAlpha = 1,
-    itemSide = "left",          -- "left" | "right"
+    itemSide = "auto",          -- "auto" (side with room, 1.4.2) | "left" | "right"
     scale = 1.0,
     animateProgress = true,     -- [1.3.7] bars glide, objectives flash when they move
     zoneBanner = true,          -- [1.3.7] zone name above the tracker on zone change
@@ -1371,8 +1371,22 @@ local function UpdateItemTicker()
 end
 
 -- Out of combat only.
-local function PlaceItemButtons(placements)
+-- [1.4.2] "auto": the buttons go on the side of the tracker that has
+-- room -- left of a tracker on the right half of the screen, right of one
+-- on the left half.
+local function ItemSide()
     local side = Opt("itemSide")
+    if side == "left" or side == "right" then return side end
+    local l, r = root:GetLeft(), root:GetRight()
+    if not (l and r) then return "left" end
+    local cx = (l + r) / 2 * root:GetEffectiveScale()
+    local mid = UIParent:GetWidth() * UIParent:GetEffectiveScale() / 2
+    return cx < mid and "right" or "left"
+end
+OT.ItemSide = ItemSide
+
+local function PlaceItemButtons(placements)
+    local side = ItemSide()
     for i, p in ipairs(placements) do
         local b = GetItemButton(i)
         b:SetAttribute("item", "item:" .. p.item.itemID)
@@ -1967,6 +1981,8 @@ local function CreateMover()
         if InCombatLockdown() then return end
         SavePosition()
         ApplyPosition()
+        -- [1.4.2] "auto" item side: moved across the middle, swap sides.
+        if state.itemsShown > 0 and Opt("itemSide") ~= "left" and Opt("itemSide") ~= "right" then RequestRefresh() end
     end)
     mover:EnableMouseWheel(true)
     function mover:UpdateScaleLabel(scale)

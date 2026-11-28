@@ -185,8 +185,14 @@ local function OnUnit(tooltip)
     if not (db and db.enabled and db.skinning) or tooltip ~= GameTooltip then return end
     if tooltip.IsForbidden and tooltip:IsForbidden() then return end
     local ok, _, unit = pcall(tooltip.GetUnit, tooltip)
-    if not ok or not unit then return end
-    local level = Readable(UnitLevel(unit))
+    if not ok then return end
+    -- [1.4.2] The unit token can be a secret value (world cursor tooltip):
+    -- UnitLevel refuses it from tainted code. Fall back to the mouseover.
+    unit = Readable(unit)
+    if not unit and UnitExists and UnitExists("mouseover") then unit = "mouseover" end
+    if not unit then return end
+    local okL, lvl = pcall(UnitLevel, unit)
+    local level = okL and Readable(lvl) or nil
     if type(level) ~= "number" or level < 1 then return end
     local skinnable = _G.UNIT_SKINNABLE_LEATHER
     if type(skinnable) ~= "string" then return end

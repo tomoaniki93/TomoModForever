@@ -580,9 +580,10 @@ local function BuildObjectiveTrackerTab(parent)
     Check("showTooltips",      L["opt_ot_tooltips"], true)
     Check("showBorder",        L["opt_obj_tracker_border"], true)
     Dropdown("itemSide", L["opt_ot_item_side"], {
+        { value = "auto",  text = L["opt_ot_item_auto"] },   -- [1.4.2]
         { value = "left",  text = L["opt_ot_item_left"] },
         { value = "right", text = L["opt_ot_item_right"] },
-    }, "left")
+    }, "auto")
     Slider("maxHeight",   L["opt_ot_max_height"], 0, 1000, 20, 0)
     Slider("combatAlpha", L["opt_ot_combat_alpha"], 0, 1, 0.05, 1, "%.2f")
 

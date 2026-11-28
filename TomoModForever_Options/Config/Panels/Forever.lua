@@ -360,6 +360,7 @@ K.RegisterPage({
 -- Flight timer
 -- ---------------------------------------------------------------------
 local function FTApply() Call("TomoMod_FlightTimer", "ApplySettings") end
+local function TTApply() Call("TomoMod_TransportTimes", "ApplySettings") end
 
 K.RegisterPage({
     key = "flighttimer",
@@ -395,6 +396,19 @@ K.RegisterPage({
             c:Toggle(T("Durée dans la bulle d'aide de la carte des vols", "Duration in the flight map tooltip"), "flightTimer.mapTooltip", FTApply)
             c:Info(T("« ≈ » : trajet jamais fait en entier, durée estimée à partir des morceaux connus. Pour placer la barre : bouton « Déplacer » en haut de la fenêtre.",
                      "\"≈\": route never flown whole, estimated from known pieces. To place the bar: \"Move\" button at the top of the window."))
+            c:Done()
+
+            -- [1.4.2] boats, zeppelins and airships
+            c = page:Card(T("Bateaux et zeppelins", "Boats and zeppelins"))
+            c:Info(T("Les horaires de chaque bateau, zeppelin et dirigeable sont dans TMF, mais le moment où ils passent s'apprend : prends un trajet une fois et TMF connaît tous ses départs, pour tous tes personnages. Survole un quai sur la carte pour voir les prochains départs. /tmfboat les liste.",
+                     "Each boat, zeppelin and airship timetable is in TMF, but when they pass has to be learnt: ride a route once and TMF knows all its departures, for all your characters. Hover a dock on the map to see the next departures. /tmfboat lists them."))
+            c:Toggle(T("Apprendre les horaires et les afficher sur la carte", "Learn the timetables and show them on the map"), "flightTimer.transportTimes", TTApply)
+            c:Toggle(T("Près d'un quai, afficher les prochains départs", "Near a dock, show the next departures"), "flightTimer.transportBar", TTApply,
+                T("Une petite barre qui apparaît quand tu es sur le quai ou sous la tour, et disparaît quand tu t'éloignes. Se déplace avec le bouton Déplacer.",
+                  "A small bar that shows when you stand on the dock or under the tower, and hides when you walk away. Moved with the Move button."))
+            c:Toggle(T("Partager les horaires appris avec le groupe", "Share learnt timetables with the group"), "flightTimer.transportShare", TTApply,
+                T("Les membres du groupe qui ont TMF reçoivent les horaires que tu as appris, et inversement. Les horaires de ShortestPathForever sont aussi lus s'il est installé.",
+                  "Group members running TMF get the timetables you learnt, and the other way round. ShortestPathForever's timetables are read too when it is installed."))
             c:Done()
 
             c = page:Card(T("Temps appris", "Learned times"))

@@ -12,6 +12,20 @@
 #### Objective tracker: party progress
 
 - **Fixed** - The group lines of the quest tooltip only said whether a member had the quest, unless both ran TMF and its addon messages got through. They now read the game's own party progress first (`C_TooltipInfo.GetQuestPartyProgress(questID, true, true)`, what Blizzard's quest tooltip shows): every member's objectives ("Wolf Pelt 3/8"), "Ready to turn in" when all are met, or the game's status line. A member's name line opens their block; colour codes and icons are stripped (`OT.GamePartyProgress`). When the game's lines name no member TMF can match, they are shown as they are. TMF's own exchange (PartyQuests.lua) stays the fallback, then "On this quest" / "Not on it".
+- **Changed** - Quest item buttons: new "Automatic (side with room)" choice, now the default (`itemSide = "auto"`, `OT.ItemSide`): left of the tracker when it sits on the right half of the screen, right of it otherwise. Worked out at each out-of-combat layout, and again after the tracker is dragged. Profiles still on the old default "left" move to "auto" once (`_migrations.otItemSideAuto142`); a forced "right" is kept, and "left" chosen again sticks. Label `opt_ot_item_auto` in the six languages.
+
+#### Boat, zeppelin and airship times
+
+- **New** - Timetable of the 13 routes (`TransportTimesData.lua`, made by `Tools/gen_transport_times.py` from ShortestPathForever's Data/Routes.lua, cjber, GPL-3.0, itself from wago.tools TaxiPathNode build 1.60.1.71139 and the CMaNGOS mangos-classic transport model; credited in the file): loop length, arrival and departure at each stop, and the path frames.
+- **New** - Learning from a ride (`TransportTimes.lua`): every second, outside instances and taxis, the player's world position (`UnitPosition`) moving at 12 yd/s or more is matched to each route's path (40 yd); the moments of the loop it gives, set against the server clock (`GetServerTime` with the `GetTime` fraction), are fitted into one epoch (samples agreeing within 8 s over 30 s at least, 10 samples, the winner 1.25 times ahead of the next route: Menethil's two Auberdine boats share their first leg). Same method as ShortestPathForever, written for TMF. Saved account-wide in `TomoModForeverFlightDB.transport[route] = { epoch, seen, src }` (untouched by "Forget all times"); a chat line the first time a route is learnt. A ride ends after 30 s without moving on a route, or on a loading screen.
+- **New** - Group sharing (prefix `TMFT`, `1A|route|epoch|seen`): a learnt route is sent when found and when refined at the ride's end; everything known from the last 7 days goes out when someone joins; the newest sighting wins. ShortestPathForever's saved timetables (`ShortestPathForeverDB.anchors`) are read when they are newer.
+- **New** - Map: the tooltip of each dock (MapMarkers) lists its departures with a ticking countdown: "docked, leaves in 0:45", "arrives in 2:31", or "time unknown: ride it once"; faction of each route; "~" on a time over a day old (a server restart may have shifted it). `MM.ZoneName` names destinations.
+- **New** - Near a dock (90 yd, not in an instance or on a taxi), a small bar in the flight timer's style lists the departures for your faction with a countdown and a progress line; it hides when you walk away. Movable with Layout mode (Movers entry). `/tmfboat` prints every route, whether it is known, from where (ride, party, spf), how old, and a ride in progress.
+- **New** - Options in Flight timer > Boats and zeppelins: `flightTimer.transportTimes`, `transportBar`, `transportShare` (all on), `transportPos`.
+
+#### Gathering tooltips
+
+- **Fixed** - Hovering a unit in the world raised "bad argument #1 to 'UnitLevel' (Secret values are only allowed during untainted execution)" (`GatherTips.lua`, skinning line): the unit token from `GameTooltip:GetUnit()` can be a secret value there. It is now filtered (`issecretvalue`), "mouseover" is used instead, and `UnitLevel` runs under `pcall`.
 
 #### Version
 
