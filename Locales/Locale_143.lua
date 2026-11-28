@@ -1,4 +1,4 @@
--- TomoModForever 1.4.3: the rares of Forever, your alts' items (Core/WhatsNew.lua, AltItems.lua).
+-- TomoModForever 1.4.3: rares of Forever, alts' items, where to fish, weapons back after fishing, DoT finish (Core/WhatsNew.lua, AltItems.lua, DotKill.lua).
 -- No "+", guillemets or bullets in these strings: the font may not carry them.
 
 TomoMod_RegisterLocale("enUS", {

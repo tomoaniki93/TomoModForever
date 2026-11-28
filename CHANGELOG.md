@@ -36,7 +36,7 @@
 
 #### Version
 
-- **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts, fishing, DoT finish) in the six languages (`Locales\Locale_143.lua`).
+- **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts, where to fish, weapons back after fishing, DoT finish) in the six languages (`Locales\Locale_143.lua`).
 
 ## ####################################
 
