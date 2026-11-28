@@ -863,6 +863,22 @@ TomoMod_Defaults = {
         clickThrough = false,
     },
 
+    -- [1.4.3] Items of your other characters in tooltips (AltItems.lua,
+    -- from TomoSync, without the retail Warband bank). The characters
+    -- themselves live in TomoModForeverAltsDB, account wide.
+    altItems = {
+        enabled   = true,
+        bags      = true,
+        bank      = true,
+        equip     = true,
+        mail      = true,
+        total     = true,
+        current   = true,       -- list the character being played too
+        sameRules = true,       -- only characters of the same ruleset
+        aloneToo  = false,      -- a line even when only you own it
+        maxLines  = 8,
+    },
+
     bagAlert = {
         enabled = true,
         threshold = 90,           -- % of slots used

@@ -535,6 +535,13 @@ R.Define{
 }
 
 R.Define{
+    key = "altItems", label = "mod_altItems", group = "qol",
+    enabledPath = "altItems.enabled",
+    global = "TomoMod_AltItems", applyMode = "setter", apply = "SetEnabled",
+    combatSafe = true,
+}
+
+R.Define{
     key = "questTooltip", label = "mod_questTooltip", group = "qol",
     enabledPath = "questTooltip.enabled",
     global = "TomoMod_QuestTooltip", applyMode = "setter", apply = "SetEnabled",

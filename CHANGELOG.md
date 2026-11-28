@@ -11,9 +11,18 @@
 - **New** - World map (MapMarkers): each zone's rares at RareScanner's best spot (`rareAlert.mapPins`), greyed while dead; hovering one gives level, last seen / killed, respawn, number of spawn points, and draws every spawn point on the map. Click: waypoint.
 - **New** - Settings page Adventure > Rares (alert, sound, chat line, duration, size, example, reset the banner, map pins); the old tab of the legacy QOL panel is removed. `/tmfrare` lists the zone's rares with level, position and state. On by default for new profiles (`rareAlert.enabled`).
 
+#### Alts' items (from TomoSync)
+
+- **New** - `Modules/QOL/Forever/AltItems.lua` (`TomoMod_AltItems`), a Forever rewrite of TomoSync's scanner and tooltip: each character records its carried bags (keyring included), its own bank (`BANK_CONTAINER` and bank bags, or the character bank tabs on a newer client), its equipped gear (ammo slot counted by stack) and its mailbox (read while open). Secret counts are never summed nor saved.
+- **New** - Item tooltips (`TooltipDataProcessor`, `OnTooltipSetItem` fallback): one line per character owning the item, class coloured, with the count and where it is (bags, bank, equipped, mail), then a total; at most `altItems.maxLines` characters. A lone line for the played character is skipped.
+- **New** - Account-wide store `TomoModForeverAltsDB.chars[fullName]` (new SavedVariable): characters keyed by their full Forever name (the first name is shared by alts, the realm text drifts), with class, level, faction, ruleset, gold and items. Only characters of the same ruleset are counted (`altItems.sameRules`), items do not cross rulesets.
+- **New** - Items mailed to one of your characters (`SendMail` post-hook, `MAIL_SEND_SUCCESS`) go into its mail count at once.
+- **Not ported** - TomoSync's Warband (account) bank: retail only, Forever has none; the account bank type is never asked for.
+- **New** - Settings page Adventure > Alts: sources, total line, count me too, same rules only, lines at most, item search (to the chat), list of characters with level, ruleset and gold, total gold, and "Forget this character". `/tmfalts` lists the characters, `/tmfalts <text>` finds an item. On by default (`altItems.enabled`).
+
 #### Version
 
-- **Changed** - Version 1.4.3 in both TOC files; What's new entry for 1.4.3 in the six languages (`Locales\Locale_143.lua`).
+- **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts) in the six languages (`Locales\Locale_143.lua`).
 
 ## ####################################
 

@@ -66,6 +66,7 @@ CHANGELOG = {
         version = "1.4.3",
         highlights = {
             L["wn_143_rares"],
+            L["wn_143_alts"],
         },
     },
     {

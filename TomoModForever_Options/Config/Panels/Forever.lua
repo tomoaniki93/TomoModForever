@@ -1045,6 +1045,84 @@ K.RegisterPage({
 })
 
 -- ---------------------------------------------------------------------
+-- 1.4.3: Items of your other characters (from TomoSync)
+-- ---------------------------------------------------------------------
+local altForget
+
+K.RegisterPage({
+    key = "alts",
+    section = SECTION,
+    label = T("Rerolls", "Alts"),
+    kw = "reroll rerolls alt alts personnage personnages character objet item quantite count sac bag banque bank courrier mail or gold tomosync",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Rerolls", "Alts"),
+                T("Chaque personnage note ce qu'il porte : sacs, banque, équipement et courrier. Au survol d'un objet, l'infobulle dit lesquels de tes personnages l'ont et combien.",
+                  "Each character notes what it holds: bags, bank, gear and mail. Hover an item and the tooltip tells which of your characters own it and how many."))
+
+            local c = page:Card(T("Infobulles", "Tooltips"))
+            ModuleToggle(c, "altItems", T("Montrer les objets de mes personnages", "Show my characters' items"))
+            c:Pair(function(l) l:Toggle(T("Sacs", "Bags"), "altItems.bags") end,
+                   function(r) r:Toggle(T("Banque", "Bank"), "altItems.bank") end)
+            c:Pair(function(l) l:Toggle(T("Équipé", "Equipped"), "altItems.equip") end,
+                   function(r) r:Toggle(T("Courrier", "Mail"), "altItems.mail") end)
+            c:Toggle(T("Ligne de total", "Total line"), "altItems.total")
+            c:Toggle(T("Me compter aussi", "Count me too"), "altItems.current", nil,
+                T("Le personnage joué apparaît dans la liste avec les autres.", "The character being played is listed with the others."))
+            c:Toggle(T("Même règles de royaume seulement", "Same realm rules only"), "altItems.sameRules", nil,
+                T("Les objets ne passent pas d'un type de royaume à l'autre (PvE, PvP, JdR, Hardcore) : seuls les personnages du même type sont comptés.",
+                  "Items do not cross realm types (PvE, PvP, RP, Hardcore): only characters of the same type are counted."))
+            c:Slider(T("Personnages affichés au plus", "Characters shown at most"), "altItems.maxLines", 3, 20, 1, nil, "%d")
+            c:Info(T("La banque est notée quand tu l'ouvres, le courrier quand tu ouvres ta boîte aux lettres. Un objet envoyé à un de tes personnages compte dans son courrier dès l'envoi. Il n'y a pas de banque de compte sur Forever : chaque personnage a la sienne.",
+                     "The bank is noted when you open it, the mail when you open your mailbox. An item sent to one of your characters counts in its mail as soon as it is sent. Forever has no account bank: each character has its own."))
+            c:Done()
+
+            local f = page:Card(T("Chercher un objet", "Find an item"))
+            f:Input(nil, T("Nom ou partie du nom", "Name or part of it"), T("Chercher", "Find"), function(txt)
+                if TomoMod_AltItems and TomoMod_AltItems.PrintFind then TomoMod_AltItems.PrintFind(txt) end
+                return false
+            end)
+            f:Info(T("Le résultat s'affiche dans le chat. Aussi : /tmfalts <nom>, et /tmfalts seul pour la liste de tes personnages.",
+                     "The result is shown in the chat. Also: /tmfalts <name>, and /tmfalts alone for the list of your characters."))
+            f:Done()
+
+            local AI = TomoMod_AltItems
+            local list = AI and AI.Characters and AI.Characters() or {}
+            local p = page:Card(T("Mes personnages", "My characters"))
+            if #list == 0 then
+                p:Info(T("Aucun personnage noté pour l'instant.", "No character noted yet."))
+            else
+                local total = 0
+                for _, e in ipairs(list) do
+                    local r = e.rec
+                    total = total + (tonumber(r.money) or 0)
+                    p:Info("|c" .. AI.ClassHex(r.class) .. e.key .. "|r  " .. T("niv. ", "lvl ") .. (r.level or "?")
+                        .. "  |cff9d9d9d" .. (r.rules or "") .. "|r  " .. AI.Money(r.money)
+                        .. (e.current and ("  |cffffd100" .. T("(joué)", "(playing)") .. "|r") or ""))
+                end
+                p:Info(T("Or de tous les personnages : ", "Gold of all characters: ") .. AI.Money(total))
+                local opts = {}
+                for _, e in ipairs(list) do
+                    if not e.current then opts[#opts + 1] = { text = e.key, value = e.key } end
+                end
+                if #opts > 0 then
+                    if not altForget then altForget = opts[1].value end
+                    p:Select(T("Personnage", "Character"), {
+                        get = function() return altForget end,
+                        set = function(v) altForget = v end,
+                    }, opts)
+                    p:Danger(T("Oublier ce personnage", "Forget this character"), function()
+                        if AI.Forget(altForget) then altForget = nil; K.RefreshPage() end
+                    end, 220, T("Pour un personnage supprimé ou transféré : ses objets ne sont plus comptés. Il revient s'il se connecte.",
+                                "For a deleted or moved character: its items are no longer counted. It comes back if it logs in."))
+                end
+            end
+            p:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
 -- 1.3.7: Screen edge alerts
 -- ---------------------------------------------------------------------
 local function EAApply() Call("TomoMod_EdgeAlerts", "ApplySettings") end
