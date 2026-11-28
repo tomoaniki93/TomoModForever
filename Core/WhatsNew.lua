@@ -63,6 +63,13 @@ local PANEL_H = 480
 local CHANGELOG
 CHANGELOG = {
     {
+        version = "1.4.2",
+        highlights = {
+            L["wn_142_briefing"],
+            L["wn_142_party"],
+        },
+    },
+    {
         version = "1.4.1",
         highlights = {
             L["wn_141_bars"],

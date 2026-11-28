@@ -24,6 +24,12 @@
 --
 -- Optional: one chat line on level up when a dungeon comes within reach.
 --
+-- Instance briefing (1.4.2): entering a dungeon opens a small window with
+-- its quests for your faction and where you stand on each (in your log,
+-- to take and from whom, locked behind a prerequisite). It opens beside
+-- the objective tracker, on the side of the screen that has room, only
+-- when something is left to do, once per visit. dungeonCodex.instanceBriefing.
+--
 -- Elites tab (1.2.5): the zones with elite quests for your faction
 -- (EliteQuestData.lua), by level; each zone lists its elite quests with
 -- their level, minimum level and state, and opens the zone map.
@@ -1953,6 +1959,286 @@ ShowDetail = function(d)
 end
 
 -- ---------------------------------------------------------------------
+-- [1.4.2] Instance briefing
+-- ---------------------------------------------------------------------
+-- Codex keys of the instance the player is in. The instance ID comes from
+-- the game (GetInstanceInfo) and is matched through DungeonMapData; the
+-- floor narrows wings that share one instance (Scarlet Monastery, Dire
+-- Maul). Without a match, the instance name is tried against the codex.
+local function InstanceKeys()
+    if not GetInstanceInfo then return nil end
+    local name, kind, _, _, _, _, _, id = GetInstanceInfo()
+    if kind ~= "party" and kind ~= "raid" then return nil end
+    local MD, order = TomoMod_DungeonMapData, {}
+    for i, d in ipairs(Data().dungeons) do order[d.key] = i end
+    local all, onFloor = {}, {}
+    local floor = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if MD and MD.codex and MD.instances and id then
+        for ckey, mkey in pairs(MD.codex) do
+            local inst = MD.instances[mkey]
+            if inst and inst.id == id and order[ckey] then
+                all[#all + 1] = ckey
+                for _, f in ipairs(inst.floors or {}) do
+                    if f == floor then onFloor[#onFloor + 1] = ckey; break end
+                end
+            end
+        end
+    end
+    local keys = #onFloor > 0 and onFloor or all
+    if #keys == 0 and name then
+        local k = NameKey(name)
+        for _, d in ipairs(Data().dungeons) do
+            if NameKey(d.en) == k or NameKey(d.fr) == k then keys[#keys + 1] = d.key end
+        end
+    end
+    table.sort(keys, function(a, b) return order[a] < order[b] end)
+    return keys, id
+end
+DC.InstanceKeys = InstanceKeys
+
+-- The quests of those keys for the player's faction, deduplicated, and
+-- how many are in the log, to take, locked and done.
+local function BriefingQuests(keys)
+    local out, seen = {}, {}
+    local n = { log = 0, avail = 0, locked = 0, done = 0 }
+    for _, key in ipairs(keys) do
+        local d = Data().byKey[key]
+        local qs = d and DungeonQuests(d, Faction()) or {}
+        for _, q in ipairs(qs) do
+            if not seen[q.id] then
+                seen[q.id] = true
+                local st = q.state == "chain" and "log" or q.state
+                n[st] = (n[st] or 0) + 1
+                if q.state ~= "done" then out[#out + 1] = q end
+            end
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.state ~= b.state then return STATE_ORDER[a.state] < STATE_ORDER[b.state] end
+        if (a.level or 0) ~= (b.level or 0) then return (a.level or 0) < (b.level or 0) end
+        return a.name < b.name
+    end)
+    return out, n
+end
+DC.BriefingQuests = BriefingQuests
+
+-- What a row says under the title.
+local function BriefingLine(q)
+    if q.state == "log" then return T("Dans ton journal", "In your quest log"), GREEN end
+    if q.state == "chain" then
+        return string.format(T("Étape %d sur %d dans ton journal", "Step %d of %d in your quest log"), q.stepNo or 1, q.steps or 1), GREEN
+    end
+    if q.state == "locked" then
+        return string.format(T("Prérequis : %s", "Requires: %s"), PlaceTitle(q.missing)), RED
+    end
+    local start = q.place and q.place.s
+    local where = WhereText(start)
+    local giver = GiverText(q.giver) or (start and start[4])
+    local text = giver and (where and (giver .. ", " .. where) or giver) or (where or T("Donneur inconnu", "Giver unknown"))
+    return string.format(T("À prendre : %s", "To take: %s"), text), YELLOW
+end
+
+-- The objective tracker the window sits beside: TMF's, Questie's, or the
+-- game's; nil when none is shown.
+local TRACKERS = { "TomoMod_QuestTracker", "Questie_BaseFrame", "ObjectiveTrackerFrame", "QuestWatchFrame" }
+local function TrackerFrame()
+    for _, n in ipairs(TRACKERS) do
+        local f = _G[n]
+        if f and f.IsShown and f:IsShown() and f:GetLeft() and (f:GetHeight() or 0) > 0 then return f end
+    end
+end
+
+-- Right of a tracker placed on the left of the screen, left of one
+-- placed on the right; top edges level.
+local function PlaceBriefing(b)
+    b:ClearAllPoints()
+    local t = TrackerFrame()
+    if t then
+        local ts, us = t:GetEffectiveScale(), UIParent:GetEffectiveScale()
+        local cx = (t:GetLeft() + t:GetRight()) / 2 * ts
+        local mid = UIParent:GetWidth() * us / 2
+        if cx >= mid then
+            b:SetPoint("TOPRIGHT", t, "TOPLEFT", -14, 0)
+        else
+            b:SetPoint("TOPLEFT", t, "TOPRIGHT", 14, 0)
+        end
+        return t, cx >= mid and "left" or "right"
+    end
+    b:SetPoint("RIGHT", UIParent, "RIGHT", -320, 80)
+    return nil, "screen"
+end
+DC.PlaceBriefing = PlaceBriefing
+
+local BRIEF_W, BRIEF_ROW, BRIEF_MAX = 330, 34, 8
+local brief, briefKeys
+
+local function CreateBriefing()
+    if brief then return brief end
+    local b = CreateFrame("Frame", "TomoMod_CodexBriefing", UIParent)
+    b:SetSize(BRIEF_W, 200)
+    b:SetFrameStrata("MEDIUM")
+    b:SetClampedToScreen(true)
+    b:EnableMouse(true)
+    b:Hide()
+    local bar = Shell(b)
+    b.title = FS(bar, FONT_BOLD, 12, YELLOW, "LEFT")
+    b.title:SetPoint("LEFT", 12, 0)
+    b.title:SetPoint("RIGHT", -34, 0)
+    b.title:SetWordWrap(false)
+    local close = Flat(bar, 22, 22, "", function() b:Hide() end, "ghost", "x")
+    close:SetPoint("RIGHT", -6, 0)
+    b.sum = FS(b, FONT, 10, DIM, "LEFT")
+    b.sum:SetPoint("TOPLEFT", 12, -BAR_H - 8)
+    b.sum:SetPoint("TOPRIGHT", -12, -BAR_H - 8)
+    b.rows = {}
+    for i = 1, BRIEF_MAX do
+        local r = CreateFrame("Frame", nil, b)
+        r:SetHeight(BRIEF_ROW)
+        r:SetPoint("TOPLEFT", 10, -BAR_H - 26 - (i - 1) * BRIEF_ROW)
+        r:SetPoint("TOPRIGHT", -10, -BAR_H - 26 - (i - 1) * BRIEF_ROW)
+        r.icon = r:CreateTexture(nil, "ARTWORK")
+        r.icon:SetSize(16, 16)
+        r.icon:SetPoint("TOPLEFT", 0, -2)
+        r.name = FS(r, FONT_BOLD, 11, TEXT, "LEFT")
+        r.name:SetPoint("TOPLEFT", 22, -2)
+        r.name:SetPoint("TOPRIGHT", -28, -2)
+        r.name:SetWordWrap(false)
+        r.lvl = FS(r, FONT, 10, DIM, "RIGHT")
+        r.lvl:SetPoint("TOPRIGHT", 0, -3)
+        r.info = FS(r, FONT, 10, DIM, "LEFT")
+        r.info:SetPoint("TOPLEFT", 22, -17)
+        r.info:SetPoint("TOPRIGHT", 0, -17)
+        r.info:SetWordWrap(false)
+        b.rows[i] = r
+    end
+    b.more = FS(b, FONT, 10, DIM, "LEFT")
+    b.open = Flat(b, 150, 24, T("Ouvrir le codex", "Open the codex"), function()
+        b:Hide()
+        if briefKeys and briefKeys[1] then DC.OpenQuests(briefKeys[1]) end
+    end, "primary")
+    b.later = Flat(b, 90, 24, T("Fermer", "Close"), function() b:Hide() end)
+    b.hint = FS(b, FONT, 9, DIM, "LEFT")
+    b.hint:SetText(T("Désactivable dans Aventure > Codex des donjons.", "Can be turned off in Adventure > Dungeon codex."))
+    tinsert(UISpecialFrames, "TomoMod_CodexBriefing")   -- Escape closes it
+    brief = b
+    return b
+end
+
+local function FillBriefing()
+    local b = brief
+    if not (b and briefKeys) then return false end
+    local names = {}
+    for _, key in ipairs(briefKeys) do names[#names + 1] = DungeonName(Data().byKey[key]) end
+    b.title:SetText(string.format(T("Quêtes : %s", "Quests: %s"), table.concat(names, " / ")))
+    local qs, n = BriefingQuests(briefKeys)
+    if #qs == 0 then return false end
+    local parts = {}
+    if n.log > 0 then parts[#parts + 1] = string.format(T("%d dans ton journal", "%d in your log"), n.log) end
+    if n.avail > 0 then parts[#parts + 1] = string.format(T("%d à prendre", "%d to take"), n.avail) end
+    if n.locked > 0 then parts[#parts + 1] = string.format(T("%d verrouillée(s)", "%d locked"), n.locked) end
+    if n.done > 0 then parts[#parts + 1] = string.format(T("%d terminée(s)", "%d done"), n.done) end
+    b.sum:SetText(table.concat(parts, "  -  "))
+    local shown = math.min(#qs, BRIEF_MAX)
+    for i, r in ipairs(b.rows) do
+        local q = qs[i]
+        if q and i <= shown then
+            r.icon:SetTexture((q.state == "log" or q.state == "chain") and ICON_LOG or q.state == "locked" and ICON_NO or ICON_AVAIL)
+            r.name:SetText(QuestTitle(q.id, q.name))
+            r.lvl:SetText(q.level and tostring(q.level) or "")
+            local text, col = BriefingLine(q)
+            r.info:SetText(text)
+            r.info:SetTextColor(col[1], col[2], col[3])
+            r:Show()
+        else
+            r:Hide()
+        end
+    end
+    local y = -BAR_H - 26 - shown * BRIEF_ROW
+    b.more:ClearAllPoints()
+    if #qs > shown then
+        b.more:SetPoint("TOPLEFT", 32, y - 2)
+        b.more:SetText(string.format(T("et %d autre(s) : voir le codex", "and %d more: see the codex"), #qs - shown))
+        b.more:Show()
+        y = y - 18
+    else
+        b.more:Hide()
+    end
+    b.open:ClearAllPoints(); b.open:SetPoint("TOPLEFT", 12, y - 8)
+    b.later:ClearAllPoints(); b.later:SetPoint("LEFT", b.open, "RIGHT", 8, 0)
+    b.hint:ClearAllPoints(); b.hint:SetPoint("TOPLEFT", 12, y - 40)
+    b:SetHeight(-(y - 40) + 22)
+    return true
+end
+
+function DC.ShowBriefing(keys)
+    local db = DB()
+    if not (db and db.enabled and keys and #keys > 0) then return false end
+    CreateBriefing()
+    briefKeys = keys
+    if not FillBriefing() then brief:Hide(); return false end
+    brief:SetScale((db.scale or 1) * ZOOM * 0.85)
+    PlaceBriefing(brief)
+    brief:Show()
+    return true
+end
+
+-- Options' "Show an example": the closest dungeon to your level that
+-- still has quests for you (the window shows outside a dungeon too).
+function DC.PreviewBriefing()
+    local lvl, best, bestGap = PlayerLevel(), nil, math.huge
+    for _, d in ipairs(Data().dungeons) do
+        local qs = BriefingQuests({ d.key })
+        if #qs > 0 then
+            local gap = (lvl < d.min and d.min - lvl) or (lvl > d.max and lvl - d.max) or 0
+            if gap < bestGap then best, bestGap = d, gap end
+        end
+    end
+    if not best then
+        print(PREFIX .. T("Aucun donjon n'a de quête à faire pour toi.", "No dungeon has a quest left for you."))
+        return
+    end
+    DC.ShowBriefing({ best.key })
+end
+
+function DC.HideBriefing()
+    if brief then brief:Hide() end
+end
+
+-- Entering the world: inside a dungeon not briefed yet this visit, open
+-- the briefing (a short delay lets the floor and quest titles arrive).
+-- Outside, forget the last visit so the next one is briefed again.
+local function CheckInstance()
+    local db = DB()
+    if not (db and db.enabled) then return end
+    local keys, id = InstanceKeys()
+    if not keys then
+        db.lastBriefing = nil
+        DC.HideBriefing()
+        return
+    end
+    if db.instanceBriefing == false or #keys == 0 then return end
+    local tag = tostring(id) .. ":" .. table.concat(keys, ",")
+    if db.lastBriefing == tag then return end
+    if DC.ShowBriefing(keys) then db.lastBriefing = tag end
+end
+DC.CheckInstance = CheckInstance
+
+-- The codex on one dungeon's Quests tab (from the briefing).
+function DC.OpenQuests(key)
+    local d = Data().byKey[key]
+    if not d then return end
+    DC.Toggle(true)
+    if not (win and win:IsShown()) then return end
+    SetMode("all")
+    selected, detailTab = d, "quests"
+    for i, x in ipairs(list) do
+        if x == d then offset = math.max(0, math.min(i - 1, #list - (VISIBLE or 1))) end
+    end
+    RefreshList()
+    ShowDetail(d)
+end
+
+-- ---------------------------------------------------------------------
 -- Public
 -- ---------------------------------------------------------------------
 function DC.Toggle(show)
@@ -2111,12 +2397,23 @@ function DC.Initialize()
     end
     local pending = false
     q:SetScript("OnEvent", function()
-        if pending or not (win and win:IsShown() and detailTab == "quests") then return end
+        local codexOn = win and win:IsShown() and detailTab == "quests"
+        local briefOn = brief and brief:IsShown()
+        if pending or not (codexOn or briefOn) then return end
         pending = true
         C_Timer.After(0.2, function()
             pending = false
-            if win and win:IsShown() and selected then ShowDetail(selected) end
+            if win and win:IsShown() and selected and detailTab == "quests" then ShowDetail(selected) end
+            -- [1.4.2] titles and states in the briefing; nothing left: it closes
+            if brief and brief:IsShown() and not FillBriefing() then brief:Hide() end
         end)
+    end)
+
+    -- [1.4.2] Instance briefing on entering a dungeon (and on a new wing).
+    local inst = CreateFrame("Frame")
+    for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do pcall(inst.RegisterEvent, inst, e) end
+    inst:SetScript("OnEvent", function()
+        C_Timer.After(2, CheckInstance)
     end)
 
     -- Item names and icons arrive from the server: refresh the loot tab.

@@ -99,6 +99,13 @@ TomoMod_DungeonMapData = {
         alcaz = "alcazprison",
         blackmaw = "blackmawhold",
         shaper = "shapersterrace",
+        -- [1.4.2] the codex raids (1.4.1): their map, and the instance briefing
+        mc = "moltencore",
+        bwl = "blackwinglair",
+        ony = "onyxia",
+        zg = "zulgurub",
+        aq20 = "ruinsofahnqiraj",
+        aq40 = "templeofahnqiraj",
     },
     newForever = {},
     instances = {

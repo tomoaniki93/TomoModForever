@@ -1,5 +1,24 @@
 ## ####################################
 
+## CHANGELOG 1.4.2
+
+#### Instance briefing
+
+- **New** - Entering a dungeon or raid opens a small window with its quests for the player's faction (`DungeonCodex.lua`, `TomoMod_CodexBriefing`): in the quest log (chain step included), to take (giver and where, from DungeonQuestPlaces), locked behind a prerequisite (its title); done quests only counted in the summary line. Up to 8 rows, then "and N more: see the codex". Open the codex goes straight to the dungeon's Quests tab (`DC.OpenQuests`); Close, the cross or Escape close it. Titles and states refresh as the server sends them; when nothing is left, the window closes.
+- **New** - The instance comes from the game (`GetInstanceInfo` instance ID, matched through `DungeonMapData`); the floor narrows the wings that share one instance (Scarlet Monastery, Dire Maul); otherwise every wing of the instance is listed. The instance name against the codex is the fallback. The codex raids are added to `DungeonMapData.codex` (their map in the codex too).
+- **New** - Placed beside the objective tracker (TMF's, else Questie's, else the game's): on its left when the tracker sits on the right half of the screen, on its right otherwise, top edges level; middle right of the screen with no tracker.
+- **New** - Only when something is left to do, once per visit (`dungeonCodex.lastBriefing`: a /reload inside does not reopen it; a new wing or a new visit does). Option `dungeonCodex.instanceBriefing` (on) in Adventure > Dungeon codex, with "Show an example" (the closest dungeon to your level with quests left).
+
+#### Objective tracker: party progress
+
+- **Fixed** - The group lines of the quest tooltip only said whether a member had the quest, unless both ran TMF and its addon messages got through. They now read the game's own party progress first (`C_TooltipInfo.GetQuestPartyProgress(questID, true, true)`, what Blizzard's quest tooltip shows): every member's objectives ("Wolf Pelt 3/8"), "Ready to turn in" when all are met, or the game's status line. A member's name line opens their block; colour codes and icons are stripped (`OT.GamePartyProgress`). When the game's lines name no member TMF can match, they are shown as they are. TMF's own exchange (PartyQuests.lua) stays the fallback, then "On this quest" / "Not on it".
+
+#### Version
+
+- **Changed** - Version 1.4.2 in both TOC files; What's new entry for 1.4.2 in the six languages (`Locales\Locale_142.lua`).
+
+## ####################################
+
 ## CHANGELOG 1.4.1 - Release
 
 #### TMF action bars

@@ -708,6 +708,15 @@ K.RegisterPage({
 
             c = page:Card(T("Réglages", "Settings"))
             c:Toggle(T("Rappeler /codex dans le chat à la connexion", "Remind /codex in the chat at login"), "dungeonCodex.loginHint", DCApply)
+            -- [1.4.2] instance briefing
+            c:Toggle(T("En entrant dans un donjon, montrer ses quêtes", "On entering a dungeon, show its quests"), "dungeonCodex.instanceBriefing", DCApply,
+                T("Une petite fenêtre à côté du suivi des objectifs : les quêtes du donjon pour ta faction, celles de ton journal, celles à prendre et chez qui. Seulement s'il reste quelque chose à faire, une fois par visite.",
+                  "A small window beside the objective tracker: the dungeon's quests for your faction, those in your log, those to take and from whom. Only when something is left to do, once per visit."))
+            c:Button(T("Voir un exemple", "Show an example"), function()
+                local M = TomoMod_DungeonCodex
+                if M and M.PreviewBriefing then M.PreviewBriefing() end
+            end, 200, T("Montre la fenêtre pour un donjon de ton niveau qui a encore des quêtes pour toi.",
+                        "Shows the window for a dungeon of your level that still has quests for you."))
             c:Toggle(T("Dans un donjon, la touche de la carte du monde ouvre sa carte", "In a dungeon, the world map key opens its map"), "dungeonCodex.worldMapShortcut", nil,
                 T("Seulement pour les donjons et raids qui ont une carte dans le codex, hors combat. Le bouton Carte du monde de la fenêtre ouvre la carte du jeu.",
                   "Only for the dungeons and raids that have a map in the codex, out of combat. The window's World map button opens the game's map."))

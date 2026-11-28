@@ -841,6 +841,50 @@ end
 local READY_TEX   = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14|t"
 local NOTREADY_TEX = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:14:14|t"
 
+-- [1.4.2] The game's own party progress, the one Blizzard's quest tooltip
+-- shows (C_TooltipInfo.GetQuestPartyProgress): no addon needed on the
+-- other side. The lines are read member by member: a line that is a
+-- party member's name opens their block, the next lines are their
+-- objectives ("3/8 Wolf Pelt"), or a status line ("Complete").
+-- Returns byName = { [shortName] = { objs = { {have, need, label} }, status } }
+-- and the raw lines, for when no name could be matched.
+local function Plain(text)
+    if type(text) ~= "string" or Secret(text) then return nil end
+    text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|A.-|a", "")
+    text = text:gsub("^%s*[%-%*]?%s*", ""):gsub("%s+$", "")
+    return text ~= "" and text or nil
+end
+
+local function GamePartyProgress(questID, names)
+    local api = C_TooltipInfo and C_TooltipInfo.GetQuestPartyProgress
+    if type(api) ~= "function" or not questID then return nil end
+    local ok, data = pcall(api, questID, true, true)
+    if not (ok and type(data) == "table" and type(data.lines) == "table" and #data.lines > 0) then return nil end
+    local byName, raw, cur = {}, {}, nil
+    for _, line in ipairs(data.lines) do
+        local text = Plain(line.leftText)
+        if text then
+            local c = line.leftColor
+            raw[#raw + 1] = { text = text, r = c and c.r or 1, g = c and c.g or 1, b = c and c.b or 1 }
+            local who = names[text] or names[(text:gsub("%s*:$", ""))]
+            if who then
+                cur = { objs = {} }
+                byName[who] = cur
+            elseif cur then
+                local have, need = text:match("(%d+)%s*/%s*(%d+)")
+                if have then
+                    local label = text:gsub("%s*:?%s*%d+%s*/%s*%d+%s*", " "):gsub("^%s+", ""):gsub("%s+$", "")
+                    cur.objs[#cur.objs + 1] = { tonumber(have), tonumber(need), label }
+                else
+                    cur.status = cur.status and (cur.status .. ", " .. text) or text
+                end
+            end
+        end
+    end
+    return byName, raw
+end
+OT.GamePartyProgress = GamePartyProgress
+
 local function AddPartyLines(q)
     if not (C_QuestLog and C_QuestLog.IsUnitOnQuest) or not IsInGroup or not IsInGroup() then return end
     if IsInRaid and IsInRaid() then return end
@@ -860,9 +904,24 @@ local function AddPartyLines(q)
         end
     end
     if #lines == 0 then return end
+    -- [1.4.2] The game's progress first (every member, TMF or not).
+    local names = {}
+    for _, l in ipairs(lines) do names[l.name] = l.name end
+    local game, raw = GamePartyProgress(q.id, names)
+    local matched = false
+    if game then
+        for _, l in ipairs(lines) do
+            local g = game[l.name]
+            if g then
+                matched = true
+                l.on = true
+                if #g.objs > 0 or g.status then l.game = g end
+            end
+        end
+    end
     -- [1.3.7] Someone on the quest but nothing from their TMF yet: ask.
     for _, l in ipairs(lines) do
-        if l.on and not l.info and TomoMod_PartyQuests and TomoMod_PartyQuests.Ask then
+        if l.on and not l.info and not l.game and TomoMod_PartyQuests and TomoMod_PartyQuests.Ask then
             TomoMod_PartyQuests.Ask()
             break
         end
@@ -875,7 +934,32 @@ local function AddPartyLines(q)
         -- [1.3.7] Progress sent by their TMF (PartyQuests.lua), when any.
         local right, rr, rg, rb
         local info = l.info
-        if info and info.state == "c" then
+        local gm = l.game
+        local function Counts(objs)
+            local parts, all = {}, true
+            for i, o in ipairs(objs) do
+                local mine = q.objectives[i]
+                local label = o[3]
+                if not label or label == "" then
+                    label = mine and mine.text and mine.text:gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "") or nil
+                end
+                if label and #objs > 1 and #label > 18 then label = label:sub(1, 16) .. ".." end
+                if o[1] < o[2] then all = false end
+                local count = o[1] .. "/" .. o[2]
+                parts[#parts + 1] = (#objs > 1 and label and label ~= "") and (label .. " " .. count) or count
+            end
+            return table.concat(parts, ",  "), all
+        end
+        if gm and #gm.objs > 0 then
+            local text, all = Counts(gm.objs)
+            if all then
+                right, rr, rg, rb = T("ot_ready", "Ready to turn in"), C_GREEN[1], C_GREEN[2], C_GREEN[3]
+            else
+                right, rr, rg, rb = text, 1, 0.82, 0
+            end
+        elseif gm and gm.status then
+            right, rr, rg, rb = gm.status, C_GREEN[1], C_GREEN[2], C_GREEN[3]
+        elseif info and info.state == "c" then
             right, rr, rg, rb = T("ot_ready", "Ready to turn in"), C_GREEN[1], C_GREEN[2], C_GREEN[3]
         elseif info and info.state == "f" then
             right, rr, rg, rb = T("ot_failed", "Failed"), C_RED[1], C_RED[2], C_RED[3]
@@ -895,6 +979,11 @@ local function AddPartyLines(q)
             right, rr, rg, rb = T("ot_party_off", "Not on it"), 0.6, 0.6, 0.6
         end
         GameTooltip:AddDoubleLine((l.on and READY_TEX or NOTREADY_TEX) .. " " .. l.name, right, r, g, b, rr, rg, rb)
+    end
+    -- [1.4.2] The game gave progress lines but no member name could be
+    -- read in them: show its lines as they are, like its own tooltip.
+    if raw and #raw > 0 and not matched then
+        for _, ln in ipairs(raw) do GameTooltip:AddLine(ln.text, ln.r, ln.g, ln.b, true) end
     end
 end
 
