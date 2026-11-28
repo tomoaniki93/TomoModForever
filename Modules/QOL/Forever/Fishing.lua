@@ -11,6 +11,9 @@
 --                 casts, or reels in while the line is out (out of combat).
 --                 Soft interact is widened while fishing (60 yards, wide
 --                 arc, hand icon on the bobber), given back afterwards.
+--   Weapons back  (1.4.3) the weapons held before the pole are equipped
+--                 again once you walk away from your fishing spot, or
+--                 when a fight starts.
 --   Sounds        while fishing, effects up, music and ambience down, so the
 --                 splash is heard; everything goes back 20 seconds after the
 --                 last cast, and at logout.
@@ -265,6 +268,103 @@ local function IsFishingSpell(spellID)
     return name ~= nil and name == FishingName()
 end
 
+-- ---------------------------------------------------------------------
+-- [1.4.3] Weapons back after fishing
+-- ---------------------------------------------------------------------
+-- The weapons held before the pole (main hand, off hand) are kept per
+-- character (TomoModForeverCharDB.fishingWeapons). Once the line is in,
+-- they come back when you walk away from the spot where you last cast
+-- (rearmDistance yards, for rearmDelay seconds), at once when a fight
+-- starts (weapons can be swapped in combat), or after two idle minutes
+-- when the game gives no position. A weapon you equip yourself in the
+-- meantime cancels it.
+local IDLE_REARM = 120
+local castX, castY, lastCast = nil, nil, 0
+local awaySince
+local channeling = false
+
+local function CharDB()
+    if type(TomoModForeverCharDB) ~= "table" then TomoModForeverCharDB = {} end
+    return TomoModForeverCharDB
+end
+
+local lastMH, lastOH   -- weapons in hand while no pole is
+
+local function NoteWeapons()
+    local mh = GetInventoryItemLink("player", 16)
+    local mhID = GetInventoryItemID("player", 16)
+    if mhID and IsPole(mhID) then
+        local c = CharDB()
+        if not c.fishingWeapons and (lastMH or lastOH) then
+            c.fishingWeapons = { mh = lastMH, oh = lastOH }
+        end
+        return
+    end
+    lastMH, lastOH = mh, GetInventoryItemLink("player", 17)
+    -- A weapon in hand that is not the pole: nothing to give back.
+    CharDB().fishingWeapons = nil
+end
+
+local function InBags(link)
+    local id = link and tonumber(link:match("item:(%d+)"))
+    return id and BagItems()[id] and true or false
+end
+
+local function Rearm(reason)
+    local saved = CharDB().fishingWeapons
+    if not saved or not PoleEquipped() or channeling then return end
+    if CursorHasItem and CursorHasItem() then return end
+    awaySince = nil
+    if saved.mh and InBags(saved.mh) then
+        EquipItemByName(saved.mh, 16)
+        if saved.oh then
+            -- The off hand once the main hand is in place.
+            C_Timer.After(0.4, function()
+                if InBags(saved.oh) then EquipItemByName(saved.oh, 17) end
+            end)
+        end
+    elseif saved.oh and InBags(saved.oh) then
+        EquipItemByName(saved.oh, 17)
+    end
+    CharDB().fishingWeapons = nil
+end
+FI.Rearm = Rearm
+
+local function Position()
+    if not UnitPosition then return nil end
+    local ok, y, x, _, instance = pcall(UnitPosition, "player")
+    if ok and Readable(x) and Readable(y) then return x, y, instance end
+end
+
+local function NoteCastSpot()
+    castX, castY = Position()
+    lastCast = GetTime()
+    awaySince = nil
+end
+
+local watch = CreateFrame("Frame")
+local acc = 0
+watch:SetScript("OnUpdate", function(_, elapsed)
+    acc = acc + elapsed
+    if acc < 0.5 then return end
+    acc = 0
+    local db = DB()
+    if not (db and db.enabled and db.rearm ~= false) or channeling then return end
+    if not CharDB().fishingWeapons or not PoleEquipped() then return end
+    local x, y = Position()
+    if x and castX then
+        local d = math.sqrt((x - castX) ^ 2 + (y - castY) ^ 2)
+        if d > (tonumber(db.rearmDistance) or 10) then
+            awaySince = awaySince or GetTime()
+            if GetTime() - awaySince >= (tonumber(db.rearmDelay) or 3) then Rearm("away") end
+        else
+            awaySince = nil
+        end
+    elseif lastCast > 0 and GetTime() - lastCast > IDLE_REARM then
+        Rearm("idle")
+    end
+end)
+
 local ev = CreateFrame("Frame")
 ev:SetScript("OnEvent", function(_, event, a1, _, spellID)
     local db = DB()
@@ -272,6 +372,13 @@ ev:SetScript("OnEvent", function(_, event, a1, _, spellID)
     if event == "GLOBAL_MOUSE_UP" then OnMouseUp(a1) return end
     if event == "PLAYER_LOGOUT" then
         RestoreSession()
+        return
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        if db and db.enabled and db.rearm ~= false and db.rearmCombat ~= false then Rearm("combat") end
+        return
+    elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+        NoteWeapons()
+        Refresh()
         return
     elseif event == "PLAYER_REGEN_ENABLED" then
         if pendingClear then pendingClear = false; StopReel() end
@@ -281,12 +388,21 @@ ev:SetScript("OnEvent", function(_, event, a1, _, spellID)
     elseif event == "UNIT_SPELLCAST_CHANNEL_START" then
         if not (db and db.enabled) or not IsFishingSpell(spellID) then return end
         if restoreTimer then restoreTimer:Cancel(); restoreTimer = nil end
+        channeling = true
+        NoteCastSpot()
         StartSounds()
         StartReel()
         ClearDoubleClick()
         return
     elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
         if not IsFishingSpell(spellID) then return end
+        channeling = false
+        lastCast = GetTime()
+        -- Cast broken by an attack: the fight began while the line was out.
+        if db and db.enabled and db.rearm ~= false and db.rearmCombat ~= false
+           and UnitAffectingCombat and UnitAffectingCombat("player") then
+            C_Timer.After(0.2, function() Rearm("combat") end)
+        end
         -- Let the interact go through before the key casts again.
         C_Timer.After(0.3, function() StopReel(); Refresh() end)
         ArmRestore()
@@ -439,8 +555,10 @@ function FI.Initialize()
     if not db then return end
     -- Sounds left changed by a crash: put them back.
     if db.savedSound or db.savedInteract then RestoreSession() end
+    NoteWeapons()
     ev:RegisterEvent("PLAYER_LOGOUT")
     ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+    ev:RegisterEvent("PLAYER_REGEN_DISABLED")
     ev:RegisterEvent("BAG_UPDATE_DELAYED")
     ev:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
     ev:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")

@@ -831,6 +831,10 @@ TomoMod_Defaults = {
         doubleClick = false,
         sounds = false,
         zoneHints = true,         -- [1.4.3] fishing range of a zone on the world map label
+        rearm = true,             -- [1.4.3] weapons back after fishing
+        rearmDistance = 10,       -- yards from the last cast spot
+        rearmDelay = 3,           -- seconds away before the swap
+        rearmCombat = true,       -- weapons back at once when a fight starts
     },
 
     -- [1.3.9] Glow on ore, herbs, chests and quest objects, hung on the

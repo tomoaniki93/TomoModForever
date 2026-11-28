@@ -903,6 +903,12 @@ K.RegisterPage({
             ModuleToggle(c, "fishing", T("Activer les aides à la pêche", "Turn on the fishing helpers"))
             c:Toggle(T("Poser un appât automatiquement", "Apply a lure automatically"), "fishing.lure", FIApply)
             c:Toggle(T("Ramener avec la même touche", "Reel in with the same key"), "fishing.reelIn", FIApply)
+            c:Toggle(T("Rééquiper mes armes après la pêche", "Equip my weapons again after fishing"), "fishing.rearm", FIApply,
+                T("L'arme et la main gauche tenues avant la canne reviennent quand tu t'éloignes du coin où tu as lancé, ou dès qu'un combat commence.",
+                  "The weapon and off hand held before the pole come back when you walk away from where you cast, or as soon as a fight starts."))
+            c:Slider(T("Distance avant de rééquiper", "Distance before the swap"), "fishing.rearmDistance", 5, 40, 1, FIApply, "%d m")
+            c:Slider(T("Secondes loin du coin", "Seconds away from the spot"), "fishing.rearmDelay", 0, 15, 1, FIApply, "%d s")
+            c:Toggle(T("Rééquiper dès qu'un combat commence", "Equip them as soon as a fight starts"), "fishing.rearmCombat", FIApply)
             local keys = TomoMod_Fishing and TomoMod_Fishing.BoundKeys and TomoMod_Fishing.BoundKeys()
             c:Info(keys and (T("Touche actuelle : ", "Current key: ") .. keys)
                 or T("Choisis la touche dans Options, Raccourcis, Addons, TomoMod Forever.",
