@@ -20,6 +20,8 @@
 -- orange yours, green below, grey far below). The range comes from the game
 -- (C_Map.GetMapLevels); a Classic table below covers a client that gives
 -- none. Idea from OpenMap (MIT, OpenMap contributors).
+-- [1.4.3] Under the name, the zone's fishing range when you know Fishing
+-- (Fishing.lua, FI.ZoneHint).
 -- =====================================================================
 
 TomoMod_MapReveal = TomoMod_MapReveal or {}
@@ -221,9 +223,19 @@ end
 
 -- After Blizzard has written the label of the place under the cursor: on a
 -- continent, the zone hovered; on a zone map, that zone.
+local function FishingHint(mapID)
+    local FI = TomoMod_Fishing
+    if not (FI and FI.ZoneHint) then return nil end
+    local ok, txt = pcall(FI.ZoneHint, mapID)
+    return ok and txt or nil
+end
+
 local function DecorateLabel(label)
     local db = DB()
-    if not (db and db.zoneLevels ~= false) then return end
+    local levels = db and db.zoneLevels ~= false
+    local fdb = TomoModForeverDB and TomoModForeverDB.fishing
+    local fishing = fdb and fdb.zoneHints ~= false
+    if not (levels or fishing) then return end
     local typeKey = MAP_AREA_LABEL_TYPE and MAP_AREA_LABEL_TYPE.AREA_NAME
     -- Blizzard keeps the label in labelInfoByType[type].name (1.2.5 read a
     -- .label field that does not exist, so no level was ever added).
@@ -244,9 +256,15 @@ local function DecorateLabel(label)
         local here = C_Map.GetMapInfo(mapID)
         if here and Enum and Enum.UIMapType and here.mapType == Enum.UIMapType.Zone then target = mapID end
     end
-    local suffix = target and LevelSuffix(target)
-    if not suffix then return end
-    label:SetLabel(typeKey, name .. suffix, info.description, info.nameColor, info.descriptionColor, info.textureInfo)
+    if not target then return end
+    local suffix = levels and LevelSuffix(target) or nil
+    -- [1.4.3] Fishing range of the zone, as the label's second line.
+    local hint = fishing and FishingHint(target) or nil
+    if not (suffix or hint) then return end
+    local desc = info.description
+    if hint then desc = (type(desc) == "string" and desc ~= "") and (desc .. "\n" .. hint) or hint end
+    -- The name always ends with |r once decorated, so it is done once.
+    label:SetLabel(typeKey, name .. (suffix or "|r"), desc, info.nameColor, info.descriptionColor, info.textureInfo)
     label:EvaluateLabels()
 end
 

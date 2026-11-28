@@ -12,6 +12,7 @@ TomoMod_RegisterLocale("enUS", {
     ["ai_total"] = "Total",
     ["ai_more"] = "%d more characters",
     ["ai_none"] = "No character holds an item named \"%s\".",
+    ["wn_143_fishing"] = "New - Where to fish: hovering a zone on the world map, under its name, the fishing range that suits it (1-75 Apprentice: starting zones and Zephras Isle; 75-150 Journeyman: capitals, the Barrens, Loch Modan, Darkshore, Westfall; 150-225 Expert: Stonetalon, Mystral Lake in Ashenvale, Dustwallow Marsh; 225-300 Artisan: Tanaris and Feralas after Nat Pagle's quest, Felwood, the Hinterlands, Un'Goro, the Plaguelands). Red when your skill is too low, yellow when it is right for you, grey when outgrown; only when you know Fishing. Page Adventure, Fishing lists the zones advised for your skill.",
 })
 TomoMod_RegisterLocale("frFR", {
     ["wn_143_rares"] = "Refait - Les alertes de rares connaissent maintenant les 482 rares de WoW Forever (l'ancienne version venait du jeu actuel et les ratait). Un rare est repéré par sa barre de nom, ton survol ou ta cible : bannière avec son niveau, son, clic pour le cibler avec la Tête de mort et un point de passage. Sur la carte du monde, chaque zone montre ses rares : survole-en un pour son niveau, quand tu l'as vu ou tué, sa fenêtre de réapparition et ses points d'apparition ; en gris tant qu'il est mort. /tmfrare liste les rares de ta zone. Actif par défaut, page Aventure, Rares. Données de RareScanner, merci à ses auteurs.",
@@ -24,6 +25,7 @@ TomoMod_RegisterLocale("frFR", {
     ["ai_total"] = "Total",
     ["ai_more"] = "%d autres personnages",
     ["ai_none"] = "Aucun personnage ne possède d'objet nommé \"%s\".",
+    ["wn_143_fishing"] = "Nouveau - Où pêcher : au survol d'une zone sur la carte du monde, sous son nom, la tranche de pêche qui lui convient (1-75 Apprenti : zones de départ et Île de Zéphras ; 75-150 Compagnon : capitales, Les Tarides, Loch Modan, Sombrivage, Marche de l'Ouest ; 150-225 Expert : Serres-Rocheuses, Lac Mystral en Orneval, Marécage d'Âprefange ; 225-300 Artisan : Tanaris et Féralas après la quête de Nat Pagle, Gangrebois, Hinterlands, Un'Goro, Maleterres). En rouge si ta compétence est trop basse, en jaune si c'est pour toi, en gris si tu l'as dépassée ; seulement si tu connais la Pêche. La page Aventure, Pêche liste les zones conseillées pour ta compétence.",
 })
 TomoMod_RegisterLocale("deDE", {
     ["wn_143_rares"] = "Neu gemacht - Die Rare-Warnungen kennen jetzt die 482 Rares von WoW Forever (die alte Version stammte aus dem aktuellen Spiel und übersah sie). Ein Rare wird an seiner Namensplakette, deinem Mouseover oder deinem Ziel erkannt: Banner mit Stufe, Ton, Klick zum Anvisieren mit Totenkopf und Wegpunkt. Auf der Weltkarte zeigt jede Zone ihre Rares: Überfahren zeigt Stufe, wann du es zuletzt gesehen oder getötet hast, Respawn-Fenster und Spawnpunkte; grau solange es tot ist. /tmfrare listet die Rares deiner Zone. Standardmäßig an, Seite Abenteuer, Rares. Daten von RareScanner, danke an die Autoren.",
@@ -36,6 +38,7 @@ TomoMod_RegisterLocale("deDE", {
     ["ai_total"] = "Summe",
     ["ai_more"] = "%d weitere Charaktere",
     ["ai_none"] = "Kein Charakter besitzt einen Gegenstand namens \"%s\".",
+    ["wn_143_fishing"] = "Neu - Wo angeln: beim Überfahren einer Zone auf der Weltkarte steht unter ihrem Namen der passende Angelbereich (1-75 Lehrling: Startgebiete und Zephras-Insel; 75-150 Geselle: Hauptstädte, Brachland, Loch Modan, Dunkelküste, Westfall; 150-225 Experte: Steinkrallengebirge, Mystralsee im Eschental, Düstermarschen; 225-300 Fachmann: Tanaris und Feralas nach Nat Pagles Quest, Teufelswald, Hinterland, Un'Goro, Pestländer). Rot wenn deine Fertigkeit zu niedrig ist, gelb wenn passend, grau wenn überholt; nur wenn du Angeln kannst. Seite Abenteuer, Angeln listet die empfohlenen Zonen.",
 })
 TomoMod_RegisterLocale("esES", {
     ["wn_143_rares"] = "Rehecho - Las alertas de raros conocen ahora los 482 raros de WoW Forever (la versión anterior venía del juego actual y no los veía). Un raro se detecta por su placa de nombre, tu ratón o tu objetivo: banner con su nivel, sonido, clic para seleccionarlo con la Calavera y un punto de ruta. En el mapa del mundo, cada zona muestra sus raros: pasa el ratón por uno para ver su nivel, cuándo lo viste o mataste, su ventana de reaparición y sus puntos de aparición; en gris mientras está muerto. /tmfrare lista los raros de tu zona. Activo por defecto, página Aventura, Raros. Datos de RareScanner, gracias a sus autores.",
@@ -48,6 +51,7 @@ TomoMod_RegisterLocale("esES", {
     ["ai_total"] = "Total",
     ["ai_more"] = "%d personajes más",
     ["ai_none"] = "Ningún personaje tiene un objeto llamado \"%s\".",
+    ["wn_143_fishing"] = "Nuevo - Dónde pescar: al pasar el ratón por una zona en el mapa del mundo, bajo su nombre, el rango de pesca que le conviene (1-75 Aprendiz: zonas iniciales e Isla de Zephras; 75-150 Oficial: capitales, Los Baldíos, Loch Modan, Costa Oscura, Páramos de Poniente; 150-225 Experto: Sierra Espolón, Lago Mystral en Vallefresno, Marjal Revolcafango; 225-300 Artesano: Tanaris y Feralas tras la misión de Nat Pagle, Frondavil, Tierras del Interior, Un'Goro, Tierras de la Peste). Rojo si tu habilidad es baja, amarillo si es para ti, gris si ya la superaste; solo si conoces Pesca. La página Aventura, Pesca lista las zonas aconsejadas.",
 })
 TomoMod_RegisterLocale("itIT", {
     ["wn_143_rares"] = "Rifatto - Gli avvisi dei rari conoscono ora i 482 rari di WoW Forever (la versione precedente veniva dal gioco attuale e li mancava). Un raro viene riconosciuto dalla sua barra del nome, dal passaggio del mouse o dal bersaglio: banner con il livello, suono, clic per bersagliarlo con il Teschio e un punto di passaggio. Sulla mappa del mondo ogni zona mostra i suoi rari: passa il mouse su uno per livello, quando l'hai visto o ucciso, finestra di ricomparsa e punti di comparsa; grigio finché è morto. /tmfrare elenca i rari della tua zona. Attivo di base, pagina Avventura, Rari. Dati di RareScanner, grazie ai suoi autori.",
@@ -60,6 +64,7 @@ TomoMod_RegisterLocale("itIT", {
     ["ai_total"] = "Totale",
     ["ai_more"] = "altri %d personaggi",
     ["ai_none"] = "Nessun personaggio possiede un oggetto chiamato \"%s\".",
+    ["wn_143_fishing"] = "Nuovo - Dove pescare: passando il mouse su una zona della mappa del mondo, sotto il nome, la fascia di pesca adatta (1-75 Apprendista: zone iniziali e Isola di Zephras; 75-150 Esperto: capitali, Savane, Loch Modan, Riva Oscura, Marche Occidentali; 150-225 Esperto avanzato: Vette di Pietralta, Lago Mystral a Valtetra, Paludi di Acquemorte; 225-300 Artigiano: Tanaris e Feralas dopo la missione di Nat Pagle, Boscovile, Entroterre, Un'Goro, Terre Infette). Rosso se la tua abilità è bassa, giallo se è adatta, grigio se superata; solo se conosci la Pesca. La pagina Avventura, Pesca elenca le zone consigliate.",
 })
 TomoMod_RegisterLocale("ptBR", {
     ["wn_143_rares"] = "Refeito - Os alertas de raros agora conhecem os 482 raros do WoW Forever (a versão antiga vinha do jogo atual e não os via). Um raro é detectado pela placa de nome, pelo seu mouse ou pelo seu alvo: banner com o nível, som, clique para mirá-lo com a Caveira e um ponto de rota. No mapa-múndi, cada zona mostra seus raros: passe o mouse sobre um para ver nível, quando você o viu ou matou, a janela de reaparecimento e os pontos de surgimento; cinza enquanto estiver morto. /tmfrare lista os raros da sua zona. Ativo por padrão, página Aventura, Raros. Dados do RareScanner, obrigado aos autores.",
@@ -72,4 +77,5 @@ TomoMod_RegisterLocale("ptBR", {
     ["ai_total"] = "Total",
     ["ai_more"] = "mais %d personagens",
     ["ai_none"] = "Nenhum personagem tem um item chamado \"%s\".",
+    ["wn_143_fishing"] = "Novo - Onde pescar: ao passar o mouse sobre uma zona no mapa-múndi, sob o nome, a faixa de pesca adequada (1-75 Aprendiz: zonas iniciais e Ilha de Zephras; 75-150 Artífice: capitais, Sertões, Loch Modan, Costa Negra, Cerro Oeste; 150-225 Especialista: Cordilheira das Torres de Pedra, Lago Mystral em Vale Gris, Pântano Vadeoso; 225-300 Artesão: Tanaris e Feralas após a missão de Nat Pagle, Selvaneira, Terras Agrestes, Un'Goro, Terras Pestilentas). Vermelho se sua perícia é baixa, amarelo se é para você, cinza se já passou; só se você conhece Pesca. A página Aventura, Pesca lista as zonas aconselhadas.",
 })

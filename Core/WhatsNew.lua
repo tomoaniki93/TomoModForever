@@ -67,6 +67,7 @@ CHANGELOG = {
         highlights = {
             L["wn_143_rares"],
             L["wn_143_alts"],
+            L["wn_143_fishing"],
         },
     },
     {

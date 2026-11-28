@@ -20,9 +20,15 @@
 - **Not ported** - TomoSync's Warband (account) bank: retail only, Forever has none; the account bank type is never asked for.
 - **New** - Settings page Adventure > Alts: sources, total line, count me too, same rules only, lines at most, item search (to the chat), list of characters with level, ruleset and gold, total gold, and "Forget this character". `/tmfalts` lists the characters, `/tmfalts <text>` finds an item. On by default (`altItems.enabled`).
 
+#### Fishing: where to fish
+
+- **New** - `Fishing.lua`: four tiers by fishing skill with their zones (uiMapID), from Tomo's table: 1-75 Apprentice (Elwynn, Dun Morogh, Teldrassil, Durotar, Mulgore, Tirisfal, Zephras Isle), 75-150 Journeyman (the six capitals, the Barrens, Loch Modan, Darkshore, Westfall), 150-225 Expert (Stonetalon, Ashenvale for Mystral Lake, Dustwallow Marsh; lures from 150), 225-300 Artisan (Tanaris and Feralas after Nat Pagle's quest, Felwood, the Hinterlands, Un'Goro, Western and Eastern Plaguelands). `FI.Skill`, `FI.ZoneHint`, `FI.TierFor`, `FI.TierZones`.
+- **New** - World map (`MapReveal.lua`): the hovered zone's label gets a second line "Fishing 150-225 (Expert)", red when the skill is too low, yellow when right, grey when outgrown; only when the character knows Fishing (`fishing.zoneHints`, on). Works with the zone levels off too.
+- **New** - Settings page Adventure > Fishing, card "Where to fish": the option, your skill and the zones advised for it, and the four tiers.
+
 #### Version
 
-- **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts) in the six languages (`Locales\Locale_143.lua`).
+- **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts, fishing) in the six languages (`Locales\Locale_143.lua`).
 
 ## ####################################
 

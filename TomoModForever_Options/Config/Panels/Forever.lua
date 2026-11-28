@@ -892,7 +892,7 @@ K.RegisterPage({
     key = "fishing",
     section = SECTION,
     label = T("Pêche", "Fishing"),
-    kw = "peche fishing canne pole appat lure bouchon bobber lancer cast ramener reel double clic sons sound touche key raccourci binding",
+    kw = "peche fishing zone zones ou pecher where tranche competence skill canne pole appat lure bouchon bobber lancer cast ramener reel double clic sons sound touche key raccourci binding",
     build = function(parent)
         return K.Page(parent, function(page)
             page:Hero(T("Pêche", "Fishing"),
@@ -917,6 +917,30 @@ K.RegisterPage({
             o:Info(T("Pendant la pêche, les effets sonores montent, la musique et l'ambiance se taisent. Tout revient 20 secondes après le dernier lancer. Rien ne se fait en combat.",
                      "While fishing, sound effects go up, music and ambience go quiet. Everything comes back 20 seconds after the last cast. Nothing happens in combat."))
             o:Done()
+
+            -- [1.4.3] Where to fish for your skill.
+            local FI = TomoMod_Fishing
+            local z = page:Card(T("Où pêcher", "Where to fish"))
+            z:Toggle(T("Tranche de pêche des zones sur la carte", "Fishing range of zones on the map"), "fishing.zoneHints", nil,
+                T("Au survol d'une zone sur la carte du monde, sous son nom : la tranche de pêche qui lui convient, en rouge si ta compétence est trop basse, en jaune si c'est pour toi, en gris si tu l'as dépassée. Seulement si tu connais la Pêche.",
+                  "Hovering a zone on the world map, under its name: the fishing range that suits it, red when your skill is too low, yellow when it is right for you, grey when you have outgrown it. Only when you know Fishing."))
+            if FI and FI.TIERS then
+                local skill = FI.Skill and FI.Skill()
+                if skill then
+                    local t = FI.TierFor(skill)
+                    z:Info(string.format(T("Ta compétence : %d. Conseillé (%s, %d-%d) : %s.", "Your skill: %d. Advised (%s, %d-%d): %s."),
+                        skill, FI.TierName(t), t.lo, t.hi, FI.TierZones(t)))
+                else
+                    z:Info(T("Tu ne connais pas encore la Pêche : un maître de pêche l'enseigne dans chaque capitale.",
+                             "You do not know Fishing yet: a fishing trainer teaches it in every capital."))
+                end
+                for _, t in ipairs(FI.TIERS) do
+                    local tip = FI.TierTip(t)
+                    z:Info(string.format("|cffffd100%d-%d %s|r : %s.%s", t.lo, t.hi, FI.TierName(t), FI.TierZones(t),
+                        tip and (" " .. tip) or ""))
+                end
+            end
+            z:Done()
         end)
     end,
 })

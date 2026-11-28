@@ -312,6 +312,122 @@ function FI.SetEnabled(v)
     FI.ApplySettings()
 end
 
+-- ---------------------------------------------------------------------
+-- [1.4.3] Where to fish for your skill (Tomo's table)
+-- ---------------------------------------------------------------------
+-- Four tiers by fishing skill, with the zones (uiMapID) that suit each.
+-- The world map label of a zone gets a "Fishing 150-225 (Expert)" line
+-- when you know Fishing (MapReveal.lua asks FI.ZoneHint), coloured for
+-- your skill: red too low (catches get away), yellow right for you, grey
+-- outgrown. The options page lists the zones advised for your skill.
+local FISHING_LINE = 356
+local FISHING_NAMES = { "fishing", "pêche", "angeln", "pesca", "pesca", "pesca" }
+
+local function T(fr, en)
+    if TomoMod_GUIT then return TomoMod_GUIT(fr, en) end
+    return IS_FR and fr or en
+end
+
+local TIERS = {
+    { lo = 1,   hi = 75,  fr = "Apprenti",  en = "Apprentice",
+      maps = { 1429, 1426, 1438, 1411, 1412, 1420, 2521 } },
+    { lo = 75,  hi = 150, fr = "Compagnon", en = "Journeyman",
+      maps = { 1453, 1455, 1457, 1454, 1456, 1458, 1413, 1432, 1439, 1436 } },
+    { lo = 150, hi = 225, fr = "Expert",    en = "Expert",
+      maps = { 1442, 1440, 1445 },
+      notes = { [1440] = { "Lac Mystral", "Mystral Lake" } },
+      tip = { "Appâts conseillés dès 150, sinon les prises s'échappent.", "Use lures from 150 on, or catches get away." } },
+    { lo = 225, hi = 300, fr = "Artisan",   en = "Artisan",
+      maps = { 1446, 1444, 1448, 1425, 1449, 1422, 1423 },
+      notes = { [1446] = { "après la quête de Nat Pagle", "after Nat Pagle's quest" },
+                [1444] = { "après la quête de Nat Pagle", "after Nat Pagle's quest" } },
+      tip = { "Artisan s'apprend par la quête de Nat Pagle, au Marécage d'Âprefange.", "Artisan comes from Nat Pagle's quest, in Dustwallow Marsh." } },
+}
+FI.TIERS = TIERS
+
+local tierOf = {}
+for _, t in ipairs(TIERS) do
+    for _, id in ipairs(t.maps) do tierOf[id] = t end
+end
+
+--- Fishing skill (rank, max), nil when not learned.
+function FI.Skill()
+    if GetProfessions and GetProfessionInfo then
+        for _, idx in pairs({ GetProfessions() }) do
+            if idx then
+                local ok, _, _, rank, max, _, _, line = pcall(GetProfessionInfo, idx)
+                if ok and line == FISHING_LINE and Readable(rank) then return rank, Readable(max) end
+            end
+        end
+    end
+    if GetNumSkillLines and GetSkillLineInfo then
+        for i = 1, GetNumSkillLines() do
+            local name, header, _, rank, _, _, max = GetSkillLineInfo(i)
+            if type(name) == "string" and not header and Readable(rank) then
+                local low = name:lower()
+                for _, w in ipairs(FISHING_NAMES) do
+                    if low == w then return rank, Readable(max) end
+                end
+            end
+        end
+    end
+    return nil
+end
+
+function FI.TierName(t) return T(t.fr, t.en) end
+
+function FI.ZoneName(id)
+    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
+    return info and info.name or tostring(id)
+end
+
+local function Note(t, id)
+    local n = t.notes and t.notes[id]
+    return n and T(n[1], n[2]) or nil
+end
+
+-- Colour of a tier for your skill.
+local function TierColor(t, skill)
+    if not skill then return "|cff8fd3ff" end
+    if skill < t.lo then return "|cffff4040" end
+    if skill >= t.hi then return "|cff9d9d9d" end
+    return "|cffffd100"
+end
+
+--- Text for the world map label of a zone, nil when nothing to say.
+function FI.ZoneHint(mapID)
+    local db = DB()
+    if not (db and db.zoneHints ~= false) then return nil end
+    local t = tierOf[mapID]
+    if not t then return nil end
+    local skill = FI.Skill()
+    if not skill then return nil end
+    local note = Note(t, mapID)
+    return string.format("%s%s %d-%d (%s)%s|r", TierColor(t, skill), T("Pêche", "Fishing"), t.lo, t.hi,
+        FI.TierName(t), note and (" : " .. note) or "")
+end
+
+--- The tier for a skill (the last tier past 300).
+function FI.TierFor(skill)
+    skill = tonumber(skill) or 0
+    for _, t in ipairs(TIERS) do
+        if skill < t.hi then return t end
+    end
+    return TIERS[#TIERS]
+end
+
+--- "Zone, Zone (note), ..." for a tier.
+function FI.TierZones(t)
+    local out = {}
+    for _, id in ipairs(t.maps) do
+        local note = Note(t, id)
+        out[#out + 1] = FI.ZoneName(id) .. (note and (" (" .. note .. ")") or "")
+    end
+    return table.concat(out, ", ")
+end
+
+function FI.TierTip(t) return t.tip and T(t.tip[1], t.tip[2]) or nil end
+
 --- The key(s) bound to the fishing key, for the options page.
 function FI.BoundKeys()
     local keys = KeysOf(BINDING)

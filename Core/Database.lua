@@ -830,6 +830,7 @@ TomoMod_Defaults = {
         reelIn = true,            -- the key interacts with the bobber
         doubleClick = false,
         sounds = false,
+        zoneHints = true,         -- [1.4.3] fishing range of a zone on the world map label
     },
 
     -- [1.3.9] Glow on ore, herbs, chests and quest objects, hung on the
