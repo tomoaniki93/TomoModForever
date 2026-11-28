@@ -864,6 +864,21 @@ TomoMod_Defaults = {
         clickThrough = false,
     },
 
+    -- [1.4.3] What your DoTs will still deal, shaded on the target's health
+    -- bar and on enemy nameplates, skull when they finish the unit
+    -- (Shared/DotKill.lua, idea from "Does It Die"). Learnt ticks live per
+    -- character in TomoModForeverCharDB.dotKill.
+    dotKill = {
+        enabled = true,
+        target  = true,
+        plates  = true,
+        skull   = true,
+        pulse   = true,
+        text    = true,           -- "-1.2k" over the shade, target only
+        alpha   = 0.55,
+        color   = { r = 1, g = 0.72, b = 0.18 },
+    },
+
     -- [1.4.3] Items of your other characters in tooltips (AltItems.lua,
     -- from TomoSync, without the retail Warband bank). The characters
     -- themselves live in TomoModForeverAltsDB, account wide.

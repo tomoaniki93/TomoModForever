@@ -26,9 +26,16 @@
 - **New** - World map (`MapReveal.lua`): the hovered zone's label gets a second line "Fishing 150-225 (Expert)", red when the skill is too low, yellow when right, grey when outgrown; only when the character knows Fishing (`fishing.zoneHints`, on). Works with the zone levels off too.
 - **New** - Settings page Adventure > Fishing, card "Where to fish": the option, your skill and the zones advised for it, and the four tiers.
 
+#### DoT finish (idea from Does It Die)
+
+- **New** - `Modules/Interface/Shared/DotKill.lua` (`TomoMod_DotKill`): on the target's health bar (TMF's `TomoMod_UF_target.health`, else the game's `TargetFrameHealthBar`) and on enemy nameplates (TMF's through the new read-only `TomoMod_Nameplates.PlateForUnit`, else the game's), the part of the health the player's and pet's running DoTs will still deal is shaded from the end of the fill backwards (`dotKill.color`, `dotKill.alpha`), with a thin edge where health will stop; red when it is enough, and a skull (raid marker art, pulsing) beside the bar. Target only: "-1.2k" over the shade. Reverse-filled bars handled.
+- **New** - DoTs learnt from the combat log per spell ID (`SPELL_PERIODIC_DAMAGE` of the player or pet: last tick, eased time between ticks), saved per character (`TomoModForeverCharDB.dotKill`). Before the first tick of a spell, the debuff tooltip gives a first guess ("N damage every T sec" or "N damage over D sec"); 2 s default interval for Curse of Agony, Rupture, Rip and Insect Swarm, 3 s otherwise. Pending = floor(time left / interval) x tick, over every debuff whose source is the player or pet.
+- **New** - Health in percent (max 100): the real health is estimated from the damage seen on the unit in the combat log against the percentage it lost (from 3 %); estimates forgotten out of combat.
+- **New** - Settings page My frames > DoT finish (target, nameplates, skull, pulse, amount, colour, opacity, forget the learnt ticks). `/tmfdot` lists the learnt ticks and the target's pending damage, `/tmfdot reset`. On by default (`dotKill.enabled`). Plain overlay frame: nothing protected is touched, it works in combat.
+
 #### Version
 
-- **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts, fishing) in the six languages (`Locales\Locale_143.lua`).
+- **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts, fishing, DoT finish) in the six languages (`Locales\Locale_143.lua`).
 
 ## ####################################
 

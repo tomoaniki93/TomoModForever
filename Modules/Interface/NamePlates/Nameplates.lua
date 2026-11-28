@@ -22,6 +22,9 @@ local pairs = pairs
 local activePlates = {} -- [nameplateFrame] = ourPlate
 local unitPlates = {}   -- [unitToken] = ourPlate
 
+-- [1.4.3] Read-only access for overlays (Shared/DotKill.lua).
+function NP.PlateForUnit(unit) return unitPlates[unit] end
+
 -- ── Approche hybride oUF ─────────────────────────────────────────────────────
 -- HideBlizzardFrame est remplacé par oUF:DisableBlizzardNamePlate (appelé via
 -- TomoMod_oUF dans OnNamePlateAdded). Cela utilise hooksecurefunc sur SetAlpha

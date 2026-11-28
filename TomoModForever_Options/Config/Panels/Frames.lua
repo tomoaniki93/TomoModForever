@@ -301,6 +301,52 @@ for i, u in ipairs(UNITS) do
 end
 
 -- ---------------------------------------------------------------------
+-- [1.4.3] What your DoTs will still deal (idea from "Does It Die")
+-- ---------------------------------------------------------------------
+local function DKApply()
+    if TomoMod_DotKill and TomoMod_DotKill.ApplySettings then TomoMod_DotKill.ApplySettings() end
+end
+
+K.RegisterPage({
+    key = "dotkill",
+    section = SECTION,
+    label = T("Achèvement par DoT", "DoT finish"),
+    kw = "dot dots degats sur la duree damage over time achever finish kill crane skull tue meurt die does it die cible target barre de noms nameplate",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Achèvement par DoT", "DoT finish"),
+                T("Sur la barre de vie de ta cible et des ennemis, la part que tes dégâts sur la durée vont encore infliger est ombrée. Un crâne apparaît quand ils suffisent à achever l'ennemi : passe au suivant.",
+                  "On the health bar of your target and of enemies, the part your damage over time will still deal is shaded. A skull shows when it is enough to finish the enemy: move on to the next one."),
+                "TomoMod_UF_target", T("Cible", "Target"))
+
+            local c = page:Card(T("Affichage", "Display"))
+            c:Toggle(T("Montrer ce que mes DoT vont infliger", "Show what my DoTs will deal"), {
+                get = function() return K.IsModuleOn("dotKill") end,
+                set = function(v) K.SetModule("dotKill", v) end,
+            }, nil)
+            c:Pair(function(l) l:Toggle(T("Sur la cible", "On the target"), "dotKill.target", DKApply) end,
+                   function(r) r:Toggle(T("Sur les barres de noms", "On nameplates"), "dotKill.plates", DKApply) end)
+            c:Pair(function(l) l:Toggle(T("Crâne quand ça suffit", "Skull when it is enough"), "dotKill.skull", DKApply) end,
+                   function(r) r:Toggle(T("Crâne qui pulse", "Pulsing skull"), "dotKill.pulse", DKApply) end)
+            c:Toggle(T("Montant au-dessus de la cible", "Amount over the target"), "dotKill.text", DKApply)
+            c:Color(T("Couleur de l'ombre", "Shade colour"), "dotKill.color", DKApply)
+            c:Slider(T("Opacité de l'ombre", "Shade opacity"), "dotKill.alpha", 0.2, 1, 0.05, DKApply, "%.2f")
+            c:Done()
+
+            local i = page:Card(T("Comment c'est calculé", "How it is worked out"))
+            i:Info(T("TMF apprend chacun de tes DoT, et ceux de ton familier, dans le journal de combat : le montant du dernier tick et le temps entre deux ticks. Avant le premier tick d'un sort jamais vu, l'infobulle du débuff donne une première estimation. Il reste ensuite ticks restants fois montant du tick.",
+                     "TMF learns each of your DoTs, and your pet's, from the combat log: the last tick and the time between two ticks. Before the first tick of a spell never seen, the debuff tooltip gives a first estimate. What is left is then ticks left times the tick."))
+            i:Info(T("Si le jeu ne donne la vie d'un ennemi qu'en pourcentage, TMF l'estime d'après les dégâts vus sur lui : l'ombre apparaît après quelques coups. Ombre rouge : c'est fini. /tmfdot montre ce qui est appris, /tmfdot reset l'oublie.",
+                     "When the game gives an enemy's health in percent only, TMF works it out from the damage seen on it: the shade shows after a few hits. Red shade: it is done. /tmfdot shows what is learnt, /tmfdot reset forgets it."))
+            i:Button(T("Oublier les ticks appris", "Forget the learnt ticks"), function()
+                if TomoMod_DotKill and TomoMod_DotKill.Reset then TomoMod_DotKill.Reset() end
+            end, 220)
+            i:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
 -- Boss frames
 -- ---------------------------------------------------------------------
 K.RegisterPage({

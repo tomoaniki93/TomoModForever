@@ -7,5 +7,6 @@
     <Script file="AuraData.lua" />
     <Script file="HealerIndicators.lua" />
     <Script file="DefensiveTrack.lua" />
+    <Script file="DotKill.lua" />
 
 </Ui>

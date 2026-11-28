@@ -535,6 +535,13 @@ R.Define{
 }
 
 R.Define{
+    key = "dotKill", label = "mod_dotKill", group = "qol",
+    enabledPath = "dotKill.enabled",
+    global = "TomoMod_DotKill", applyMode = "setter", apply = "SetEnabled",
+    combatSafe = true,
+}
+
+R.Define{
     key = "altItems", label = "mod_altItems", group = "qol",
     enabledPath = "altItems.enabled",
     global = "TomoMod_AltItems", applyMode = "setter", apply = "SetEnabled",
