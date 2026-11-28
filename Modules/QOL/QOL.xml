@@ -147,7 +147,9 @@
     <!-- Modules: Diagnostics (Error Capture & Report — /tmdiag) -->
     <Include file="Diagnostics\Diagnostics.lua" />
 
-    <!-- Modules: RareAlert (Alerte de proximité des rares — vignettes) -->
+    <!-- Modules: RareAlert (rares de Forever : barres de nom, survol, cible, vignettes) -->
+    <!-- 1.4.3: the rares of Forever (from RareScanner) -->
+    <Include file="RareAlert\RareData.lua" />
     <Include file="RareAlert\RareAlert.lua" />
 
     <!-- Modules: Movers (Layout System — doit être en dernier) -->

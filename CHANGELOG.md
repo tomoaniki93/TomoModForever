@@ -1,5 +1,22 @@
 ## ####################################
 
+## CHANGELOG 1.4.3
+
+#### Rares of Forever
+
+- **Rebuilt** - `RareAlert.lua` came from TomoMod (retail) and only read minimap vignettes, which Forever's rares almost never have. It now spots a rare by the creature's ID (GUID), like RareScanner: nameplates (`NAME_PLATE_UNIT_ADDED`), mouseover, target, and vignettes when the game shows one (`objectGUID`). A creature is a rare when it is in the new database, or, outside instances and when hostile, when the game classifies it "rare" / "rareelite". Dead ones are not alerted; one alert per rare and spawn (5 min, or until it dies).
+- **New** - `RareData.lua`: the 482 rares of Forever from RareScanner for Forever 1.60.1.14 (maqjav, Maggie Wazosky; credited in the file), made by `Tools/gen_rare_data.py`: English name (the client gives the localized one, `RA.Name`), level, zones with every known spawn point, respawn window for 22 of them, event / summon flag. Dungeon rares (map IDs over 100000) are alerted inside dungeons.
+- **New** - Memory per realm, account-wide (`TomoModForeverFlightDB.rares[realm][npcID] = { seen, killed, map, x, y }`): kills from the combat log (`UNIT_DIED`, `PARTY_KILL`) or a dead nameplate; respawn text "respawns in 20 to 48 min", then "may be back (at the latest in N min)".
+- **Changed** - Banner: level and "Rare" / "Rare elite" under the name; its tooltip gives what is known (seen, killed, respawn). Left click still targets with the Skull (secure macro) and sets a waypoint (the vignette's position, or the player's: the rare is in nameplate range); optional chat line with the position (`rareAlert.chat`).
+- **New** - World map (MapMarkers): each zone's rares at RareScanner's best spot (`rareAlert.mapPins`), greyed while dead; hovering one gives level, last seen / killed, respawn, number of spawn points, and draws every spawn point on the map. Click: waypoint.
+- **New** - Settings page Adventure > Rares (alert, sound, chat line, duration, size, example, reset the banner, map pins); the old tab of the legacy QOL panel is removed. `/tmfrare` lists the zone's rares with level, position and state. On by default for new profiles (`rareAlert.enabled`).
+
+#### Version
+
+- **Changed** - Version 1.4.3 in both TOC files; What's new entry for 1.4.3 in the six languages (`Locales\Locale_143.lua`).
+
+## ####################################
+
 ## CHANGELOG 1.4.2
 
 #### Instance briefing

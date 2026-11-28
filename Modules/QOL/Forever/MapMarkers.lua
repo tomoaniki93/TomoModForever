@@ -34,6 +34,7 @@ local ATLAS = {
     boat     = "flightmasterferry",
     zeppelin = "vehicle-air-horde",
     airship  = "vehicle-air-horde",
+    rare     = "VignetteKill",
     dungeon  = "Dungeon",
     raid     = "Raid",
 }
@@ -42,10 +43,11 @@ local FALLBACK = {
     boat     = "Interface\\Minimap\\Tracking\\FlightMaster",
     zeppelin = "Interface\\Minimap\\Tracking\\FlightMaster",
     airship  = "Interface\\Minimap\\Tracking\\FlightMaster",
+    rare     = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8",
     dungeon  = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull",
     raid     = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull",
 }
-local SIZE = { flight = 18, boat = 20, zeppelin = 20, airship = 20, dungeon = 22, raid = 24 }
+local SIZE = { flight = 18, boat = 20, zeppelin = 20, airship = 20, rare = 17, dungeon = 22, raid = 24 }
 
 -- [1.4.1] Boats, zeppelins and airships of WoW: Forever: every transport
 -- path of the game's TaxiPathNode table (build 1.60.1.71139), each stop
@@ -151,6 +153,30 @@ end
 -- Pins
 -- ---------------------------------------------------------------------
 local pins, used = {}, 0
+
+-- [1.4.3] Spawn points of the hovered rare: small dots on the canvas.
+local dots = {}
+local function HideSpots() for _, d in ipairs(dots) do d:Hide() end end
+local function ShowSpots(canvas, list)
+    HideSpots()
+    for i, pt in ipairs(list) do
+        if i > 60 then break end
+        local d = dots[i]
+        if not d then
+            d = canvas:CreateTexture(nil, "OVERLAY", nil, 7)
+            d:SetTexture("Interface\\Buttons\\WHITE8X8")
+            dots[i] = d
+        end
+        if d:GetParent() ~= canvas then d:SetParent(canvas) end
+        d:SetVertexColor(1, 0.82, 0, 0.9)
+        local scale = mapRef and mapRef.GetCanvasScale and mapRef:GetCanvasScale() or 1
+        if not scale or scale <= 0 then scale = 1 end
+        d:SetSize(6 / scale, 6 / scale)
+        d:ClearAllPoints()
+        d:SetPoint("CENTER", canvas, "TOPLEFT", pt[1] * canvas:GetWidth(), -pt[2] * canvas:GetHeight())
+        d:Show()
+    end
+end
 local hooked, mapRef
 
 local function Atlas(tex, kind, atlasOverride)
@@ -179,11 +205,16 @@ local function GetPin(canvas)
             -- [1.4.2] departure times of a dock (TransportTimes.lua)
             local TT = TomoMod_TransportTimes
             if self.dock and TT and TT.AddTooltip then TT.AddTooltip(GameTooltip, self.dock.c, self.dock.x, self.dock.y) end
+            -- [1.4.3] a rare: level, seen / killed, respawn (RareAlert.lua)
+            local RA = TomoMod_RareAlert
+            if self.rare and RA and RA.AddTooltip then RA.AddTooltip(GameTooltip, self.rare) end
             GameTooltip:AddLine(T("Clic : point de passage", "Click: set a waypoint"), 0.55, 0.55, 0.55)
             GameTooltip:Show()
         end
         p:SetScript("OnEnter", function(self)
             Fill(self)
+            local RA = TomoMod_RareAlert
+            if self.rare and RA and RA.Spots and self.rareMap then ShowSpots(self:GetParent(), RA.Spots(self.rare, self.rareMap)) end
             -- A dock's countdowns tick while hovered.
             if self.dock then
                 local acc = 0
@@ -193,7 +224,7 @@ local function GetPin(canvas)
                 end)
             end
         end)
-        p:SetScript("OnLeave", function(self) self:SetScript("OnUpdate", nil); GameTooltip:Hide() end)
+        p:SetScript("OnLeave", function(self) self:SetScript("OnUpdate", nil); HideSpots(); GameTooltip:Hide() end)
         p:SetScript("OnClick", function(self)
             local WP = TomoMod_Waypoint
             if WP and WP.NewWaypoint and self.wpMap then
@@ -212,6 +243,7 @@ end
 local function HideAll()
     for i = 1, #pins do pins[i]:Hide() end
     used = 0
+    HideSpots()
 end
 
 local function Rescale()
@@ -229,7 +261,9 @@ local function Place(canvas, kind, x, y, title, sub, wpMap, wpX, wpY, atlas)
     p:SetSize(s, s)
     Atlas(p.tex, kind, atlas)
     p.title, p.sub, p.wpMap, p.wpX, p.wpY = title, sub, wpMap, wpX, wpY
-    p.dock = nil
+    p.dock, p.rare, p.rareMap = nil, nil, nil
+    p.tex:SetDesaturated(false)
+    p.tex:SetAlpha(1)
     p:SetFrameLevel(canvas:GetFrameLevel() + 2100)
     p:ClearAllPoints()
     -- Position in canvas units: the pin's own scale undoes the zoom.
@@ -334,6 +368,21 @@ local function DrawTransports(canvas, mapID)
     end
 end
 
+-- [1.4.3] The zone's rares (RareAlert / RareData), grey while dead.
+local function DrawRares(canvas, mapID)
+    local RA = TomoMod_RareAlert
+    if not (RA and RA.ForMap) then return end
+    for _, r in ipairs(RA.ForMap(mapID)) do
+        Place(canvas, "rare", r.x, r.y, RA.Name(r.npc), nil, mapID, r.x * 100, r.y * 100)
+        local p = pins[used]
+        p.rare, p.rareMap = r.npc, mapID
+        if RA.IsDown and RA.IsDown(r.npc) then
+            p.tex:SetDesaturated(true)
+            p.tex:SetAlpha(0.6)
+        end
+    end
+end
+
 local function Draw()
     HideAll()
     local db = DB()
@@ -347,6 +396,8 @@ local function Draw()
     if db.transports ~= false and mtype == ZONE then pcall(DrawTransports, canvas, mapID) end
     if db.dungeons ~= false then pcall(DrawDungeons, canvas, mapID) end
     if db.flightPoints ~= false and mtype == ZONE then pcall(DrawFlights, canvas, mapID) end
+    local ra = TomoModForeverDB and TomoModForeverDB.rareAlert
+    if ra and ra.mapPins ~= false and mtype == ZONE then pcall(DrawRares, canvas, mapID) end
 end
 MM.Draw = Draw
 

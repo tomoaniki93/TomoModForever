@@ -153,11 +153,13 @@ TomoMod_Defaults = {
         position = { point = "TOPRIGHT", relativePoint = "TOPRIGHT", x = -110, y = -260 },
     },
     rareAlert = {
-        enabled  = false,
+        enabled  = true,            -- [1.4.3] rares de Forever (RareData) : actif par défaut
         sound    = true,
         duration = 20,              -- secondes d'affichage de la bannière
         position = nil,             -- { point, relativePoint, x, y } une fois déplacée
         scale    = 1.0,
+        chat     = false,           -- [1.4.3] une ligne dans le chat à chaque rare repéré
+        mapPins  = true,            -- [1.4.3] les rares de la zone sur la carte du monde
     },
     cvarOptimizer = {
         backup           = nil,

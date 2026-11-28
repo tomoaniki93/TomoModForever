@@ -735,53 +735,6 @@ local function BuildMerchantToolsTab(parent)
 end
 
 -- =====================================
--- TAB: RARE ALERT
--- =====================================
-local function BuildRareAlertTab(parent)
-    local scroll = W.CreateScrollPanel(parent)
-    local c = scroll.child
-    local y = -10
-
-    local _, ny = W.CreateSectionHeader(c, L["section_rare_alert"], y)
-    y = ny
-
-    local _, ny = W.CreateCheckbox(c, L["opt_rare_alert_enable"],
-        TomoModForeverDB.rareAlert and TomoModForeverDB.rareAlert.enabled or false, y, function(v)
-        if not TomoModForeverDB.rareAlert then TomoModForeverDB.rareAlert = {} end
-        TomoModForeverDB.rareAlert.enabled = v
-        if TomoMod_RareAlert then TomoMod_RareAlert.SetEnabled(v) end
-    end)
-    y = ny
-
-    local _, ny = W.CreateCheckbox(c, L["opt_rare_alert_sound"],
-        TomoModForeverDB.rareAlert and TomoModForeverDB.rareAlert.sound ~= false, y, function(v)
-        if not TomoModForeverDB.rareAlert then TomoModForeverDB.rareAlert = {} end
-        TomoModForeverDB.rareAlert.sound = v
-    end)
-    y = ny
-
-    local _, ny = W.CreateSlider(c, L["opt_rare_alert_duration"],
-        TomoModForeverDB.rareAlert and TomoModForeverDB.rareAlert.duration or 20, 5, 60, 1, y, function(v)
-        if not TomoModForeverDB.rareAlert then TomoModForeverDB.rareAlert = {} end
-        TomoModForeverDB.rareAlert.duration = v
-    end)
-    y = ny
-
-    local _, ny = W.CreateButton(c, L["btn_reset_rare_alert_pos"], 220, y, function()
-        if TomoModForeverDB.rareAlert then TomoModForeverDB.rareAlert.position = nil end
-        if TomoMod_RareAlert then TomoMod_RareAlert.PositionBanner() end
-    end)
-    y = ny
-
-    local _, ny = W.CreateInfoText(c, L["rare_alert_info"], y)
-    y = ny
-
-    c:SetHeight(math.abs(y) + 20)
-    if scroll.UpdateScroll then scroll.UpdateScroll() end
-    return scroll
-end
-
--- =====================================
 -- TAB: COMPANION STATUS (pet reminder)
 -- =====================================
 
@@ -897,7 +850,6 @@ function TomoMod_ConfigPanel_QOL(parent)
         { key = "cvaropt",      label = L["tab_qol_cvar_opt"],     builder = function(p) return BuildCVarOptimizerTab(p) end },
         { key = "waypoint",    label = L["tab_qol_waypoint"],       builder = function(p) return BuildWaypointTab(p) end },
         { key = "merchant",    label = L["tab_qol_merchant_tools"], builder = function(p) return BuildMerchantToolsTab(p) end },
-        { key = "rarealert",   label = L["tab_qol_rare_alert"],     builder = function(p) return BuildRareAlertTab(p) end },
         { key = "companion",   label = L["tab_qol_companion"], builder = function(p) return BuildCompanionStatusTab(p) end },
     }
 

@@ -999,6 +999,52 @@ K.RegisterPage({
 })
 
 -- ---------------------------------------------------------------------
+-- [1.4.3] Rares of Forever (RareAlert.lua, RareData.lua)
+-- ---------------------------------------------------------------------
+local function RAApply() Call("TomoMod_RareAlert", "ApplySettings") end
+
+K.RegisterPage({
+    key = "rares",
+    section = SECTION,
+    label = T("Rares", "Rares"),
+    kw = "rare rares elite alerte alert banniere banner son sound carte map reapparition respawn tue killed raresscanner",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Rares", "Rares"),
+                T("Les 482 rares de WoW Forever : une alerte dès qu'un rare passe à portée, et sur la carte, où ils apparaissent, quand tu les as vus ou tués et quand ils reviennent.",
+                  "The 482 rares of WoW Forever: an alert as soon as one comes in range, and on the map, where they spawn, when you saw or killed them and when they come back."),
+                function() return _G.TomoMod_RareAlertBanner end, T("Bannière", "Banner"))
+
+            local c = page:Card(T("Alerte", "Alert"))
+            ModuleToggle(c, "rareAlert", T("M'alerter quand un rare est proche", "Alert me when a rare is near"))
+            c:Toggle(T("Son", "Sound"), "rareAlert.sound", RAApply)
+            c:Toggle(T("Une ligne dans le chat", "A line in the chat"), "rareAlert.chat", RAApply,
+                T("Le nom du rare et sa position, à chaque rare repéré.", "The rare's name and position, for each rare spotted."))
+            c:Slider(T("Durée de la bannière", "Banner duration"), "rareAlert.duration", 5, 60, 1, RAApply, "%d s")
+            c:Slider(T("Taille de la bannière", "Banner size"), "rareAlert.scale", 0.6, 1.6, 0.05, RAApply, "%.2f")
+            c:Pair(function(l) l:Button(T("Voir un exemple", "Show an example"), function()
+                        if TomoMod_RareAlert and TomoMod_RareAlert.Preview then TomoMod_RareAlert.Preview() end
+                    end, 170) end,
+                   function(r) r:Button(T("Replacer la bannière", "Reset the banner"), function()
+                        if TomoModForeverDB.rareAlert then TomoModForeverDB.rareAlert.position = nil end
+                        if TomoMod_RareAlert then TomoMod_RareAlert.PositionBanner() end
+                    end, 170) end)
+            c:Info(T("Clic gauche sur la bannière : cible le rare, lui pose la Tête de mort et un point de passage. Clic droit : ferme. Glisse-la pour la déplacer.",
+                     "Left click on the banner: targets the rare, marks it with the Skull and sets a waypoint. Right click: closes. Drag it to move it."))
+            c:Done()
+
+            c = page:Card(T("Carte et suivi", "Map and tracking"))
+            c:Toggle(T("Les rares de la zone sur la carte", "The zone's rares on the map"), "rareAlert.mapPins", RAApply,
+                T("Survole un rare : niveau, dernière fois vu ou tué, réapparition, et ses points d'apparition. En gris tant qu'il est mort.",
+                  "Hover a rare: level, last seen or killed, respawn, and its spawn points. Grey while it is dead."))
+            c:Info(T("TMF reconnaît un rare par sa barre de nom, ton survol ou ta cible : active les barres de nom des ennemis pour le voir de plus loin. /tmfrare liste les rares de ta zone. Les rares vus et tués sont notés pour tous tes personnages du royaume.",
+                     "TMF spots a rare by its nameplate, your mouseover or your target: turn on enemy nameplates to see them from further away. /tmfrare lists the rares of your zone. Rares seen and killed are noted for all your characters on the realm."))
+            c:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
 -- 1.3.7: Screen edge alerts
 -- ---------------------------------------------------------------------
 local function EAApply() Call("TomoMod_EdgeAlerts", "ApplySettings") end
