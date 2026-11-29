@@ -1075,6 +1075,52 @@ K.RegisterPage({
 })
 
 -- ---------------------------------------------------------------------
+-- 1.4.3: Battleground timers (idea from Capping)
+-- ---------------------------------------------------------------------
+local function BGApply()
+    if TomoMod_BGTimers and TomoMod_BGTimers.ApplySettings then TomoMod_BGTimers.ApplySettings() end
+end
+
+K.RegisterPage({
+    key = "bgtimers",
+    section = SECTION,
+    label = T("Champs de bataille", "Battlegrounds"),
+    kw = "pvp bg champ de bataille battleground minuteur timer capture base drapeau flag score final arathi alterac goulet warsong darkspear capping",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Champs de bataille", "Battlegrounds"),
+                T("Des barres de temps, seulement en champ de bataille : prise des bases, retour des drapeaux, score final prévu. Hors champ de bataille, rien ne tourne.",
+                  "Timer bars, in battlegrounds only: bases being taken, flags coming back, the expected final score. Outside battlegrounds nothing runs."),
+                "TomoMod_BGTimers", T("Champs de bataille", "Battlegrounds"))
+
+            local c = page:Card(T("Barres", "Bars"))
+            ModuleToggle(c, "bgTimers", T("Minuteurs de champ de bataille", "Battleground timers"))
+            c:Toggle(T("Prise des bases et tours", "Bases and towers being taken"), "bgTimers.captures", BGApply,
+                T("Bassin d'Arathi et îles des Sombrelances : 60 s. Vallée d'Alterac : 5 min. Couleur du camp qui prend.",
+                  "Arathi Basin and Darkspear Islands: 60 s. Alterac Valley: 5 min. Colour of the side taking it."))
+            c:Toggle(T("Retour des drapeaux", "Flags coming back"), "bgTimers.flags", BGApply,
+                T("Goulet des Chanteguerres (12 s) et îles des Sombrelances (23 s), après une prise de drapeau.",
+                  "Warsong Gulch (12 s) and Darkspear Islands (23 s), after a flag capture."))
+            c:Toggle(T("Score final prévu", "Expected final score"), "bgTimers.final", BGApply,
+                T("Qui gagne, avec quel score et quand. Bassin d'Arathi et îles des Sombrelances.",
+                  "Who wins, with what score and when. Arathi Basin and Darkspear Islands."))
+            c:Info(T("Un clic sur une barre l'annonce dans le canal du champ de bataille.", "A click on a bar says it in the battleground chat."))
+            c:Done()
+
+            local l = page:Card(T("Apparence", "Look"))
+            l:Slider(T("Largeur", "Width"), "bgTimers.width", 120, 360, 10, BGApply, "%d")
+            l:Slider(T("Hauteur", "Height"), "bgTimers.height", 12, 30, 1, BGApply, "%d")
+            l:Slider(T("Taille", "Size"), "bgTimers.scale", 0.6, 2, 0.05, BGApply, "%.2f")
+            l:Toggle(T("Empiler vers le haut", "Stack upwards"), "bgTimers.growUp", BGApply)
+            l:Button(T("Aperçu", "Preview"), function()
+                if TomoMod_BGTimers then TomoMod_BGTimers.Preview(true); C_Timer.After(8, function() TomoMod_BGTimers.Preview(false) end) end
+            end, 160)
+            l:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
 -- 1.4.3: Hunter -- ammunition and pet feeding
 -- ---------------------------------------------------------------------
 local function HKApply()

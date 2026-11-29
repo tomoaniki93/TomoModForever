@@ -549,6 +549,13 @@ R.Define{
 }
 
 R.Define{
+    key = "bgTimers", label = "mod_bgTimers", group = "qol",
+    enabledPath = "bgTimers.enabled",
+    global = "TomoMod_BGTimers", applyMode = "setter", apply = "SetEnabled",
+    combatSafe = true,
+}
+
+R.Define{
     key = "hunterKit", label = "mod_hunterKit", group = "qol",
     enabledPath = "hunterKit.enabled",
     global = "TomoMod_HunterKit", applyMode = "setter", apply = "SetEnabled",

@@ -891,6 +891,20 @@ TomoMod_Defaults = {
         -- pos = { point, relativePoint, x, y } once moved (Layout mode)
     },
 
+    -- [1.4.3] Battleground timers, in battlegrounds only (BGTimers.lua,
+    -- idea from Capping): node captures, flag respawn, final score.
+    bgTimers = {
+        enabled  = true,
+        captures = true,
+        flags    = true,
+        final    = true,
+        width    = 200,
+        height   = 18,
+        scale    = 1,
+        growUp   = false,
+        position = { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 40, y = -260 },
+    },
+
     -- [1.4.3] Hunter: ammunition count and pet feeding (HunterKit.lua).
     -- Foods eaten / refused live per character in TomoModForeverCharDB.petFood.
     hunterKit = {

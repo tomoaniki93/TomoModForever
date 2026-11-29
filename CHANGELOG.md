@@ -45,6 +45,14 @@
 - **New** - Expert mode only, like DoT finish: it runs when it is on AND the settings window is in expert mode AND the unit frames use the TMF or Forever look (`TB.IsActive`; the Animation look keeps its own gauge). `K.SetExpert` and the look selector call `TomoMod_ThreatBar.ApplySettings`, so it follows at once.
 - **New** - Settings page Frames > Threat bar (listed in expert mode with the TMF or Forever look only): show the bar, tank mode, reset its position. Movable in Layout mode (Movers entry "Threat bar", `threatBar.pos`); below the character by default. Module `threatBar` in the registry (`mod_threatBar`), on by default.
 
+#### Battleground timers (idea from Capping)
+
+- **New** - `Modules/QOL/Forever/BGTimers.lua` (`TomoMod_BGTimers`), written for TMF from the game facts Capping documents (Capping is "All Rights Reserved", no code taken). Nothing runs outside battlegrounds: the battleground events are registered on entering one (instance type "pvp": Arathi Basin 529/2107, Alterac Valley 30, Warsong Gulch 489/2106, Darkspear Islands 2997) and dropped on leaving, bars cleared.
+- **New** - Captures: `AREA_POIS_UPDATED`, a POI turning to its contested icon (graveyard 4/14, tower 9/12, mine 17/19, lumber mill 22/24, blacksmith 27/29, farm 32/34, stables 37/39, market, ruins, shrine) starts a bar in the colour of the side taking it, 60 s in Arathi Basin and Darkspear Islands, 300 s in Alterac Valley on Forever; it goes when the icon changes again. Nodes already contested on entering are skipped (time left unknown).
+- **New** - Flags back after a capture (`CHAT_MSG_BG_SYSTEM_*`, "captured the" in the client's language): 12 s in Warsong Gulch, 23 s in Darkspear Islands.
+- **New** - Expected final score: Forever's Arathi Basin from widgets 7467 (scores) and 1645 (bases), each side ticking on its own (+10 every 12/9/6/3 s for 1-4 bases, +30 every second for 5), rounded to tens; Darkspear Islands from the gain and period of widget 7467 (no forecast on a flag-capture jump).
+- **New** - Own bars (sorted by end, faction colours, POI icons), movable with the layout mode; a left click says the bar in the battleground chat. Page Adventure > Battlegrounds (captures, flags, final score, width, height, size, stack upwards, preview). On by default (`bgTimers.enabled`).
+
 #### Hunter: ammunition and pet meals
 
 - **New** - `Modules/QOL/Forever/HunterKit.lua` (`TomoMod_HunterKit`), two buttons side by side (`TomoMod_HunterKit`, movable with the layout mode, `hunterKit.scale`, `hunterKit.position`).
