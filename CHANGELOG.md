@@ -50,6 +50,12 @@
 - **New** - `Core/Perf.lua` (`TomoMod_Perf`), loaded first: per-module CPU figures, which the game's profiler cannot give (one figure per addon). `/tmf perf on` starts measuring (no reload; kept across a /reload), `/tmf perf` prints the costliest modules (total, calls, worst), the 10 worst spikes with module, script and event, the costliest handlers and the slowest initialisations; `/tmf perf off`, `/tmf perf reset`.
 - **New** - Only TMF code is wrapped: `CreateFrame`, `C_Timer.After/NewTimer/NewTicker`, `hooksecurefunc` and `TooltipDataProcessor.AddTooltipPostCall` are replaced only while TMF's files load (until its `ADDON_LOADED`) and while its modules initialise at login (until the end of the login handler, the next frame at worst), when no other code runs; frames made by a TMF file in those windows get their own `SetScript`/`HookScript` wrapping `OnEvent`/`OnUpdate`, the module being the first non-helper TMF file up the stack. Secure templates and protected frames are left alone. Off, a wrapped handler costs one call and one test. Each module's `Initialize` is timed in `safeInit`.
 
+#### Fixes from the first diagnostics report
+
+- **Fixed** - Hunter: "ADDON_ACTION_BLOCKED Frame:Show()" every few seconds in combat. The feed holder (parent of the secure Feed button) was anchored to the ammo button, which made the ammo button protected; it is now anchored to the kit's frame, and the ammo button shows and hides freely in combat.
+- **Fixed** - "Binding header TOMOMODFOREVER was attempted to be loaded more than once": the Feed binding repeated the header already declared by the fishing binding.
+- **Fixed** - /tmf perf could taint the game at login (CompactUnitFrame "secret number while execution tainted", combat log filters, gamepad interact target): only plain frames (no template) made directly by TMF code are instrumented now, never a frame or timer the game makes while TMF calls it; a game addon loaded during a window (`C_AddOns.LoadAddOn`) sees the original functions; the login window opens only when the measure is on.
+
 #### Battleground timers (idea from Capping)
 
 - **New** - `Modules/QOL/Forever/BGTimers.lua` (`TomoMod_BGTimers`), written for TMF from the game facts Capping documents (Capping is "All Rights Reserved", no code taken). Nothing runs outside battlegrounds: the battleground events are registered on entering one (instance type "pvp": Arathi Basin 529/2107, Alterac Valley 30, Warsong Gulch 489/2106, Darkspear Islands 2997) and dropped on leaving, bars cleared.

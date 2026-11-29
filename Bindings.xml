@@ -3,6 +3,6 @@
     <Binding name="CLICK TomoMod_FishingButton:LeftButton" header="TOMOMODFOREVER" category="ADDONS">
     </Binding>
     <!-- 1.4.3: Feed your pet (Modules/QOL/Forever/HunterKit.lua). -->
-    <Binding name="CLICK TomoMod_HunterFeed:LeftButton" header="TOMOMODFOREVER" category="ADDONS">
+    <Binding name="CLICK TomoMod_HunterFeed:LeftButton" category="ADDONS">
     </Binding>
 </Bindings>

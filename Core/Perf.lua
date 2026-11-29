@@ -12,10 +12,13 @@
 --     Only TMF code runs during these two windows; the originals are put
 --     back as soon as each window closes, so nothing of the game or of
 --     other addons ever goes through these wrappers.
---   * a frame created by a TMF file in those windows gets its own
---     SetScript / HookScript: OnEvent and OnUpdate handlers are wrapped,
---     the module being the file that created the frame. Secure and
---     protected frames are left alone.
+--   * a plain frame (no template) created directly by a TMF file in
+--     those windows gets its own SetScript / HookScript: OnEvent and
+--     OnUpdate handlers are wrapped, the module being the file that
+--     created the frame. Frames from game templates, protected frames,
+--     and anything the game itself makes (even when TMF called it) are
+--     left alone; a game addon loading in a window sees the originals.
+--   * the login window opens only when the measure is on.
 --   * each module's Initialize is timed too (Init.lua).
 -- While the measure is off, a wrapped handler costs one extra call and
 -- one test. On: debugprofilestop() before and after each call.
@@ -86,15 +89,24 @@ end
 -- up the stack that is not one of them.
 local HELPERS = { Utils = true, Widgets = true, ForeverChrome = true, Perf = true }
 
+-- The direct caller must be TMF code: a game function TMF called that
+-- makes a frame or a timer of its own is never touched (wrapping the
+-- game's callbacks would taint them).
 local function Caller()
     local stack = debugstack(3, 8, 0) or ""
-    local first
+    local first, direct
     for line in stack:gmatch("[^\n]+") do
-        local path = line:match("TomoModForever[\\/](.-)%.lua")
-        local file = path and path:match("([^\\/]+)$")
-        if file and not file:find("^Forge") then
-            if not HELPERS[file] then return file end
-            first = first or (file ~= "Perf" and file or nil)
+        if not line:find("Core[\\/]Perf%.lua") then
+            local path = line:match("TomoModForever[\\/](.-)%.lua")
+            local file = path and path:match("([^\\/]+)$")
+            if direct == nil then
+                direct = file and true or false
+                if not direct then return nil end
+            end
+            if file and not file:find("^Forge") then
+                if not HELPERS[file] then return file end
+                first = first or file
+            end
         end
     end
     return first
@@ -131,7 +143,9 @@ local installed = false
 -- wrapper: outside the windows it goes straight to the original.
 local function WrappedCreateFrame(kind, name, parent, template, ...)
     local f = origCreateFrame(kind, name, parent, template, ...)
-    if installed and not (type(template) == "string" and template:find("Secure")) then
+    -- Plain frames only: a frame from a game template is driven by the
+    -- game's own code too, which must never call an addon's SetScript.
+    if installed and template == nil then
         local module = Caller()
         if module then Instrument(f, module) end
     end
@@ -166,9 +180,31 @@ local function WrappedPostCall(kind, fn, ...)
     return origPostCall(kind, fn, ...)
 end
 
+local origLoadAddOn, origGlobalLoad
+
+-- A game addon loaded during a window must see the real functions: the
+-- wrappers are taken off while it loads, then put back.
+local function Uninstall() end   -- defined below
+local function Guarded(orig)
+    return function(...)
+        PF._Uninstall()
+        local a, b = orig(...)
+        PF._Install()
+        return a, b
+    end
+end
+
 local function Install()
     if installed then return end
     installed = true
+    if C_AddOns and C_AddOns.LoadAddOn then
+        origLoadAddOn = C_AddOns.LoadAddOn
+        C_AddOns.LoadAddOn = Guarded(origLoadAddOn)
+    end
+    if LoadAddOn then
+        origGlobalLoad = LoadAddOn
+        LoadAddOn = Guarded(origGlobalLoad)
+    end
     origCreateFrame = CreateFrame
     CreateFrame = WrappedCreateFrame
     origHook = hooksecurefunc
@@ -185,9 +221,11 @@ local function Install()
     end
 end
 
-local function Uninstall()
+Uninstall = function()
     if not installed then return end
     installed = false
+    if origLoadAddOn then C_AddOns.LoadAddOn = origLoadAddOn; origLoadAddOn = nil end
+    if origGlobalLoad then LoadAddOn = origGlobalLoad; origGlobalLoad = nil end
     CreateFrame = origCreateFrame
     hooksecurefunc = origHook
     if origPostCall then TooltipDataProcessor.AddTooltipPostCall = origPostCall end
@@ -195,6 +233,8 @@ local function Uninstall()
         C_Timer.After, C_Timer.NewTimer, C_Timer.NewTicker = origAfter, origNewTimer, origNewTicker
     end
 end
+
+PF._Install, PF._Uninstall = Install, Uninstall
 
 -- Window 1: TMF's files. Closed on TMF's ADDON_LOADED (Init.lua, and
 -- here as a safety net).
@@ -210,6 +250,8 @@ end
 -- Window 2: the modules' Initialize at login (Init.lua). Whatever
 -- happens in between, the originals are back on the next frame.
 function PF.BeginInit()
+    -- Only when the measure is on: no wrapper at all at login otherwise.
+    if not on then return end
     Install()
     if origAfter then origAfter(0, Uninstall) end
 end

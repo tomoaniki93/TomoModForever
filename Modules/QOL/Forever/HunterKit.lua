@@ -343,7 +343,10 @@ local function Build()
     -- of combat only.
     feedHolder = CreateFrame("Frame", nil, holder)
     feedHolder:SetSize(SIZE, SIZE)
-    feedHolder:SetPoint("LEFT", ammoBtn, "RIGHT", 6, 0)
+    -- Anchored to the holder, never to the ammo button: a frame a secure
+    -- button hangs on becomes protected, and the ammo button must stay
+    -- free to show and hide in combat.
+    feedHolder:SetPoint("RIGHT", holder, "RIGHT")
     feedBtn = CreateFrame("Button", "TomoMod_HunterFeed", feedHolder, "SecureActionButtonTemplate")
     feedBtn:SetAllPoints(feedHolder)
     feedBtn:RegisterForClicks("AnyUp", "AnyDown")
