@@ -284,7 +284,14 @@ local function BuildPage(key)
     local wrappers = {}
     buildingPage = key
     W._ghostSink = wrappers
-    local ok, panel = pcall(def.build, body)
+    -- /tmf perf: each page built, its time and the Lua memory it added.
+    local PF = TomoMod_Perf
+    local ok, panel
+    if PF and PF.Measure then
+        ok, panel = PF.Measure("page " .. key, pcall, def.build, body)
+    else
+        ok, panel = pcall(def.build, body)
+    end
     W._ghostSink = nil
     buildingPage = nil
 
@@ -1144,7 +1151,10 @@ function C.Toggle()
         print("|cffff0000TomoMod|r " .. ((L and L["msg_db_not_init"]) or "DB not initialized"))
         return
     end
-    if not frame then CreateWindow() end
+    if not frame then
+        local PF = TomoMod_Perf
+        if PF and PF.Measure then PF.Measure("window", CreateWindow) else CreateWindow() end
+    end
     if frame:IsShown() then
         frame:Hide()
     else
@@ -1154,7 +1164,10 @@ function C.Toggle()
 end
 
 function C.Show()
-    if not frame then CreateWindow() end
+    if not frame then
+        local PF = TomoMod_Perf
+        if PF and PF.Measure then PF.Measure("window", CreateWindow) else CreateWindow() end
+    end
     if not frame:IsShown() then
         frame:Show()
         if not current then C.SwitchCategory(GuiDB().lastPage or "home") end

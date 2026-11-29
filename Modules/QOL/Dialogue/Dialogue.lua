@@ -171,6 +171,7 @@ local function MakeButton(parent, onClick, name)
         if s.action then FinishTyping(); Do("clic " .. tostring(s.text:GetText()), s.action) end
     end)
     function b:Set(label, key, action, enabled)
+        Font(self.text, FONT_BOLD, 13)      -- Fit may have shrunk it last time
         self.text:SetText(label)
         self.key:SetKey(key)
         self.action = action
@@ -180,6 +181,17 @@ local function MakeButton(parent, onClick, name)
         self.bg:SetAlpha(on and 1 or 0.45)
         self:SetWidth(math.max(140, (self.text:GetStringWidth() or 60) + self.key:GetWidth() + 40))
         self:Show()
+    end
+    -- [1.4.3] At most maxW wide. The pair grows outwards from the middle of
+    -- the panel, so a long label ("Choisis une récompense" beside the
+    -- "Espace" key, ~315 px) ran past the panel's left edge. Smaller font
+    -- first, then the label is cut ("...") as a last resort.
+    function b:Fit(maxW)
+        if self:GetWidth() <= maxW then return end
+        Font(self.text, FONT_BOLD, 11)
+        local natural = (self.text:GetStringWidth() or 60) + self.key:GetWidth() + 40
+        self.text:SetWordWrap(false)
+        self:SetWidth(math.min(math.max(140, natural), maxW))
     end
     if onClick then b.action = onClick end
     return b
@@ -347,6 +359,10 @@ local function Footer()
     primaryBtn:ClearAllPoints()
     secondaryBtn:ClearAllPoints()
     if p and s then
+        -- Each keeps to its half, inside the panel's padding.
+        local half = (panel:GetWidth() or WIDTH) / 2 - PAD - 6
+        primaryBtn:Fit(half)
+        secondaryBtn:Fit(half)
         primaryBtn:SetPoint("BOTTOMRIGHT", panel, "BOTTOM", -6, 18)
         secondaryBtn:SetPoint("BOTTOMLEFT", panel, "BOTTOM", 6, 18)
     elseif p then

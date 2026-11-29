@@ -393,17 +393,33 @@ local function RefreshBags()
     end
 end
 
+-- [1.4.3] A full redraw of the bag slots costs ~10 ms (/tmf perf: the
+-- worst spikes, on every BAG_UPDATE_DELAYED while looting). The bags only
+-- show something of the loot through how many items get a number
+-- (NearlyFull raises the limit to the number of pairs), so they are
+-- redrawn only when that number changes; on BAG_UPDATE_DELAYED BagBridge
+-- redraws them anyway, then only a changed count asks again, next frame.
+local function PairCount() return state.lootPairs and #state.lootPairs or 0 end
+local refreshQueued = false
+local function QueueRefreshBags()
+    if refreshQueued then return end
+    refreshQueued = true
+    C_Timer.After(0, function() refreshQueued = false; RefreshBags() end)
+end
+
 local function OnLootChanged()
+    local before = PairCount()
     state.dirty = true
     PairLoot()
     RefreshCoins()
-    RefreshBags()
+    if PairCount() ~= before then QueueRefreshBags() end
 end
 
 local function OnLootClosed()
+    local had = PairCount() > 0
     state.lootPairs, state.lootBySlot = nil, nil
     for _, c in pairs(coins) do c:Hide() end
-    RefreshBags()
+    if had then QueueRefreshBags() end
 end
 
 -- ---------------------------------------------------------------------

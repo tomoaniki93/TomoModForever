@@ -35,10 +35,15 @@ local function Load()
     loadAttempted = true
 
     local ok, reason
-    if C_AddOns and C_AddOns.LoadAddOn then
-        ok, reason = C_AddOns.LoadAddOn(ADDON)
-    elseif LoadAddOn then
-        ok, reason = LoadAddOn(ADDON)
+    -- /tmf perf notes how long the sub-addon took to load, and its memory.
+    local loader = (C_AddOns and C_AddOns.LoadAddOn) or LoadAddOn
+    if loader then
+        local PF = TomoMod_Perf
+        if PF and PF.Measure then
+            ok, reason = PF.Measure("load " .. ADDON, loader, ADDON)
+        else
+            ok, reason = loader(ADDON)
+        end
     end
 
     if not ok then

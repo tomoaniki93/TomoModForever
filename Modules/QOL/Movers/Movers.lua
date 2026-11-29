@@ -928,6 +928,13 @@ function M.SetUnlocked(unlock)
 
     isUnlocked = unlock
 
+    -- /tmf perf: the whole switch, and the slowest entries (a player
+    -- reported heavy lag around Layout mode).
+    local PF = TomoMod_Perf
+    local clock = debugprofilestop
+    local t0, kb0 = clock(), collectgarbage("count")
+    local slowest = {}
+
     PatchIsLocked()
 
     for _, entry in ipairs(moduleEntries) do
@@ -935,7 +942,9 @@ function M.SetUnlocked(unlock)
         local blocked = entry.feature and TomoMod_Compat
             and TomoMod_Compat.Blocked and TomoMod_Compat.Blocked(entry.feature)
         if active and not blocked then
+            local t = clock()
             if unlock then entry.unlock() else entry.lock() end
+            slowest[#slowest + 1] = { label = tostring(entry.label or "?"), ms = clock() - t }
         end
     end
 
@@ -955,7 +964,18 @@ function M.SetUnlocked(unlock)
     StopLayoutGearDriver()
 
     if TomoMod_LayoutV41 and TomoMod_LayoutV41.SetEditMode then
+        local t = clock()
         TomoMod_LayoutV41.SetEditMode(unlock, headerBar)
+        slowest[#slowest + 1] = { label = "LayoutV41 edit mode", ms = clock() - t }
+    end
+
+    if PF and PF.Note then
+        local word = unlock and "layout on" or "layout off"
+        PF.Note(word, clock() - t0, collectgarbage("count") - kb0)
+        table.sort(slowest, function(a, b) return a.ms > b.ms end)
+        for i = 1, math.min(3, #slowest) do
+            PF.Note("  " .. word .. ": " .. slowest[i].label, slowest[i].ms, nil)
+        end
     end
 
     if unlock then

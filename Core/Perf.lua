@@ -5,22 +5,11 @@
 -- the modules apart, and lists the worst spikes with the module, the
 -- script (OnEvent, OnUpdate, a timer) and the event that caused them.
 --
--- How. Only TMF's own code is ever wrapped:
---   * while TMF's files load, and while its modules initialise at login,
---     CreateFrame, C_Timer.After / NewTimer / NewTicker, hooksecurefunc
---     and TooltipDataProcessor.AddTooltipPostCall are wrapped.
---     Only TMF code runs during these two windows; the originals are put
---     back as soon as each window closes, so nothing of the game or of
---     other addons ever goes through these wrappers.
---   * a plain frame (no template) created directly by a TMF file in
---     those windows gets its own SetScript / HookScript: OnEvent and
---     OnUpdate handlers are wrapped, the module being the file that
---     created the frame. Frames from game templates, protected frames,
---     and anything the game itself makes (even when TMF called it) are
---     left alone; a game addon loading in a window sees the originals.
---   * the login window opens only when the measure is on.
---   * each module's Initialize is timed too (Init.lua).
--- While the measure is off, a wrapped handler costs one extra call and
+-- How. Each module's Initialize is timed (Init.lua), and a module can
+-- time any function of its own with PF.Wrap(module, label, fn). No global
+-- of the game is ever replaced, not even for a moment: a global written
+-- by addon code stays tainted for the session (see below).
+-- While the measure is off, a wrapped function costs one extra call and
 -- one test. On: debugprofilestop() before and after each call.
 --
 -- /tmf perf          the report (top modules, worst spikes, slow inits)
@@ -83,179 +72,21 @@ local function Timed(module, script, fn)
 end
 
 -- ---------------------------------------------------------------------
--- Which TMF file is calling
+-- No global is ever replaced
 -- ---------------------------------------------------------------------
--- Shared helpers make frames for others: the module is the first file
--- up the stack that is not one of them.
-local HELPERS = { Utils = true, Widgets = true, ForeverChrome = true, Perf = true }
-
--- The direct caller must be TMF code: a game function TMF called that
--- makes a frame or a timer of its own is never touched (wrapping the
--- game's callbacks would taint them).
-local function Caller()
-    local stack = debugstack(3, 8, 0) or ""
-    local first, direct
-    for line in stack:gmatch("[^\n]+") do
-        if not line:find("Core[\\/]Perf%.lua") then
-            local path = line:match("TomoModForever[\\/](.-)%.lua")
-            local file = path and path:match("([^\\/]+)$")
-            if direct == nil then
-                direct = file and true or false
-                if not direct then return nil end
-            end
-            if file and not file:find("^Forge") then
-                if not HELPERS[file] then return file end
-                first = first or file
-            end
-        end
-    end
-    return first
-end
-
--- ---------------------------------------------------------------------
--- Wrappers (installed only during TMF's windows)
--- ---------------------------------------------------------------------
-local origCreateFrame = CreateFrame
-local origAfter, origNewTimer, origNewTicker
-
-local function Instrument(frame, module)
-    if type(frame) ~= "table" then return end
-    local okP, protected = pcall(frame.IsProtected, frame)
-    if okP and protected then return end
-    local set, hook = frame.SetScript, frame.HookScript
-    if set then
-        frame.SetScript = function(self, script, fn, ...)
-            if script == "OnEvent" or script == "OnUpdate" then fn = Timed(module, script, fn) end
-            return set(self, script, fn, ...)
-        end
-    end
-    if hook then
-        frame.HookScript = function(self, script, fn, ...)
-            if script == "OnEvent" or script == "OnUpdate" then fn = Timed(module, script, fn) end
-            return hook(self, script, fn, ...)
-        end
-    end
-end
-
-local installed = false
-
--- A file that kept CreateFrame in a local during the window keeps this
--- wrapper: outside the windows it goes straight to the original.
-local function WrappedCreateFrame(kind, name, parent, template, ...)
-    local f = origCreateFrame(kind, name, parent, template, ...)
-    -- Plain frames only: a frame from a game template is driven by the
-    -- game's own code too, which must never call an addon's SetScript.
-    if installed and template == nil then
-        local module = Caller()
-        if module then Instrument(f, module) end
-    end
-    return f
-end
-
-local function WrapTimer(orig, label)
-    return function(duration, fn, ...)
-        if not installed then return orig(duration, fn, ...) end
-        local module = Caller()
-        if module and type(fn) == "function" then fn = Timed(module, label, fn) end
-        return orig(duration, fn, ...)
-    end
-end
-
-local origHook, origPostCall
-
--- hooksecurefunc(name, fn) or hooksecurefunc(table, name, fn).
-local function WrappedHook(a, b, c)
-    local module = installed and Caller()
-    if module then
-        if c ~= nil then c = Timed(module, "hook " .. tostring(b), c)
-        else b = Timed(module, "hook " .. tostring(a), b) end
-    end
-    if c ~= nil then return origHook(a, b, c) end
-    return origHook(a, b)
-end
-
-local function WrappedPostCall(kind, fn, ...)
-    local module = installed and Caller()
-    if module then fn = Timed(module, "tooltip", fn) end
-    return origPostCall(kind, fn, ...)
-end
-
-local origLoadAddOn, origGlobalLoad
-
--- A game addon loaded during a window must see the real functions: the
--- wrappers are taken off while it loads, then put back.
-local function Uninstall() end   -- defined below
-local function Guarded(orig)
-    return function(...)
-        PF._Uninstall()
-        local a, b = orig(...)
-        PF._Install()
-        return a, b
-    end
-end
-
-local function Install()
-    if installed then return end
-    installed = true
-    if C_AddOns and C_AddOns.LoadAddOn then
-        origLoadAddOn = C_AddOns.LoadAddOn
-        C_AddOns.LoadAddOn = Guarded(origLoadAddOn)
-    end
-    if LoadAddOn then
-        origGlobalLoad = LoadAddOn
-        LoadAddOn = Guarded(origGlobalLoad)
-    end
-    origCreateFrame = CreateFrame
-    CreateFrame = WrappedCreateFrame
-    origHook = hooksecurefunc
-    hooksecurefunc = WrappedHook
-    if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
-        origPostCall = TooltipDataProcessor.AddTooltipPostCall
-        TooltipDataProcessor.AddTooltipPostCall = WrappedPostCall
-    end
-    if C_Timer then
-        origAfter, origNewTimer, origNewTicker = C_Timer.After, C_Timer.NewTimer, C_Timer.NewTicker
-        C_Timer.After = WrapTimer(origAfter, "timer")
-        if origNewTimer then C_Timer.NewTimer = WrapTimer(origNewTimer, "timer") end
-        if origNewTicker then C_Timer.NewTicker = WrapTimer(origNewTicker, "ticker") end
-    end
-end
-
-Uninstall = function()
-    if not installed then return end
-    installed = false
-    if origLoadAddOn then C_AddOns.LoadAddOn = origLoadAddOn; origLoadAddOn = nil end
-    if origGlobalLoad then LoadAddOn = origGlobalLoad; origGlobalLoad = nil end
-    CreateFrame = origCreateFrame
-    hooksecurefunc = origHook
-    if origPostCall then TooltipDataProcessor.AddTooltipPostCall = origPostCall end
-    if C_Timer and origAfter then
-        C_Timer.After, C_Timer.NewTimer, C_Timer.NewTicker = origAfter, origNewTimer, origNewTicker
-    end
-end
-
-PF._Install, PF._Uninstall = Install, Uninstall
-
--- Window 1: TMF's files. Closed on TMF's ADDON_LOADED (Init.lua, and
--- here as a safety net).
-Install()
-PF.EndLoad = Uninstall
-do
-    local guard = origCreateFrame("Frame")
-    guard:RegisterEvent("ADDON_LOADED")
-    guard:SetScript("OnEvent", function(self, _, name)
-        if name == "TomoModForever" then Uninstall(); self:UnregisterAllEvents() end
-    end)
-end
--- Window 2: the modules' Initialize at login (Init.lua). Whatever
--- happens in between, the originals are back on the next frame.
-function PF.BeginInit()
-    -- Only when the measure is on: no wrapper at all at login otherwise.
-    if not on then return end
-    Install()
-    if origAfter then origAfter(0, Uninstall) end
-end
-PF.EndInit = Uninstall
+-- The first builds swapped CreateFrame, hooksecurefunc, C_Timer.*,
+-- TooltipDataProcessor.AddTooltipPostCall and LoadAddOn while TMF's files
+-- loaded, then put the originals back. Putting them back is not enough: a
+-- global written by addon code stays tainted for the whole session, and
+-- the game's secure code that calls it afterwards is tainted too
+-- (reports: SetPreferredGamepadInteractTarget, combat log
+-- ClearEventFilters / AddEventFilter, CompactUnitFrame "secret number
+-- while execution tainted by TomoModForever"). So there are no windows
+-- any more: what is measured is each module's Initialize (Init.lua) and
+-- whatever a module wraps itself with PF.Wrap.
+local function Noop() end
+PF.EndLoad, PF.BeginInit, PF.EndInit = Noop, Noop, Noop
+PF._Install, PF._Uninstall = Noop, Noop
 
 --- Initialize timing, called by Init.lua's safeInit.
 function PF.Init(module, fn)
@@ -263,6 +94,32 @@ function PF.Init(module, fn)
     local ok, err = fn()
     inits[module] = profile() - t
     return ok, err
+end
+
+-- ---------------------------------------------------------------------
+-- Opening the settings window (always recorded, measure on or off)
+-- ---------------------------------------------------------------------
+-- The sub-addon load, the window and each page built, with the Lua memory
+-- they added: a heavy page (many characters, profiles, a long list) or a
+-- slow load shows here. collectgarbage("count") is cheap (no addon scan).
+local menu = {}             -- { label, ms, kb, at }, last 30
+local loads = {}            -- the sub-addon load: never pushed out
+
+function PF.Note(label, msTaken, kb)
+    local e = { label = label, ms = msTaken, kb = kb, at = GetTime() }
+    if label:find("^load ") then loads[#loads + 1] = e return end
+    menu[#menu + 1] = e
+    if #menu > 30 then table.remove(menu, 1) end
+end
+
+--- Runs fn(...) and notes its time and memory under label; returns fn's
+--- first two results.
+function PF.Measure(label, fn, ...)
+    local kb0 = collectgarbage("count")
+    local t = profile()
+    local a, b = fn(...)
+    PF.Note(label, profile() - t, collectgarbage("count") - kb0)
+    return a, b
 end
 
 --- Wraps a function of TMF's that is not a frame script (tooltip hooks).
@@ -278,7 +135,10 @@ local function ms(v) return string.format("%.2f ms", v) end
 local function Sorted(t, field, limit)
     local list = {}
     for k, v in pairs(t) do list[#list + 1] = { k = k, v = v } end
-    table.sort(list, function(a, b) return (a.v[field] or a.v) > (b.v[field] or b.v) end)
+    -- Entries are tables sorted by field, or plain numbers (inits):
+    -- indexing a number threw "attempt to index field 'v'".
+    local function val(v) if type(v) == "table" then return v[field] or 0 end return tonumber(v) or 0 end
+    table.sort(list, function(a, b) return val(a.v) > val(b.v) end)
     while #list > limit do list[#list] = nil end
     return list
 end
@@ -308,6 +168,19 @@ function PF.Report()
         local parts = {}
         for _, e in ipairs(slow) do parts[#parts + 1] = e.k .. " " .. ms(e.v) end
         print(P .. T("Initialisations les plus lentes : ", "Slowest initialisations: ") .. table.concat(parts, ", "))
+    end
+    if #menu > 0 or #loads > 0 then
+        print(P .. T("Fenêtre d'options et mode Disposition (temps, mémoire Lua ajoutée) :",
+                     "Settings window and Layout mode (time, Lua memory added):"))
+        local all = {}
+        for _, e in ipairs(loads) do all[#all + 1] = e end
+        for _, e in ipairs(menu) do all[#all + 1] = e end
+        for _, e in ipairs(all) do
+            local kb = e.kb or 0
+            local mem = e.kb == nil and "" or math.abs(kb) >= 1024 and string.format("%+.1f MB", kb / 1024) or string.format("%+d KB", math.floor(kb + 0.5))
+            print(string.format("  %s  %s  %s  (%s)", ms(e.ms), mem, e.label,
+                string.format(T("il y a %d s", "%d s ago"), math.floor(GetTime() - e.at))))
+        end
     end
 end
 
