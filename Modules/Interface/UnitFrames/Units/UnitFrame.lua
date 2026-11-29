@@ -563,10 +563,10 @@ local function HappinessTooltip(hap)
     else
         GameTooltip:SetText(TomoMod_L["elem_pet_happiness"], 1, 0.82, 0)
     end
-    -- [1.4.4] Loyalty and diet. On Forever both live in C_PetInfo (the old
+    -- [1.4.3] Loyalty and diet. On Forever both live in C_PetInfo (the old
     -- globals are gone, as for the happiness): GetPetLoyalty gives the
     -- level text, GetPetHappiness's third value says whether it rises or
-    -- falls, GetPetFoodTypes returns a table. Before 1.4.4 only the global
+    -- falls, GetPetFoodTypes returns a table. Before 1.4.3 only the global
     -- GetPetFoodTypes was asked, so the diet never showed.
     local loyaltyFn = (C_PetInfo and C_PetInfo.GetPetLoyalty) or GetPetLoyalty
     if type(loyaltyFn) == "function" then
