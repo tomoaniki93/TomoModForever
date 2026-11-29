@@ -1220,7 +1220,9 @@ function CB.CreateGCDSpark()
     gcd._active   = false
 
     gcd:SetScript("OnUpdate", function(self, elapsed)
-        if not self._active then return end
+        -- [1.4.3] Shown but idle (a Show without a GCD): hide, so the
+        -- OnUpdate stops instead of running every frame. A GCD shows it again.
+        if not self._active then self:Hide() return end
         local now = GetTime()
         local elapsed_t = now - self._gcdStart
         if elapsed_t >= self._gcdDur then

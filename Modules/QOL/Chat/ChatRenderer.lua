@@ -15,6 +15,7 @@ Renderer.combatQuickInset = 0
 Renderer.alphaLocks = setmetatable({}, { __mode = "k" })
 Renderer.alphaHooks = setmetatable({}, { __mode = "k" })
 Renderer.alphaEnforcing = setmetatable({}, { __mode = "k" })
+Renderer.parked = setmetatable({}, { __mode = "k" })    -- [texture] = its own parent
 Renderer.interactionEnabled = true
 Renderer.communitySeen = {}
 Renderer.communitySeenOrder = {}
@@ -189,6 +190,37 @@ local function LockAlpha(region)
     Renderer.alphaEnforcing[region] = nil
 end
 
+-- [1.4.3] Chrome textures are parked on a hidden frame instead of being
+-- held at alpha 0. Blizzard's chat fade calls SetAlpha on them all the
+-- time, and every call ran the lock hook (twice: it set 0 again): /tmf perf
+-- counted 15.7 million calls, the costliest thing in TMF. A region whose
+-- parent is hidden is never drawn, whatever its alpha, so the fade can go
+-- on with no hook at all. Real frames (text, scroll bar, buttons) keep the
+-- alpha lock: they are not moved.
+local parkHolder
+local function Park(region)
+    if not (region and region.GetObjectType and region.SetParent and region.GetParent) then return false end
+    local okT, kind = pcall(region.GetObjectType, region)
+    if not okT or kind ~= "Texture" then return false end
+    if Renderer.parked[region] == nil then
+        if not parkHolder then
+            parkHolder = CreateFrame("Frame")
+            parkHolder:Hide()
+        end
+        local parent = region:GetParent()
+        if not parent or not pcall(region.SetParent, region, parkHolder) then return false end
+        Renderer.parked[region] = parent
+    end
+    return true
+end
+
+local function Unpark(region)
+    local parent = region and Renderer.parked[region]
+    if not parent then return end
+    Renderer.parked[region] = nil
+    pcall(region.SetParent, region, parent)
+end
+
 local function RestoreAlpha(region, alpha)
     if not region or type(region.SetAlpha) ~= "function" then return end
     Renderer.alphaLocks[region] = nil
@@ -282,7 +314,7 @@ function Renderer:SuppressNative(cf)
     -- translucent rectangle behind the V4 panel. Suppress every documented
     -- FloatingChatFrame chrome region while keeping the frame itself alive.
     EachNativeChrome(cf, function(region)
-        LockAlpha(region)
+        if not Park(region) then LockAlpha(region) end
     end)
 end
 
@@ -305,6 +337,7 @@ function Renderer:RestoreNative(cf)
 
     if native.chrome then
         for region, alpha in pairs(native.chrome) do
+            Unpark(region)
             RestoreAlpha(region, alpha)
         end
     end

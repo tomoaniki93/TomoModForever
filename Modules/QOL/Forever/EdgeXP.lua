@@ -247,7 +247,10 @@ local function Create()
     badge:SetScript("OnEnter", Enter)
     badge:SetScript("OnLeave", Leave)
 
-    bar:SetScript("OnUpdate", function(self, dt)
+    -- [1.4.3] Runs only while something moves (the glide, the "+xp" pop,
+    -- the timed show): it ran every frame before (/tmf perf). XP.Wake
+    -- starts it again.
+    local function Tick(self, dt)
         if gliding and shownFrac and targetFrac then
             local d = targetFrac - shownFrac
             if math.abs(d) < 0.0005 then
@@ -273,7 +276,17 @@ local function Create()
             showUntil = 0
             XP.UpdateAlpha()
         end
-    end)
+        if not gliding and not pop:IsShown() and showUntil == 0 then
+            self:SetScript("OnUpdate", nil)
+        end
+    end
+    XP._tick = Tick
+    bar:SetScript("OnUpdate", Tick)
+end
+
+--- Something to animate: make sure the bar's OnUpdate runs.
+function XP.Wake()
+    if bar and XP._tick and not bar:GetScript("OnUpdate") then bar:SetScript("OnUpdate", XP._tick) end
 end
 
 local function InfoLine(i)
@@ -401,6 +414,7 @@ function XP.Refresh()
         gliding = true
         bar.gain:SetWidth(math.max(0.001, w * frac))
         bar.gain:Show()
+        XP.Wake()
     else
         shownFrac, targetFrac, gliding = frac, frac, false
         bar.gain:Hide()
@@ -563,6 +577,7 @@ end
 -- Shows the bar for a few seconds, used by the settings page.
 function XP.Flash()
     showUntil = GetTime() + SHOW_AFTER_GAIN
+    XP.Wake()
     XP.UpdateAlpha()
 end
 
@@ -659,6 +674,7 @@ function XP.PlayLevelUp(level)
     end
     -- Make sure the bar is visible for the show, whatever the mode.
     showUntil = GetTime() + SHOW_AFTER_GAIN
+    XP.Wake()
     XP.UpdateAlpha()
 end
 
@@ -677,6 +693,7 @@ local function OnXPChanged()
                 pop:Show()
             end
             showUntil = GetTime() + SHOW_AFTER_GAIN
+            XP.Wake()
         end
     end
     lastXP, lastLevel = cur, lvl

@@ -211,9 +211,31 @@ local function InstallWindowHooks()
     -- rename or reorder of a docked window ends here. A whisper tab is also
     -- created from paths that skip the hooks above (an incoming whisper
     -- with "new whispers in a tab", BN conversations).
+    -- [1.4.3] Blizzard runs FCFDock_UpdateTabs from the dock's OnUpdate
+    -- whenever it is marked dirty, which happened on every frame (/tmf perf:
+    -- 136 000 calls, as many full rescans the next frame). Rescan only when
+    -- the dock itself changed: its windows, their order, the selected one.
+    local seen = { n = -1 }
+    local function DockChanged(dock)
+        local list = (FCFDock_GetChatFrames and FCFDock_GetChatFrames(dock)) or dock.DOCKED_CHAT_FRAMES or {}
+        local sel = FCFDock_GetSelectedWindow and FCFDock_GetSelectedWindow(dock)
+        local n = #list
+        local changed = sel ~= seen.sel or n ~= seen.n
+        if not changed then
+            for i = 1, n do
+                if seen[i] ~= list[i] then changed = true break end
+            end
+        end
+        if changed then
+            seen.sel, seen.n = sel, n
+            for i = 1, n do seen[i] = list[i] end
+            for i = n + 1, #seen do seen[i] = nil end
+        end
+        return changed
+    end
     if type(_G.FCFDock_UpdateTabs) == "function" then
         hooksecurefunc("FCFDock_UpdateTabs", function(dock)
-            if dock == GENERAL_CHAT_DOCK then ScheduleScan(false) end
+            if dock == GENERAL_CHAT_DOCK and DockChanged(dock) then ScheduleScan(false) end
         end)
     end
     -- Whatever selects a docked window (a click on our tab, Blizzard's
