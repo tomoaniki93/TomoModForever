@@ -549,6 +549,13 @@ R.Define{
 }
 
 R.Define{
+    key = "flightGame", label = "mod_flightGame", group = "qol",
+    enabledPath = "flightGame.enabled",
+    global = "TomoMod_Curveball", applyMode = "setter", apply = "SetEnabled",
+    combatSafe = true,
+}
+
+R.Define{
     key = "bgTimers", label = "mod_bgTimers", group = "qol",
     enabledPath = "bgTimers.enabled",
     global = "TomoMod_BGTimers", applyMode = "setter", apply = "SetEnabled",

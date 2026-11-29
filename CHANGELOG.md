@@ -1,5 +1,20 @@
 ## ####################################
 
+## CHANGELOG 1.4.4
+
+#### Curveball, the flight game
+
+- **New** - `Modules/QOL/Forever/Curveball.lua` (`TomoMod_Curveball`), a 3D pong in a tunnel in the spirit of the old Flash game Curveball, written for TMF (code and drawings our own: `Assets/Textures/Curveball/ball.tga`, `paddle.tga`, `glow.tga`, made by a script). Perspective projection s(z) = 1 / (1 + 3z), tunnel of 11 frames and 4 corner lines (`CreateLine`, rotated textures on a client without it), a bright frame at the ball's depth, ball with a glow, translucent blue paddle following the mouse at the mouth, red paddle at the far end.
+- **New** - Rules: hitting while the paddle moves gives the ball a curve (spin bending its path, fading slowly; walls reflect it), the hit offset steers it; the computer follows where the ball heads at a speed that grows each level and curves too from level 2; 10 points per return times the level, the bonus (3000, melting 100 a second during the rally) for each ball it misses; three of its lives per level, five for you; best score and level per character (`TomoModForeverCharDB.curveball`). Left click serves, right click pauses, Escape closes.
+- **New** - Flights: on boarding a flight path (`PLAYER_CONTROL_LOST` then `UnitOnTaxi`) of at least `flightGame.minFlight` seconds (90; from the flight timer, new `TomoMod_FlightTimer.Remaining()`; a route never flown counts as long), an offer "A 3 min 20 s flight: a game of Curveball?" with Play / No thanks (or the game at once, `flightGame.autoOpen`); "Landing in N s" in the last ten seconds; paused and closed on landing (`PLAYER_CONTROL_GAINED`) or when a fight starts. `/tmfgame` (or `/curveball`) opens it anytime.
+- **New** - Settings page Adventure > Flight game (offer, open at once, minimum flight, sounds, size, best score, Play). On by default (`flightGame.enabled`).
+
+#### Version
+
+- **Changed** - Version 1.4.4 in both TOC files; What's new entry for 1.4.4 in the six languages (`Locales\Locale_144.lua`).
+
+## ####################################
+
 ## CHANGELOG 1.4.3
 
 #### Rares of Forever

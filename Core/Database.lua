@@ -891,6 +891,18 @@ TomoMod_Defaults = {
         -- pos = { point, relativePoint, x, y } once moved (Layout mode)
     },
 
+    -- [1.4.4] Curveball, a 3D pong offered on long flights (Curveball.lua).
+    -- Best score per character in TomoModForeverCharDB.curveball.
+    flightGame = {
+        enabled   = true,
+        offer     = true,         -- ask on boarding a long flight
+        autoOpen  = false,        -- open the game at once instead
+        minFlight = 90,           -- seconds; unknown flights count as long
+        sound     = true,
+        scale     = 1,
+        position  = { point = "CENTER", relativePoint = "CENTER", x = 0, y = 60 },
+    },
+
     -- [1.4.3] Battleground timers, in battlegrounds only (BGTimers.lua,
     -- idea from Capping): node captures, flag respawn, final score.
     bgTimers = {

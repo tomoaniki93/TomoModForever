@@ -436,6 +436,13 @@ local function Land()
     StopFlight()
 end
 
+--- [1.4.4] Seconds left on the current flight, nil when unknown (no
+--- flight, or a route never flown). Used by the flight game.
+function FT.Remaining()
+    if not flight or flight._preview or not flight.total then return nil end
+    return math.max(0, flight.total - (GetTime() - flight.startGT))
+end
+
 function FT.Tick()
     if not flight then return end
     if flight._preview then Render(); return end

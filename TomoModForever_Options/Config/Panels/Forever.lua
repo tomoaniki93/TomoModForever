@@ -1075,6 +1075,50 @@ K.RegisterPage({
 })
 
 -- ---------------------------------------------------------------------
+-- 1.4.4: Curveball, the flight game
+-- ---------------------------------------------------------------------
+local function CBApply()
+    if TomoMod_Curveball and TomoMod_Curveball.ApplySettings then TomoMod_Curveball.ApplySettings() end
+end
+
+K.RegisterPage({
+    key = "flightgame",
+    section = SECTION,
+    label = T("Jeu de vol", "Flight game"),
+    kw = "jeu game curveball pong vol flight taxi trajet aerien griffon ennui raquette balle score record",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Jeu de vol", "Flight game"),
+                T("Curveball, un pong en 3D dans un tunnel, pour passer les longs vols. Bouge ta raquette en frappant et la balle part en courbe : c'est comme ça qu'on bat l'ordinateur.",
+                  "Curveball, a 3D pong in a tunnel, for long flights. Move your paddle as you hit and the ball leaves curving: that is how the computer is beaten."))
+
+            local c = page:Card(T("Pendant les vols", "During flights"))
+            ModuleToggle(c, "flightGame", T("Jeu de vol", "Flight game"))
+            c:Toggle(T("Proposer une partie en montant sur un long vol", "Offer a game when boarding a long flight"), "flightGame.offer", CBApply)
+            c:Toggle(T("Ouvrir le jeu directement", "Open the game at once"), "flightGame.autoOpen", CBApply,
+                T("Sans demander. Le jeu se met en pause et se ferme à l'atterrissage.", "Without asking. The game pauses and closes on landing."))
+            c:Slider(T("Vol d'au moins", "Flights of at least"), "flightGame.minFlight", 30, 300, 15, CBApply, "%d s")
+            c:Info(T("La durée vient du minuteur de vol de TMF ; un trajet jamais fait compte comme long. Un combat ferme le jeu.",
+                     "The duration comes from TMF's flight timer; a route never flown counts as long. A fight closes the game."))
+            c:Done()
+
+            local g = page:Card(T("Jeu", "Game"))
+            g:Toggle(T("Sons", "Sounds"), "flightGame.sound", CBApply)
+            g:Slider(T("Taille", "Size"), "flightGame.scale", 0.6, 1.6, 0.05, CBApply, "%.2f")
+            local cdb = type(TomoModForeverCharDB) == "table" and TomoModForeverCharDB.curveball
+            g:Info(string.format(T("Ton record : %d (niveau %d), %d parties.", "Your best: %d (level %d), %d games."),
+                cdb and cdb.best or 0, cdb and cdb.bestLevel or 0, cdb and cdb.played or 0))
+            g:Info(T("Clic gauche : servir. Clic droit : pause. Échap : fermer. /tmfgame pour jouer quand tu veux.",
+                     "Left click: serve. Right click: pause. Escape: close. /tmfgame plays anytime."))
+            g:Button(T("Jouer", "Play"), function()
+                if TomoMod_Curveball then TomoMod_Curveball.Open(false) end
+            end, 160)
+            g:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
 -- 1.4.3: Battleground timers (idea from Capping)
 -- ---------------------------------------------------------------------
 local function BGApply()

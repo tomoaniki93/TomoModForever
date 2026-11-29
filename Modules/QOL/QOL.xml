@@ -71,6 +71,7 @@
     <Include file="Forever\AltItems.lua" />
     <Include file="Forever\HunterKit.lua" />
     <Include file="Forever\BGTimers.lua" />
+    <Include file="Forever\Curveball.lua" />
     <Include file="Forever\Toasts.lua" />
     <Include file="Forever\ManaBar.lua" />
     <Include file="Forever\GatherTips.lua" />

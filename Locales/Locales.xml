@@ -35,6 +35,7 @@
     <Script file="Locale_141.lua" />
     <Script file="Locale_142.lua" />
     <Script file="Locale_143.lua" />
+    <Script file="Locale_144.lua" />
     <Script file="Locale_GUI.lua" />
     <Script file="Locale_Compat.lua" />
 </Ui>

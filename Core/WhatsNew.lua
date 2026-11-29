@@ -63,6 +63,12 @@ local PANEL_H = 480
 local CHANGELOG
 CHANGELOG = {
     {
+        version = "1.4.4",
+        highlights = {
+            L["wn_144_curveball"],
+        },
+    },
+    {
         version = "1.4.3",
         highlights = {
             L["wn_143_rares"],
