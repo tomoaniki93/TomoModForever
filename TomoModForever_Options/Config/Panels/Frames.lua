@@ -337,11 +337,11 @@ K.RegisterPage({
             c:Done()
 
             local i = page:Card(T("Comment c'est calculé", "How it is worked out"))
-            i:Info(T("TMF lit chacun de tes DoT, et ceux de ton familier, sur le débuff lui-même : son infobulle donne le montant d'un tick et le temps entre deux ticks. Il reste ensuite ticks restants fois montant du tick. Relu après chaque combat, pour suivre ton équipement.",
-                     "TMF reads each of your DoTs, and your pet's, from the debuff itself: its tooltip gives the damage of one tick and the time between two ticks. What is left is then ticks left times the tick. Read again after each fight, to follow your gear."))
-            i:Info(T("Si le jeu ne donne la vie d'un ennemi qu'en pourcentage, TMF l'estime d'après les dégâts vus sur lui : l'ombre apparaît après quelques coups. Ombre rouge : c'est fini. /tmfdot montre ce qui est lu, /tmfdot reset l'oublie.",
-                     "When the game gives an enemy's health in percent only, TMF works it out from the damage seen on it: the shade shows after a few hits. Red shade: it is done. /tmfdot shows what is read, /tmfdot reset forgets it."))
-            i:Button(T("Oublier les ticks lus", "Forget the ticks read"), function()
+            i:Info(T("Sur Forever, le journal de combat est fermé aux addons, et la vie, les auras des ennemis et le montant des coups sont cachés en combat. TMF suit donc tes propres lancers : le DoT, ses dégâts et sa durée viennent de la description du sort, et la comparaison avec la vie de l'ennemi est faite par la barre elle-même, sans jamais lire la vie.",
+                     "On Forever the combat log is closed to addons, and enemies' health, auras and hit amounts are hidden in combat. TMF follows your own casts instead: the DoT, its damage and duration come from the spell's description, and the bar itself compares them with the enemy's health, which is never read."))
+            i:Info(T("La description ne compte pas ta puissance des sorts : l'ombre est d'abord trop courte, jamais trop longue. Après chaque combat, le compteur de dégâts du jeu dit ce que chaque DoT a vraiment fait, et TMF corrige. Les coups de grâce à plusieurs tailles (Rupture, Déchirure) ne sont pas suivis. /tmfdot montre ce qui est appris, /tmfdot reset l'oublie.",
+                     "The description leaves out your spell power: the shade starts too short, never too long. After each fight the game's damage meter tells what each DoT really did, and TMF corrects it. Finishers with several sizes (Rupture, Rip) are not followed. /tmfdot shows what is learnt, /tmfdot reset forgets it."))
+            i:Button(T("Oublier l'apprentissage", "Forget what was learnt"), function()
                 if TomoMod_DotKill and TomoMod_DotKill.Reset then TomoMod_DotKill.Reset() end
             end, 220)
             i:Done()
