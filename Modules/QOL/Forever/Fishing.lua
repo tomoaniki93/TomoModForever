@@ -305,9 +305,23 @@ local function NoteWeapons()
     CharDB().fishingWeapons = nil
 end
 
+local function LinkID(link)
+    return type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
+end
+
 local function InBags(link)
-    local id = link and tonumber(link:match("item:(%d+)"))
+    local id = LinkID(link)
     return id and BagItems()[id] and true or false
+end
+
+-- The global EquipItemByName is gone on this client: C_Item's. By item ID,
+-- not by link: a link saved before the item was cached reads "[]" (no
+-- name) and is not found by name.
+local function Equip(link, slot)
+    local fn = (C_Item and C_Item.EquipItemByName) or _G.EquipItemByName
+    local id = LinkID(link)
+    if not (fn and id) then return end
+    pcall(fn, id, slot)
 end
 
 local function Rearm(reason)
@@ -316,15 +330,15 @@ local function Rearm(reason)
     if CursorHasItem and CursorHasItem() then return end
     awaySince = nil
     if saved.mh and InBags(saved.mh) then
-        EquipItemByName(saved.mh, 16)
+        Equip(saved.mh, 16)
         if saved.oh then
             -- The off hand once the main hand is in place.
             C_Timer.After(0.4, function()
-                if InBags(saved.oh) then EquipItemByName(saved.oh, 17) end
+                if InBags(saved.oh) then Equip(saved.oh, 17) end
             end)
         end
     elseif saved.oh and InBags(saved.oh) then
-        EquipItemByName(saved.oh, 17)
+        Equip(saved.oh, 17)
     end
     CharDB().fishingWeapons = nil
 end
