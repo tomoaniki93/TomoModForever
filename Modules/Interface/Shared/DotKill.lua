@@ -9,17 +9,18 @@
 -- fill backwards. When they are enough to finish the unit, a skull shows
 -- beside the bar: you can move on to the next one.
 --
--- How the damage is known. Each DoT of yours (and of your pet) is learnt
--- from the combat log: its last tick (SPELL_PERIODIC_DAMAGE) and the time
--- between two ticks, per spell ID (a rank on Forever), kept per character
--- in TomoModForeverCharDB.dotKill since it follows your gear. Before the
--- first tick of a spell ever seen, the debuff's tooltip gives a first
--- guess ("22 Shadow damage every 3 sec."). What remains is then
--- ticks left (time left / interval) x tick, summed over your DoTs.
+-- How the damage is known. Never from the combat log: registering
+-- COMBAT_LOG_EVENT_UNFILTERED is protected on this client (taint). Each
+-- DoT of yours (and of your pet) is read from the debuff itself: its
+-- tooltip ("22 Shadow damage every 3 sec.", or "N damage over D sec."),
+-- else the aura's effect value (aura.points), per spell ID (a rank on
+-- Forever), read again after each fight since it follows your gear. What
+-- remains is then ticks left (time left / interval) x tick, summed over
+-- your DoTs.
 --
 -- Health. When the game gives real health values they are used. When it
 -- gives a percentage (max 100), the unit's real health is estimated from
--- the damage seen on it in the combat log against the percentage it lost.
+-- the damage it took (UNIT_COMBAT) against the percentage it lost.
 --
 -- Nothing protected is touched: a plain frame laid over the health bar.
 -- Values the game hands out as secret are skipped.
@@ -66,14 +67,13 @@ local function Secret(v) return type(issecretvalue) == "function" and issecretva
 local function Num(v) return type(v) == "number" and not Secret(v) and v or nil end
 
 -- ---------------------------------------------------------------------
--- What each DoT deals (learnt)
+-- What each DoT deals
 -- ---------------------------------------------------------------------
-local function Learnt()
-    if type(TomoModForeverCharDB) ~= "table" then TomoModForeverCharDB = {} end
-    local t = TomoModForeverCharDB.dotKill
-    if type(t) ~= "table" then t = {}; TomoModForeverCharDB.dotKill = t end
-    return t
-end
+-- No combat log: registering COMBAT_LOG_EVENT_UNFILTERED is protected on
+-- this client (ADDON_ACTION_FORBIDDEN, taint, even under pcall). The tick
+-- comes from the debuff itself: its tooltip ("N damage every T sec"),
+-- else the aura's effect value (aura.points). Damage taken by a unit, for
+-- the health of units shown in percent, comes from UNIT_COMBAT.
 
 local twoNames                  -- localized names of TWO_SECONDS spells
 local function DefaultInterval(spellID, name)
@@ -87,28 +87,6 @@ local function DefaultInterval(spellID, name)
     end
     if name and twoNames[name] then return 2 end
     return 3
-end
-
-local myGUID, petGUID
-local lastTick = {}             -- [destGUID .. ":" .. spellID] = GetTime()
-
-local function OnPeriodic(dest, spellID, amount)
-    local now = GetTime()
-    local t = Learnt()
-    local e = t[spellID]
-    if type(e) ~= "table" then e = {}; t[spellID] = e end
-    e.tick = amount
-    local key = dest .. ":" .. spellID
-    local last = lastTick[key]
-    if last then
-        local dt = now - last
-        if dt > 0.8 and dt < 6 then
-            -- Rounded to a tenth, eased: one late tick does not move it far.
-            dt = math.floor(dt * 10 + 0.5) / 10
-            e.every = e.every and (e.every * 0.7 + dt * 0.3) or dt
-        end
-    end
-    lastTick[key] = now
 end
 
 -- ---------------------------------------------------------------------
@@ -166,28 +144,37 @@ local function TooltipGuess(unit, aura)
     return nil
 end
 
-local guessCache = {}           -- [spellID] = { tick, every } from tooltips
+-- The aura's own effect value: the damage of one tick for a DoT.
+local function PointsGuess(aura)
+    local p = aura.points
+    if type(p) ~= "table" or Secret(p) then return nil end
+    for i = 1, #p do
+        local v = Num(p[i])
+        if v and v > 0 then return v end
+    end
+    return nil
+end
+
+-- [spellID] = { tick, every }. Per spell ID (a rank on Forever); emptied
+-- out of combat so a gear change is picked up.
+local guessCache = {}
 
 local function ForAura(unit, aura, now)
     local src = aura.sourceUnit
-    if src ~= "player" and src ~= "pet" then return 0 end
+    if Secret(src) or (src ~= "player" and src ~= "pet") then return 0 end
     local id = Num(aura.spellId)
     local expires = Num(aura.expirationTime)
     if not id or not expires or expires <= 0 then return 0 end
     local left = expires - now
     if left <= 0 then return 0 end
-    local e = Learnt()[id]
-    local tick = e and e.tick
-    local every = e and e.every
-    if not tick then
-        local g = guessCache[id]
-        if not g then
-            local t, ev = TooltipGuess(unit, aura)
-            g = { t or false, ev }
-            guessCache[id] = g
-        end
-        tick, every = g[1] or nil, every or g[2]
+    local g = guessCache[id]
+    if not g then
+        local t, ev = TooltipGuess(unit, aura)
+        if not t then t = PointsGuess(aura) end
+        g = { t or false, ev }
+        guessCache[id] = g
     end
+    local tick, every = g[1] or nil, g[2]
     if not tick or tick <= 0 then return 0 end
     every = every or DefaultInterval(id, aura.name)
     local ticks = math.floor((left + 0.05) / every)
@@ -400,42 +387,44 @@ end
 local frame = CreateFrame("Frame")
 local ticker
 
-local DAMAGE = { SWING_DAMAGE = 12, RANGE_DAMAGE = 15, SPELL_DAMAGE = 15, SPELL_PERIODIC_DAMAGE = 15 }
+-- Damage taken by a unit (any source), for the health of units shown in
+-- percent. One mob can be "target" and "nameplateN" at once: counted once,
+-- under "target" when it is the target.
+local function OnUnitCombat(unit, action, amount)
+    if action ~= "WOUND" or Secret(unit) then return end
+    amount = Num(amount)
+    if not amount or amount <= 0 then return end
+    if unit ~= "target" then
+        if not plateUnits[unit] then return end
+        local same = UnitIsUnit(unit, "target")
+        if Secret(same) or same then return end
+    end
+    local guid = UnitGUID(unit)
+    if guid and not Secret(guid) then OnDamage(guid, amount) end
+end
 
-frame:SetScript("OnEvent", function(_, event, unit)
-    if event == "COMBAT_LOG_EVENT_UNFILTERED" then
-        local _, sub, _, src, _, _, _, dest, _, _, _, a12, _, _, a15 = CombatLogGetCurrentEventInfo()
-        local at = DAMAGE[sub]
-        if not at or not dest then return end
-        local amount = Num(at == 12 and a12 or a15)
-        if not amount or amount <= 0 then return end
-        if seen[dest] then OnDamage(dest, amount) end
-        if sub == "SPELL_PERIODIC_DAMAGE" and (src == myGUID or (petGUID and src == petGUID)) then
-            local spellID = Num(a12)
-            if spellID then OnPeriodic(dest, spellID, amount) end
-        end
+frame:SetScript("OnEvent", function(_, event, unit, a2, _, a4)
+    if event == "UNIT_COMBAT" then
+        OnUnitCombat(unit, a2, a4)
     elseif event == "NAME_PLATE_UNIT_ADDED" then
         plateUnits[unit] = true
     elseif event == "NAME_PLATE_UNIT_REMOVED" then
         plateUnits[unit] = nil
         local bar = PlateBar(unit)
         if bar then Hide(bar); drawn[bar] = nil end
-    elseif event == "UNIT_PET" then
-        petGUID = UnitGUID("pet")
     elseif event == "PLAYER_REGEN_ENABLED" then
-        -- Out of combat: forget the percentage estimates and tick times.
+        -- Out of combat: forget the percentage estimates and the ticks
+        -- read (a gear change shows at the next fight).
         wipe(seen)
-        wipe(lastTick)
+        wipe(guessCache)
     end
 end)
 
-local EVENTS = { "COMBAT_LOG_EVENT_UNFILTERED", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "PLAYER_REGEN_ENABLED" }
+-- Never COMBAT_LOG_EVENT_UNFILTERED: protected on this client (taint).
+local EVENTS = { "UNIT_COMBAT", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "PLAYER_REGEN_ENABLED" }
 
 local function Start()
-    myGUID = UnitGUID("player")
-    petGUID = UnitGUID("pet")
     for _, e in ipairs(EVENTS) do pcall(frame.RegisterEvent, frame, e) end
-    pcall(frame.RegisterUnitEvent, frame, "UNIT_PET", "player")
     wipe(plateUnits)
     if C_NamePlate and C_NamePlate.GetNamePlates then
         for _, p in ipairs(C_NamePlate.GetNamePlates() or {}) do
@@ -466,10 +455,12 @@ function DK.SetEnabled(v)
     DK.ApplySettings()
 end
 
---- Forget the learnt ticks of this character.
+--- Forget the ticks read and the health estimates. Also drops the table
+--- 1.4.3 test builds kept per character (ticks learnt from the combat log).
 function DK.Reset()
-    if type(TomoModForeverCharDB) == "table" then TomoModForeverCharDB.dotKill = {} end
+    if type(TomoModForeverCharDB) == "table" then TomoModForeverCharDB.dotKill = nil end
     wipe(guessCache)
+    wipe(seen)
 end
 
 function DK.Initialize()
@@ -484,18 +475,20 @@ function DK.Initialize()
                          "DoT finish is an expert-mode feature (Expert mode button at the top of the settings window)."))
             return
         end
-        if msg == "reset" then DK.Reset(); print(P .. "DoT: reset.") return end
+        if msg == "reset" then DK.Reset(); print(P .. T("DoT : remis à zéro.", "DoT: reset.")) return end
         local n = 0
-        for id, e in pairs(Learnt()) do
-            n = n + 1
-            local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)) or (GetSpellInfo and GetSpellInfo(id)) or id
-            print(P .. tostring(name) .. " (" .. id .. ") : " .. tostring(e.tick) .. " / " .. string.format("%.1f", e.every or DefaultInterval(id)) .. " s")
+        for id, g in pairs(guessCache) do
+            if g[1] then
+                n = n + 1
+                local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)) or (GetSpellInfo and GetSpellInfo(id)) or id
+                print(P .. tostring(name) .. " (" .. id .. ") : " .. tostring(g[1]) .. " / " .. string.format("%.1f", g[2] or DefaultInterval(id)) .. " s")
+            end
         end
         if UnitExists("target") then
             local cur, max = Health("target")
             print(P .. "target: " .. Short(DK.Pending("target")) .. " / " .. (cur and Short(cur) or "?") .. " (" .. (max and Short(max) or "?") .. ")")
         end
-        if n == 0 then print(P .. "DoT: nothing learnt yet.") end
+        if n == 0 then print(P .. T("DoT : aucun tick lu pour l'instant (pose un DoT sur un ennemi).", "DoT: no tick read yet (put a DoT on an enemy).")) end
     end
     if DK.IsActive() then Start() end
 end

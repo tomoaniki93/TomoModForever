@@ -495,12 +495,16 @@ local function OnEvent(_, event, arg1, arg2)
         end
         return
     end
-    if event == "COMBAT_LOG_EVENT_UNFILTERED" then
-        local _, sub, _, _, _, _, _, destGUID = CombatLogGetCurrentEventInfo()
-        if sub == "UNIT_DIED" or sub == "PARTY_KILL" then
-            local npc = NpcID(destGUID)
-            if npc and Data()[npc] then MarkKilled(npc) end
-        end
+    if event == "UNIT_HEALTH" then
+        -- Mort d'un rare vue sur une unité suivie (cible, barre de nom...).
+        -- Remplace le journal de combat : s'abonner à
+        -- COMBAT_LOG_EVENT_UNFILTERED est protégé sur ce client
+        -- (ADDON_ACTION_FORBIDDEN, même sous pcall).
+        if not arg1 or Secret(arg1) then return end
+        local dead = UnitIsDead(arg1)
+        if Secret(dead) or not dead then return end
+        local npc = NpcID(UnitGUID(arg1))
+        if npc and Data()[npc] then MarkKilled(npc) end
         return
     end
     if not (d and d.enabled) then return end
@@ -537,7 +541,7 @@ function RA.Initialize()
     if RA._ev then return end
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "NAME_PLATE_UNIT_ADDED", "UPDATE_MOUSEOVER_UNIT", "PLAYER_TARGET_CHANGED",
-                         "VIGNETTE_MINIMAP_UPDATED", "COMBAT_LOG_EVENT_UNFILTERED",
+                         "VIGNETTE_MINIMAP_UPDATED", "UNIT_HEALTH",
                          "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_ENABLED" }) do
         pcall(ev.RegisterEvent, ev, e)   -- un événement absent du client est ignoré
     end
