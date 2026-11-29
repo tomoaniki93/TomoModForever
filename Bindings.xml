@@ -2,4 +2,7 @@
     <!-- 1.3.6: Fishing key (Modules/QOL/Forever/Fishing.lua). Names set in Lua. -->
     <Binding name="CLICK TomoMod_FishingButton:LeftButton" header="TOMOMODFOREVER" category="ADDONS">
     </Binding>
+    <!-- 1.4.3: Feed your pet (Modules/QOL/Forever/HunterKit.lua). -->
+    <Binding name="CLICK TomoMod_HunterFeed:LeftButton" header="TOMOMODFOREVER" category="ADDONS">
+    </Binding>
 </Bindings>

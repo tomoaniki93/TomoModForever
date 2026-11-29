@@ -891,6 +891,19 @@ TomoMod_Defaults = {
         -- pos = { point, relativePoint, x, y } once moved (Layout mode)
     },
 
+    -- [1.4.3] Hunter: ammunition count and pet feeding (HunterKit.lua).
+    -- Foods eaten / refused live per character in TomoModForeverCharDB.petFood.
+    hunterKit = {
+        enabled  = true,
+        ammo     = true,
+        ammoLow  = 200,           -- red under this, orange under twice
+        ammoAllClasses = false,   -- warriors and rogues with a bow or gun too
+        feed     = true,
+        feedWarn = true,          -- warning once when the pet stops being happy
+        scale    = 1,
+        position = { point = "CENTER", relativePoint = "CENTER", x = 260, y = -170 },
+    },
+
     -- [1.4.3] Items of your other characters in tooltips (AltItems.lua,
     -- from TomoSync, without the retail Warband bank). The characters
     -- themselves live in TomoModForeverAltsDB, account wide.

@@ -1075,6 +1075,54 @@ K.RegisterPage({
 })
 
 -- ---------------------------------------------------------------------
+-- 1.4.3: Hunter -- ammunition and pet feeding
+-- ---------------------------------------------------------------------
+local function HKApply()
+    if TomoMod_HunterKit and TomoMod_HunterKit.ApplySettings then TomoMod_HunterKit.ApplySettings() end
+end
+
+K.RegisterPage({
+    key = "hunter",
+    section = SECTION,
+    label = T("Chasseur", "Hunter"),
+    kw = "chasseur hunter munitions ammo fleche arrow balle bullet carquois quiver familier pet nourrir feed humeur happiness loyaute loyalty repas food",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Chasseur", "Hunter"),
+                T("Deux petits boutons à côté l'un de l'autre : tes munitions avec leur nombre, et le repas du familier quand il n'est plus heureux. Déplaçables avec le mode disposition de TMF.",
+                  "Two small buttons side by side: your ammunition with its count, and your pet's meal when it is no longer happy. Movable with TMF's layout mode."),
+                "TomoMod_HunterKit", T("Chasseur", "Hunter"))
+
+            local c = page:Card(T("Général", "General"))
+            ModuleToggle(c, "hunterKit", T("Munitions et repas du familier", "Ammunition and pet meals"))
+            c:Slider(T("Taille", "Size"), "hunterKit.scale", 0.6, 2, 0.05, HKApply, "%.2f")
+            c:Done()
+
+            local a = page:Card(T("Munitions", "Ammunition"))
+            a:Toggle(T("Montrer mes munitions", "Show my ammunition"), "hunterKit.ammo", HKApply,
+                T("L'icône des munitions équipées (ou de l'arme de jet) et ce qu'il en reste, en court : 1,2K pour 1 200. Survole-la hors combat pour le nombre exact.",
+                  "The icon of the equipped ammunition (or thrown weapon) and how many are left, short: 1.2K for 1,200. Hover it out of combat for the exact count."))
+            a:Slider(T("Alerte sous", "Warning under"), "hunterKit.ammoLow", 50, 1000, 50, HKApply, "%d")
+            a:Toggle(T("Aussi pour les guerriers et voleurs", "For warriors and rogues too"), "hunterKit.ammoAllClasses", HKApply)
+            a:Info(T("Le nombre passe en orange sous deux fois le seuil, en rouge sous le seuil.", "The count turns orange under twice the threshold, red under it."))
+            a:Done()
+
+            local f = page:Card(T("Repas du familier", "Pet meals"))
+            f:Toggle(T("Bouton Nourrir quand il n'est plus heureux", "Feed button when it is no longer happy"), "hunterKit.feed", HKApply,
+                T("Le bouton montre l'aliment qu'il va donner ; un clic le donne. Pendant que le familier mange, il affiche les secondes restantes. Caché en combat : on ne peut pas nourrir un familier en combat.",
+                  "The button shows the food it will give; a click gives it. While the pet eats it shows the seconds left. Hidden in combat: a pet cannot be fed in a fight."))
+            f:Toggle(T("M'avertir quand il n'est plus heureux", "Warn me when it is no longer happy"), "hunterKit.feedWarn", HKApply)
+            f:Info(T("TMF connaît les aliments courants et apprend le reste : un aliment refusé n'est plus proposé pour ce régime, un aliment mangé passe en premier. La nourriture 30 niveaux sous le familier n'est jamais proposée. Raccourci : Options du jeu, Raccourcis, TomoMod Forever, Nourrir le familier. /tmffeed dit ce qui est choisi.",
+                     "TMF knows the usual foods and learns the rest: a refused food is no longer offered for that diet, an eaten one comes first. Food 30 levels below the pet is never offered. Key: game options, Keybindings, TomoMod Forever, Feed your pet. /tmffeed tells what is picked."))
+            f:Button(T("Oublier les aliments appris", "Forget the learnt foods"), function()
+                if TomoMod_HunterKit and TomoMod_HunterKit.ForgetFoods then TomoMod_HunterKit.ForgetFoods() end
+            end, 220)
+            f:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
 -- 1.4.3: Items of your other characters (from TomoSync)
 -- ---------------------------------------------------------------------
 local altForget

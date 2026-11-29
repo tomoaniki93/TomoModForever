@@ -549,6 +549,13 @@ R.Define{
 }
 
 R.Define{
+    key = "hunterKit", label = "mod_hunterKit", group = "qol",
+    enabledPath = "hunterKit.enabled",
+    global = "TomoMod_HunterKit", applyMode = "setter", apply = "SetEnabled",
+    combatSafe = false,
+}
+
+R.Define{
     key = "altItems", label = "mod_altItems", group = "qol",
     enabledPath = "altItems.enabled",
     global = "TomoMod_AltItems", applyMode = "setter", apply = "SetEnabled",

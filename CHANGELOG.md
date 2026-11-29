@@ -45,6 +45,13 @@
 - **New** - Expert mode only, like DoT finish: it runs when it is on AND the settings window is in expert mode AND the unit frames use the TMF or Forever look (`TB.IsActive`; the Animation look keeps its own gauge). `K.SetExpert` and the look selector call `TomoMod_ThreatBar.ApplySettings`, so it follows at once.
 - **New** - Settings page Frames > Threat bar (listed in expert mode with the TMF or Forever look only): show the bar, tank mode, reset its position. Movable in Layout mode (Movers entry "Threat bar", `threatBar.pos`); below the character by default. Module `threatBar` in the registry (`mod_threatBar`), on by default.
 
+#### Hunter: ammunition and pet meals
+
+- **New** - `Modules/QOL/Forever/HunterKit.lua` (`TomoMod_HunterKit`), two buttons side by side (`TomoMod_HunterKit`, movable with the layout mode, `hunterKit.scale`, `hunterKit.position`).
+- **New** - Ammunition: the icon of the ammo slot's item (or of the thrown weapon) and `GetInventoryItemCount` short ("1,2K" in French, "1.2K" otherwise; exact under 1 000); orange under twice `hunterKit.ammoLow` (200), red under it; a greyed arrow and 0 when a bow, gun or crossbow has nothing to shoot. Tooltip out of combat: the item and the exact count. Hunters, or every class with `hunterKit.ammoAllClasses`.
+- **New** - Feed button (`TomoMod_HunterFeed`, secure macro "/cast Feed Pet, /use bag slot", key binding "Feed your pet"): shown out of combat when the pet is not happy (`C_PetInfo.GetPetHappiness` below 3, or unknown), hidden in combat by a state driver; the food's icon and count, a glow (stronger when unhappy), then the 20 s meal counted down after Feed Pet succeeds. A raid-warning once when the pet stops being happy (`hunterKit.feedWarn`).
+- **New** - Food choice: the diet from `C_PetInfo.GetPetFoodTypes` (names matched in six languages), a built-in table of common foods (vendor food of every level, usual raw and cooked meat and fish), then the pet's own answers per diet kept per character (`TomoModForeverCharDB.petFood`: eaten first, refused "doesn't like that food" never again), other food and drink tried last. Never food 30 levels or more below the pet; full-effect food first, then the lowest level and the smallest stack. `/tmffeed` prints the diet, mood and pick; page Adventure > Hunter (forget the learnt foods).
+
 #### Hunter pet: loyalty and diet
 
 - **Fixed** - Pet happiness tooltip (pet frame): the diet now shows. Forever keeps the food list in `C_PetInfo.GetPetFoodTypes` (a table), like the happiness in `C_PetInfo.GetPetHappiness`; only the old global `GetPetFoodTypes`, absent on this client, was asked.
