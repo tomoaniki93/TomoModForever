@@ -71,7 +71,10 @@ SlashCmdList["TOMOMOD"] = function(msg)
     local rawMsg = (msg or ""):match("^%s*(.-)%s*$")
     msg = string.lower(rawMsg)
 
-    if msg == "maplevels" or msg == "niveaux" then
+    if msg == "perf" or msg:match("^perf%s") then
+        if TomoMod_Perf then TomoMod_Perf.Slash(msg:match("^perf%s+(%S+)")) end
+        return
+    elseif msg == "maplevels" or msg == "niveaux" then
         if TomoMod_MapReveal and TomoMod_MapReveal.DebugLevels then TomoMod_MapReveal.DebugLevels() end
         return
     elseif msg:match("^ranks") or msg:match("^rangs") then
@@ -606,6 +609,8 @@ mainFrame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
 
 mainFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" and arg1 == addonName then
+        -- TMF's files are all loaded: /tmf perf stops wrapping CreateFrame.
+        if TomoMod_Perf then TomoMod_Perf.EndLoad() end
         TomoMod_InitDatabase()
 
     elseif event == "PLAYER_LOGIN" then
@@ -629,6 +634,10 @@ mainFrame:SetScript("OnEvent", function(self, event, arg1)
         -- (typically on a fresh install with missing DB fields) doesn't break
         -- the rest of the chain — notably TomoMod_Movers, which would leave
         -- the Layout button silently unresponsive.
+        -- /tmf perf: frames and timers the modules make while they start
+        -- are known by their module (only TMF code runs in this window).
+        if TomoMod_Perf then TomoMod_Perf.Restore(); TomoMod_Perf.BeginInit() end
+
         local function safeInit(name, mod)
             -- Blocked by the client. The module file already returned at
             -- its own guard, so `mod` is normally nil here; the check is
@@ -642,10 +651,14 @@ mainFrame:SetScript("OnEvent", function(self, event, arg1)
             -- reported a bare stack trace that said WHERE the xpcall was but
             -- never WHAT went wrong, which made these reports undiagnosable.
             -- Keep both, message first so it survives chat scrollback.
-            local ok, err = xpcall(mod.Initialize, function(msg)
-                -- level 2 = the error site (level 1 is this handler)
-                return tostring(msg) .. "\n" .. debugstack(2)
-            end)
+            local function run()
+                return xpcall(mod.Initialize, function(msg)
+                    -- level 2 = the error site (level 1 is this handler)
+                    return tostring(msg) .. "\n" .. debugstack(2)
+                end)
+            end
+            local ok, err
+            if TomoMod_Perf then ok, err = TomoMod_Perf.Init(name, run) else ok, err = run() end
             if not ok then
                 print("|cffffd100TomoModForever|r |cffff4040Init failed:|r " .. name .. " — " .. tostring(err))
                 local handler = geterrorhandler and geterrorhandler()
@@ -772,6 +785,8 @@ mainFrame:SetScript("OnEvent", function(self, event, arg1)
         if TomoMod_WhatsNew then
             C_Timer.After(3, function() TomoMod_WhatsNew.TryShow() end)
         end
+
+        if TomoMod_Perf then TomoMod_Perf.EndInit() end
 
     elseif event == "PLAYER_SPECIALIZATION_CHANGED" and arg1 == "player" then
         if TomoMod_Profiles then

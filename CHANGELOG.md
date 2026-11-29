@@ -45,6 +45,11 @@
 - **New** - Expert mode only, like DoT finish: it runs when it is on AND the settings window is in expert mode AND the unit frames use the TMF or Forever look (`TB.IsActive`; the Animation look keeps its own gauge). `K.SetExpert` and the look selector call `TomoMod_ThreatBar.ApplySettings`, so it follows at once.
 - **New** - Settings page Frames > Threat bar (listed in expert mode with the TMF or Forever look only): show the bar, tank mode, reset its position. Movable in Layout mode (Movers entry "Threat bar", `threatBar.pos`); below the character by default. Module `threatBar` in the registry (`mod_threatBar`), on by default.
 
+#### Diagnostics: /tmf perf
+
+- **New** - `Core/Perf.lua` (`TomoMod_Perf`), loaded first: per-module CPU figures, which the game's profiler cannot give (one figure per addon). `/tmf perf on` starts measuring (no reload; kept across a /reload), `/tmf perf` prints the costliest modules (total, calls, worst), the 10 worst spikes with module, script and event, the costliest handlers and the slowest initialisations; `/tmf perf off`, `/tmf perf reset`.
+- **New** - Only TMF code is wrapped: `CreateFrame`, `C_Timer.After/NewTimer/NewTicker`, `hooksecurefunc` and `TooltipDataProcessor.AddTooltipPostCall` are replaced only while TMF's files load (until its `ADDON_LOADED`) and while its modules initialise at login (until the end of the login handler, the next frame at worst), when no other code runs; frames made by a TMF file in those windows get their own `SetScript`/`HookScript` wrapping `OnEvent`/`OnUpdate`, the module being the first non-helper TMF file up the stack. Secure templates and protected frames are left alone. Off, a wrapped handler costs one call and one test. Each module's `Initialize` is timed in `safeInit`.
+
 #### Battleground timers (idea from Capping)
 
 - **New** - `Modules/QOL/Forever/BGTimers.lua` (`TomoMod_BGTimers`), written for TMF from the game facts Capping documents (Capping is "All Rights Reserved", no code taken). Nothing runs outside battlegrounds: the battleground events are registered on entering one (instance type "pvp": Arathi Basin 529/2107, Alterac Valley 30, Warsong Gulch 489/2106, Darkspear Islands 2997) and dropped on leaving, bars cleared.

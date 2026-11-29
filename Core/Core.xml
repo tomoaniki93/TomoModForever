@@ -1,6 +1,9 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/..\FrameXML\UI.xsd">
     <!-- Core, in load order. -->
+    <!-- Per-module timing for /tmf perf (1.4.3): first, so every TMF frame -->
+    <!-- made while the files load is known by its module. -->
+    <Script file="Perf.lua" />
     <Script file="Utils.lua" />
     <!-- WoW: Forever look shared by the chat, minimap, info panel and meter (1.3.9) -->
     <Script file="ForeverChrome.lua" />
