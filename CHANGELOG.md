@@ -45,6 +45,11 @@
 - **New** - Expert mode only, like DoT finish: it runs when it is on AND the settings window is in expert mode AND the unit frames use the TMF or Forever look (`TB.IsActive`; the Animation look keeps its own gauge). `K.SetExpert` and the look selector call `TomoMod_ThreatBar.ApplySettings`, so it follows at once.
 - **New** - Settings page Frames > Threat bar (listed in expert mode with the TMF or Forever look only): show the bar, tank mode, reset its position. Movable in Layout mode (Movers entry "Threat bar", `threatBar.pos`); below the character by default. Module `threatBar` in the registry (`mod_threatBar`), on by default.
 
+#### Hunter pet: loyalty and diet
+
+- **Fixed** - Pet happiness tooltip (pet frame): the diet now shows. Forever keeps the food list in `C_PetInfo.GetPetFoodTypes` (a table), like the happiness in `C_PetInfo.GetPetHappiness`; only the old global `GetPetFoodTypes`, absent on this client, was asked.
+- **New** - Same tooltip: the loyalty level (`C_PetInfo.GetPetLoyalty`) with its trend from `GetPetHappiness`'s third value, "falling: feed it" in red or "rising" in green. `/tmf pethappy` also prints both calls. API facts confirmed by Blackthornes Pets (all rights reserved, no code taken).
+
 #### Version
 
 - **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts, where to fish, weapons back after fishing, DoT finish, threat bar) in the six languages (`Locales\Locale_143.lua`).

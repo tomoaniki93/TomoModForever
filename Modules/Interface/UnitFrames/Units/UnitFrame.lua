@@ -417,7 +417,7 @@ local HAPPINESS_COLORS = {
     [2] = { 1.00, 0.82, 0.00 },
     [3] = { 0.30, 0.80, 0.25 },
 }
-local lastHappiness, lastDamagePct
+local lastHappiness, lastDamagePct, lastLoyaltyRate
 
 local function HappinessPowerType()
     return Enum and Enum.PowerType and Enum.PowerType.Happiness
@@ -431,13 +431,14 @@ end
 local function ReadHappiness()
     local fn = HappinessFunc()
     if not fn then return nil end
-    local ok, happiness, damagePct = pcall(fn)
+    local ok, happiness, damagePct, loyaltyRate = pcall(fn)
     if not ok or happiness == nil then return nil end
     if IsSecret(happiness) or type(happiness) ~= "number" or not HAPPINESS_COLORS[happiness] then
         return nil
     end
     if IsSecret(damagePct) or type(damagePct) ~= "number" then damagePct = nil end
-    lastHappiness, lastDamagePct = happiness, damagePct
+    if IsSecret(loyaltyRate) or type(loyaltyRate) ~= "number" then loyaltyRate = nil end
+    lastHappiness, lastDamagePct, lastLoyaltyRate = happiness, damagePct, loyaltyRate
     return happiness, damagePct
 end
 
@@ -562,10 +563,39 @@ local function HappinessTooltip(hap)
     else
         GameTooltip:SetText(TomoMod_L["elem_pet_happiness"], 1, 0.82, 0)
     end
-    if type(GetPetFoodTypes) == "function" then
-        local ok, foods = pcall(function() return { GetPetFoodTypes() } end)
-        if ok and #foods > 0 and not IsSecret(foods[1]) then
-            GameTooltip:AddLine(format(PET_DIET_TEMPLATE or "Diet: %s", table.concat(foods, ", ")), 0.95, 0.92, 0.86, true)
+    -- [1.4.4] Loyalty and diet. On Forever both live in C_PetInfo (the old
+    -- globals are gone, as for the happiness): GetPetLoyalty gives the
+    -- level text, GetPetHappiness's third value says whether it rises or
+    -- falls, GetPetFoodTypes returns a table. Before 1.4.4 only the global
+    -- GetPetFoodTypes was asked, so the diet never showed.
+    local loyaltyFn = (C_PetInfo and C_PetInfo.GetPetLoyalty) or GetPetLoyalty
+    if type(loyaltyFn) == "function" then
+        local ok, loyalty = pcall(loyaltyFn)
+        if ok and type(loyalty) == "string" and not IsSecret(loyalty) and loyalty ~= "" then
+            local fr = GetLocale() == "frFR"
+            local rate = lastLoyaltyRate
+            local trend = ""
+            if rate and rate < 0 then trend = "  |cffff5a40" .. (fr and "en baisse : nourris-le" or "falling: feed it") .. "|r"
+            elseif rate and rate > 0 then trend = "  |cff60d060" .. (fr and "en hausse" or "rising") .. "|r" end
+            GameTooltip:AddLine(loyalty .. trend, 0.95, 0.92, 0.86)
+        end
+    end
+    local foods
+    if C_PetInfo and type(C_PetInfo.GetPetFoodTypes) == "function" then
+        local ok, t = pcall(C_PetInfo.GetPetFoodTypes)
+        if ok and type(t) == "table" and not IsSecret(t) then foods = t end
+    end
+    if not foods and type(GetPetFoodTypes) == "function" then
+        local ok, t = pcall(function() return { GetPetFoodTypes() } end)
+        if ok then foods = t end
+    end
+    if foods and #foods > 0 then
+        local list = {}
+        for _, f in ipairs(foods) do
+            if type(f) == "string" and not IsSecret(f) then list[#list + 1] = f end
+        end
+        if #list > 0 then
+            GameTooltip:AddLine(format(PET_DIET_TEMPLATE or "Diet: %s", table.concat(list, ", ")), 0.95, 0.92, 0.86, true)
         end
     end
     GameTooltip:Show()
@@ -589,6 +619,16 @@ function UF.DebugHappiness()
         if type(src[2]) == "function" then
             local ok, h, d, l = pcall(src[2])
             print(P .. "  -> ok=" .. tostring(ok) .. " h=" .. describe(h) .. " dmg=" .. describe(d) .. " rate=" .. describe(l))
+        end
+    end
+    for _, src in ipairs({ { "C_PetInfo.GetPetLoyalty", C_PetInfo and C_PetInfo.GetPetLoyalty },
+                           { "C_PetInfo.GetPetFoodTypes", C_PetInfo and C_PetInfo.GetPetFoodTypes } }) do
+        if type(src[2]) == "function" then
+            local ok, v = pcall(src[2])
+            if type(v) == "table" and not IsSecret(v) then v = table.concat(v, ", ") end
+            print(P .. src[1] .. " -> ok=" .. tostring(ok) .. " " .. describe(v))
+        else
+            print(P .. src[1] .. ": " .. type(src[2]))
         end
     end
     local pt = HappinessPowerType()
