@@ -575,6 +575,9 @@ function K.SetExpert(v)
     -- [1.4.3] DoT finish is expert-only too: started or stopped at once.
     local DK = TomoMod_DotKill
     if DK and DK.ApplySettings then DK.ApplySettings() end
+    -- [1.4.3] So is the threat bar of the TMF and Forever looks.
+    local TBar = TomoMod_ThreatBar
+    if TBar and TBar.ApplySettings then TBar.ApplySettings() end
 end
 
 -- ---------------------------------------------------------------------
@@ -847,7 +850,19 @@ function P:Hero(title, text, locate, locateLabel)
         W.SetTooltip(btn, T("Fait clignoter l'élément réel à l'écran.", "Pulses the real element on screen."))
     end
 
+    -- [1.4.3] The wrap width is not resolved yet when the page is built:
+    -- GetStringHeight then counts one line per paragraph and a three-line
+    -- text overflowed the box. Estimate from the full text width against
+    -- the width the line will get, as W.CreateInfoText does.
     local dh = d:GetStringHeight() or 13
+    if dh < 1 then dh = 13 end
+    local lines = math.max(1, math.ceil(dh / 13))
+    local avail = ((c.GetWidth and c:GetWidth()) or 0) - 16 - 12 - (locate and 132 or 12)
+    local full = d.GetUnboundedStringWidth and d:GetUnboundedStringWidth()
+    if avail >= 60 and type(full) == "number" and full > 0 then
+        lines = math.max(lines, math.ceil(full * 1.18 / avail))
+    end
+    dh = math.max(dh, lines * 13)
     local height = math.max(54, 30 + dh + 12)
     f:SetHeight(height)
     self.cards = self.cards or {}

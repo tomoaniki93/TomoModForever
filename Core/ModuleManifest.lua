@@ -542,6 +542,13 @@ R.Define{
 }
 
 R.Define{
+    key = "threatBar", label = "mod_threatBar", group = "qol",
+    enabledPath = "threatBar.enabled",
+    global = "TomoMod_ThreatBar", applyMode = "setter", apply = "SetEnabled",
+    combatSafe = true,
+}
+
+R.Define{
     key = "altItems", label = "mod_altItems", group = "qol",
     enabledPath = "altItems.enabled",
     global = "TomoMod_AltItems", applyMode = "setter", apply = "SetEnabled",

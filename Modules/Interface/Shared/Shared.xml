@@ -8,5 +8,6 @@
     <Script file="HealerIndicators.lua" />
     <Script file="DefensiveTrack.lua" />
     <Script file="DotKill.lua" />
+    <Script file="ThreatBar.lua" />
 
 </Ui>

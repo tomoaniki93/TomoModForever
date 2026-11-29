@@ -38,9 +38,16 @@
 - **Fixed** - DoT finish rebuilt on casts, descriptions, secret-safe bars and the damage meter: reading an enemy's debuffs in combat throws "Auras cannot be accessed when secret while tainted" on Forever, and `UNIT_COMBAT` gives no amount in combat, so the debuff and percent-health readers of the first fix saw nothing in a fight.
 - **Fixed** - No combat log anywhere: registering `COMBAT_LOG_EVENT_UNFILTERED` is protected on this client and raised "[ADDON_ACTION_FORBIDDEN] TomoModForever: UNKNOWN()" when DoT finish started (`pcall` does not stop it). Rares of Forever notes kills through `UNIT_HEALTH`. The per-character table of the test builds (`TomoModForeverCharDB.dotKill`) is dropped by `/tmfdot reset`.
 
+
+#### Threat bar for the TMF and Forever looks
+
+- **New** - `Modules/Interface/Shared/ThreatBar.lua` (`TomoMod_ThreatBar`): the Animation HUD's threat gauge (`AnimHUD/Signs.lua`) as a plain horizontal bar for the TMF and Forever looks, which have no halo. Same rules: shown in combat against an attackable target when someone else could hold it (in a group or with a pet out), from `UnitDetailedThreatSituation`; green, yellow from 70 %, orange above the tank, red "AGGRO" when it is on you, pulsing faster at the alarm. Tank mode (`threatBar.tankMode`) reads it the other way round: green while you hold the target, "SLIPPING" when someone gets above you, "LOST" when it left you. Secret threat values are never compared (full bar, no percentage).
+- **New** - Expert mode only, like DoT finish: it runs when it is on AND the settings window is in expert mode AND the unit frames use the TMF or Forever look (`TB.IsActive`; the Animation look keeps its own gauge). `K.SetExpert` and the look selector call `TomoMod_ThreatBar.ApplySettings`, so it follows at once.
+- **New** - Settings page Frames > Threat bar (listed in expert mode with the TMF or Forever look only): show the bar, tank mode, reset its position. Movable in Layout mode (Movers entry "Threat bar", `threatBar.pos`); below the character by default. Module `threatBar` in the registry (`mod_threatBar`), on by default.
+
 #### Version
 
-- **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts, where to fish, weapons back after fishing, DoT finish) in the six languages (`Locales\Locale_143.lua`).
+- **Changed** - Version 1.4.3 in both TOC files; What's new entries for 1.4.3 (rares, alts, where to fish, weapons back after fishing, DoT finish, threat bar) in the six languages (`Locales\Locale_143.lua`).
 
 ## ####################################
 

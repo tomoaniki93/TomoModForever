@@ -883,6 +883,14 @@ TomoMod_Defaults = {
         color   = { r = 1, g = 0.72, b = 0.18 },
     },
 
+    -- [1.4.3] Threat bar for the TMF and Forever looks (Shared/ThreatBar.lua):
+    -- the Animation HUD's threat gauge as a plain bar. Expert mode only.
+    threatBar = {
+        enabled  = true,
+        tankMode = false,          -- holding aggro is good: calm when on top
+        -- pos = { point, relativePoint, x, y } once moved (Layout mode)
+    },
+
     -- [1.4.3] Items of your other characters in tooltips (AltItems.lua,
     -- from TomoSync, without the retail Warband bank). The characters
     -- themselves live in TomoModForeverAltsDB, account wide.

@@ -350,6 +350,50 @@ K.RegisterPage({
 })
 
 -- ---------------------------------------------------------------------
+-- [1.4.3] Threat bar for the TMF and Forever looks (Shared/ThreatBar.lua)
+-- ---------------------------------------------------------------------
+local function TBApply()
+    if TomoMod_ThreatBar and TomoMod_ThreatBar.ApplySettings then TomoMod_ThreatBar.ApplySettings() end
+end
+
+K.RegisterPage({
+    key = "uf_threat",
+    section = SECTION,
+    label = T("Barre de menace", "Threat bar"),
+    kw = "menace threat aggro tank barre bar jauge gauge fragile perdu slipping lost",
+    -- Expert mode only, and only for the TMF and Forever looks: the
+    -- Animation look has its own gauge (Frames > Animation HUD).
+    visible = function()
+        local uf = TomoModForeverDB and TomoModForeverDB.unitFrames
+        return K.Expert() and uf and uf.style ~= "animation"
+    end,
+    fallback = "uf_style",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Barre de menace", "Threat bar"),
+                T("La jauge de menace du HUD Animation, en barre. En combat, en groupe ou avec un familier : du vert au rouge quand ta menace monte.",
+                  "The Animation HUD's threat gauge, as a bar. In combat, in a group or with a pet: green to red as your threat climbs."),
+                "TomoMod_ThreatBarFrame", T("Barre", "Bar"))
+
+            local c = page:Card(T("Affichage", "Display"))
+            c:Toggle(T("Afficher la barre de menace", "Show the threat bar"), {
+                get = function() return K.IsModuleOn("threatBar") end,
+                set = function(v) K.SetModule("threatBar", v) end,
+            }, nil)
+            c:Toggle(T("Je suis tank (garder l'aggro est bon)", "I am the tank (holding aggro is good)"), "threatBar.tankMode", TBApply,
+                T("Garder la cible : vert. Quelqu'un passe devant : FRAGILE. La cible t'a quitté : PERDU.",
+                  "Holding the target: green. Someone gets above you: SLIPPING. The target left you: LOST."))
+            c:Info(T("Pour la déplacer : bouton « Déplacer » en haut de la fenêtre (mode Disposition).",
+                     "To move it: \"Move\" button at the top of the window (Layout mode)."))
+            c:Button(T("Remettre en place", "Reset its position"), function()
+                if TomoMod_ThreatBar and TomoMod_ThreatBar.ResetPosition then TomoMod_ThreatBar.ResetPosition() end
+            end, 200)
+            c:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
 -- Boss frames
 -- ---------------------------------------------------------------------
 K.RegisterPage({
@@ -443,6 +487,10 @@ K.RegisterPage({
                         -- combat by AnimHUD itself.
                         local AH = TomoMod_AnimHUD
                         if AH and AH.Sync then AH.Sync() end
+                        -- [1.4.3] The threat bar is for the TMF and
+                        -- Forever looks only (Animation has its gauge).
+                        local TBar = TomoMod_ThreatBar
+                        if TBar and TBar.ApplySettings then TBar.ApplySettings() end
                         K.RefreshPage()
                     end
                 end,

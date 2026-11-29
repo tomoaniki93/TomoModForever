@@ -70,6 +70,7 @@ CHANGELOG = {
             L["wn_143_fishing"],
             L["wn_143_rearm"],
             L["wn_143_dotkill"],
+            L["wn_143_threat"],
         },
     },
     {

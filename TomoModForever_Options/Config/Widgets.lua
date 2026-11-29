@@ -1432,7 +1432,10 @@ function W.CreateInfoText(parent, text, yOffset)
     if w < 40 then w = ((parent.GetWidth and parent:GetWidth()) or 0) - 40 end
     local full = lbl.GetUnboundedStringWidth and lbl:GetUnboundedStringWidth()
     if w >= 40 and type(full) == "number" and full > 0 then
-        lines = math.max(lines, math.ceil(full * 1.08 / w))
+        -- [1.4.3] 1.08 was too tight: French text with long words loses
+        -- more than that to wrapping, and a 4-line paragraph got 3 lines,
+        -- overlapping the next row (DoT finish page).
+        lines = math.max(lines, math.ceil(full * 1.18 / w))
     end
     frame:SetHeight(lines * 15 + 4)
     return frame, yOffset - (lines * 15 + 10)
