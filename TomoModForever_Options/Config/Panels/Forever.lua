@@ -1065,8 +1065,8 @@ K.RegisterPage({
 
             c = page:Card(T("Carte et suivi", "Map and tracking"))
             c:Toggle(T("Les rares de la zone sur la carte", "The zone's rares on the map"), "rareAlert.mapPins", RAApply,
-                T("Survole un rare : niveau, dernière fois vu ou tué, réapparition, et ses points d'apparition. En gris tant qu'il est mort.",
-                  "Hover a rare: level, last seen or killed, respawn, and its spawn points. Grey while it is dead."))
+                T("Survole un rare : niveau, dernière fois vu ou tué, réapparition, et les endroits d'où il a été repéré (souvent la position du joueur qui l'a vu, pas celle du rare). En gris tant qu'il est mort.",
+                  "Hover a rare: level, last seen or killed, respawn, and the places it was spotted from (often where the player who saw it stood, not the rare itself). Grey while it is dead."))
             c:Info(T("TMF reconnaît un rare par sa barre de nom, ton survol ou ta cible : active les barres de nom des ennemis pour le voir de plus loin. /tmfrare liste les rares de ta zone. Les rares vus et tués sont notés pour tous tes personnages du royaume.",
                      "TMF spots a rare by its nameplate, your mouseover or your target: turn on enemy nameplates to see them from further away. /tmfrare lists the rares of your zone. Rares seen and killed are noted for all your characters on the realm."))
             c:Done()

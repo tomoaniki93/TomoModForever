@@ -160,7 +160,12 @@ function RA.AddTooltip(tip, npc)
     end
     if d and d.ev then tip:AddLine(T("Apparaît sur un événement ou une invocation.", "Brought by an event or a summon."), 0.75, 0.75, 0.75, true) end
     local n = d and d.z and RA.SpotCount(npc) or 0
-    if n > 1 then tip:AddLine(string.format(T("%d points d'apparition connus (survol)", "%d known spawn points (hover)"), n), 0.6, 0.6, 0.6) end
+    -- RareScanner note l'endroit où le rare a été repéré : souvent la
+    -- position du JOUEUR (rare vu par sa barre de nom), pas celle du PNJ.
+    -- Un rare qui patrouille (Bête des égouts dans les canaux) donne donc
+    -- des points sur les quais, à portée de vue : ce ne sont pas des
+    -- points d'apparition.
+    if n > 1 then tip:AddLine(string.format(T("Repéré depuis %d endroits (survol)", "Spotted from %d places (hover)"), n), 0.6, 0.6, 0.6) end
 end
 
 -- Rares d'une carte de zone : { npc, x, y } (0-1), pour MapMarkers.
