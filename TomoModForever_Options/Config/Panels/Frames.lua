@@ -312,6 +312,9 @@ K.RegisterPage({
     section = SECTION,
     label = T("Achèvement par DoT", "DoT finish"),
     kw = "dot dots degats sur la duree damage over time achever finish kill crane skull tue meurt die does it die cible target barre de noms nameplate",
+    -- Expert mode only: not listed nor found by the search in simple mode
+    -- (the module itself does not run then, see DotKill.lua).
+    visible = function() return K.Expert() end, fallback = "uf_target",
     build = function(parent)
         return K.Page(parent, function(page)
             page:Hero(T("Achèvement par DoT", "DoT finish"),

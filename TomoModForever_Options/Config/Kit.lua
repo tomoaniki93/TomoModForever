@@ -572,6 +572,9 @@ function K.SetExpert(v)
     -- (after a /reload) when the mode changes.
     local AB = TomoMod_ActionBars
     if AB and AB.ApplySettings then AB.ApplySettings() end
+    -- [1.4.3] DoT finish is expert-only too: started or stopped at once.
+    local DK = TomoMod_DotKill
+    if DK and DK.ApplySettings then DK.ApplySettings() end
 end
 
 -- ---------------------------------------------------------------------

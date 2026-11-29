@@ -23,6 +23,12 @@
 --
 -- Nothing protected is touched: a plain frame laid over the health bar.
 -- Values the game hands out as secret are skipped.
+--
+-- Expert mode only: it runs when it is turned on AND the settings window
+-- is in expert mode (TomoModForeverDB.configGUI.expert), like the TMF
+-- action bars. In simple mode nothing is drawn, no event is listened to,
+-- its page is not listed and /tmfdot only says so. K.SetExpert calls
+-- DK.ApplySettings, so switching the mode starts or stops it at once.
 -- =====================================================================
 
 TomoMod_DotKill = TomoMod_DotKill or {}
@@ -43,6 +49,19 @@ local TWO_SECONDS = {
 }
 
 local function DB() return TomoModForeverDB and TomoModForeverDB.dotKill end
+local function T(fr, en) return GetLocale() == "frFR" and fr or en end
+
+--- The settings window is in expert mode (the only place it is offered).
+function DK.Expert()
+    local g = TomoModForeverDB and TomoModForeverDB.configGUI
+    return type(g) == "table" and g.expert == true
+end
+
+--- Turned on in the settings AND the window in expert mode.
+function DK.IsActive()
+    local db = DB()
+    return (db and db.enabled and DK.Expert()) and true or false
+end
 local function Secret(v) return type(issecretvalue) == "function" and issecretvalue(v) or false end
 local function Num(v) return type(v) == "number" and not Secret(v) and v or nil end
 
@@ -437,8 +456,7 @@ end
 -- Public
 -- ---------------------------------------------------------------------
 function DK.ApplySettings()
-    local db = DB()
-    if db and db.enabled then Start(); pcall(Pass) else Stop() end
+    if DK.IsActive() then Start(); pcall(Pass) else Stop() end
 end
 
 function DK.SetEnabled(v)
@@ -461,6 +479,11 @@ function DK.Initialize()
     SlashCmdList.TMFDOT = function(msg)
         msg = (msg or ""):lower()
         local P = "|cffffd100TomoModForever|r "
+        if not DK.Expert() then
+            print(P .. T("L'achèvement par DoT est réservé au mode expert (bouton Mode expert en haut de la fenêtre d'options).",
+                         "DoT finish is an expert-mode feature (Expert mode button at the top of the settings window)."))
+            return
+        end
         if msg == "reset" then DK.Reset(); print(P .. "DoT: reset.") return end
         local n = 0
         for id, e in pairs(Learnt()) do
@@ -474,5 +497,5 @@ function DK.Initialize()
         end
         if n == 0 then print(P .. "DoT: nothing learnt yet.") end
     end
-    if db.enabled then Start() end
+    if DK.IsActive() then Start() end
 end

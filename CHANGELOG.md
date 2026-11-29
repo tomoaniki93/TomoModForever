@@ -33,6 +33,7 @@
 - **New** - DoTs learnt from the combat log per spell ID (`SPELL_PERIODIC_DAMAGE` of the player or pet: last tick, eased time between ticks), saved per character (`TomoModForeverCharDB.dotKill`). Before the first tick of a spell, the debuff tooltip gives a first guess ("N damage every T sec" or "N damage over D sec"); 2 s default interval for Curse of Agony, Rupture, Rip and Insect Swarm, 3 s otherwise. Pending = floor(time left / interval) x tick, over every debuff whose source is the player or pet.
 - **New** - Health in percent (max 100): the real health is estimated from the damage seen on the unit in the combat log against the percentage it lost (from 3 %); estimates forgotten out of combat.
 - **New** - Settings page My frames > DoT finish (target, nameplates, skull, pulse, amount, colour, opacity, forget the learnt ticks). `/tmfdot` lists the learnt ticks and the target's pending damage, `/tmfdot reset`. On by default (`dotKill.enabled`). Plain overlay frame: nothing protected is touched, it works in combat.
+- **New** - Expert mode only, like the TMF action bars: DoT finish runs when it is on AND the settings window is in expert mode (`configGUI.expert`, `DK.Expert`, `DK.IsActive`). In simple mode nothing is drawn and no event is listened to, the My frames > DoT finish page is not listed nor found by the search (`visible`, falls back to the target page), and `/tmfdot` only says it is an expert-mode feature. Switching the mode starts or stops it at once (`K.SetExpert` calls `TomoMod_DotKill.ApplySettings`).
 
 #### Version
 
