@@ -28,7 +28,7 @@
 
 ## ####################################
 
-## CHANGELOG 1.4.3
+## CHANGELOG 1.4.3 - Release
 
 #### Rares of Forever
 
