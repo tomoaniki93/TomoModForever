@@ -66,6 +66,7 @@ CHANGELOG = {
         version = "1.4.4",
         highlights = {
             L["wn_144_curveball"],
+            L["wn_144_auction"],
         },
     },
     {

@@ -1075,6 +1075,48 @@ K.RegisterPage({
 })
 
 -- ---------------------------------------------------------------------
+-- 1.4.4: Auction house scanner
+-- ---------------------------------------------------------------------
+local function ASApply()
+    if TomoMod_AuctionScan and TomoMod_AuctionScan.ApplySettings then TomoMod_AuctionScan.ApplySettings() end
+end
+
+K.RegisterPage({
+    key = "auction",
+    section = SECTION,
+    label = T("Hôtel des ventes", "Auction house"),
+    kw = "hotel des ventes hdv auction house ah scan scanner prix price infobulle tooltip achat immediat buyout auctionator",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Hôtel des ventes", "Auction house"),
+                T("Un panneau à droite de l'hôtel des ventes scanne tout l'hôtel en un clic. Les infobulles des objets montrent ensuite leur prix.",
+                  "A panel on the right of the auction house scans it all in one click. Item tooltips then show their price."))
+
+            local c = page:Card(T("Scanner", "Scanner"))
+            ModuleToggle(c, "auctionScan", T("Scanner de l'hôtel des ventes", "Auction house scanner"))
+            c:Toggle(T("Panneau à droite de l'hôtel des ventes", "Panel on the right of the auction house"), "auctionScan.panel", ASApply)
+            c:Info(T("Le jeu permet un scan complet toutes les 15 minutes ; garde l'hôtel des ventes ouvert jusqu'à la fin. Chaque faction et chaque type de royaume a ses propres prix.",
+                     "The game allows a full scan every 15 minutes; keep the auction house open until it ends. Each faction and realm type has its own prices."))
+            c:Done()
+
+            local t = page:Card(T("Infobulles", "Tooltips"))
+            t:Toggle(T("Prix dans les infobulles", "Price in tooltips"), "auctionScan.tooltip", ASApply,
+                T("Le plus bas prix d'achat immédiat à l'unité vu au dernier scan.", "The lowest buyout per unit seen at the last scan."))
+            t:Pair(function(l) l:Toggle(T("Quantité en vente", "Quantity up"), "auctionScan.quantity", ASApply) end,
+                   function(r) r:Toggle(T("Âge du prix", "Price age"), "auctionScan.age", ASApply) end)
+            local AS = TomoMod_AuctionScan
+            local h = AS and AS.House and AS.House(false)
+            t:Info(h and h.scan and string.format(T("Dernier scan : %s, %d objets.", "Last scan: %s, %d items."), AS.Ago(h.scan), h.count or 0)
+                or T("Aucun scan pour cet hôtel des ventes.", "No scan for this auction house."))
+            t:Danger(T("Oublier les prix", "Forget the prices"), function()
+                if AS and AS.Forget then AS.Forget(); K.RefreshPage() end
+            end, 200, T("Pour cet hôtel des ventes seulement.", "For this auction house only."))
+            t:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
 -- 1.4.4: Curveball, the flight game
 -- ---------------------------------------------------------------------
 local function CBApply()

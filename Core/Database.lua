@@ -891,6 +891,16 @@ TomoMod_Defaults = {
         -- pos = { point, relativePoint, x, y } once moved (Layout mode)
     },
 
+    -- [1.4.4] Auction house scan and prices in tooltips (AuctionScan.lua).
+    -- Prices live in TomoModForeverAHDB, account wide, per auction house.
+    auctionScan = {
+        enabled  = true,
+        panel    = true,          -- the Scan panel beside the auction house
+        tooltip  = true,          -- lowest buyout per unit in item tooltips
+        quantity = true,          -- how many were up
+        age      = true,          -- how old the price is
+    },
+
     -- [1.4.4] Curveball, a 3D pong offered on long flights (Curveball.lua).
     -- Best score per character in TomoModForeverCharDB.curveball.
     flightGame = {

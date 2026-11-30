@@ -549,6 +549,13 @@ R.Define{
 }
 
 R.Define{
+    key = "auctionScan", label = "mod_auctionScan", group = "qol",
+    enabledPath = "auctionScan.enabled",
+    global = "TomoMod_AuctionScan", applyMode = "setter", apply = "SetEnabled",
+    combatSafe = true,
+}
+
+R.Define{
     key = "flightGame", label = "mod_flightGame", group = "qol",
     enabledPath = "flightGame.enabled",
     global = "TomoMod_Curveball", applyMode = "setter", apply = "SetEnabled",

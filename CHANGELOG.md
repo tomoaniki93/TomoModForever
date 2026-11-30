@@ -9,9 +9,16 @@
 - **New** - Flights: on boarding a flight path (`PLAYER_CONTROL_LOST` then `UnitOnTaxi`) of at least `flightGame.minFlight` seconds (90; from the flight timer, new `TomoMod_FlightTimer.Remaining()`; a route never flown counts as long), an offer "A 3 min 20 s flight: a game of Curveball?" with Play / No thanks (or the game at once, `flightGame.autoOpen`); "Landing in N s" in the last ten seconds; paused and closed on landing (`PLAYER_CONTROL_GAINED`) or when a fight starts. `/tmfgame` (or `/curveball`) opens it anytime.
 - **New** - Settings page Adventure > Flight game (offer, open at once, minimum flight, sounds, size, best score, Play). On by default (`flightGame.enabled`).
 
+#### Auction house scanner
+
+- **New** - `Modules/QOL/Forever/AuctionScan.lua` (`TomoMod_AuctionScan`), written for TMF from the facts Auctionator relies on (Auctionator is "All Rights Reserved", no code taken): Forever has the modern auction house, `C_AuctionHouse.ReplicateItems()` gives every auction at once every 15 minutes, `REPLICATE_ITEM_LIST_UPDATE`, `GetReplicateItemInfo(i)` ([3] count, [10] buyout, [17] itemID, [18] data loaded).
+- **New** - Panel `TomoMod_AuctionScanPanel` on the right of `AuctionHouseFrame` (TMF bronze and gold, slides in on opening): Scan button (disabled during the 15-minute wait, countdown shown), progress bar (10 % on request, 20 % when the list comes, then batches of 400 per frame, items whose data must load read again up to four times) with an eased fill and a shine sweeping across while it runs, "Last scan: 2 h 14 ago" and the number of items known. Closing the auction house stops the scan.
+- **New** - Prices in `TomoModForeverAHDB` (new account-wide SavedVariable), one table per auction house (ruleset and faction on Forever, realm name otherwise): lowest buyout per unit, quantity up, time; random-suffix gear keyed "itemID:suffix" from its name against its base name. An item absent from a scan keeps its older price and date.
+- **New** - Item tooltips (`TooltipDataProcessor`): "Auction house  1g 23s 45c (x12)" and the price's age (orange past two days). Page Adventure > Auction house (panel, tooltip, quantity, age, last scan, forget the prices). On by default (`auctionScan.enabled`).
+
 #### Version
 
-- **Changed** - Version 1.4.4 in both TOC files; What's new entry for 1.4.4 in the six languages (`Locales\Locale_144.lua`).
+- **Changed** - Version 1.4.4 in both TOC files; What's new entries for 1.4.4 (Curveball, auction house scanner) in the six languages (`Locales\Locale_144.lua`).
 
 ## ####################################
 
