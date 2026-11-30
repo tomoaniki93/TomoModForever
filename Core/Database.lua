@@ -899,6 +899,7 @@ TomoMod_Defaults = {
         tooltip  = true,          -- lowest buyout per unit in item tooltips
         quantity = true,          -- how many were up
         age      = true,          -- how old the price is
+        shop     = true,          -- "Find the reagents" on recipes (AuctionShop.lua)
     },
 
     -- [1.4.4] Curveball, a 3D pong offered on long flights (Curveball.lua).

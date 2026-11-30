@@ -578,6 +578,9 @@ function K.SetExpert(v)
     -- [1.4.3] So is the threat bar of the TMF and Forever looks.
     local TBar = TomoMod_ThreatBar
     if TBar and TBar.ApplySettings then TBar.ApplySettings() end
+    -- [1.4.4] Everything about the auction house is expert-only as well.
+    local AS = TomoMod_AuctionScan
+    if AS and AS.ApplySettings then AS.ApplySettings() end
 end
 
 -- ---------------------------------------------------------------------

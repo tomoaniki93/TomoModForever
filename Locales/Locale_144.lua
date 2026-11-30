@@ -1,4 +1,4 @@
--- TomoModForever 1.4.4: Curveball, the flight game; auction house scanner (Core/WhatsNew.lua, Curveball.lua, AuctionScan.lua).
+-- TomoModForever 1.4.4: Curveball, the flight game; auction house scanner and reagent shopping (Core/WhatsNew.lua, Curveball.lua, AuctionScan.lua).
 -- No "+", guillemets or bullets in these strings: the font may not carry them.
 
 TomoMod_RegisterLocale("enUS", {
@@ -6,6 +6,7 @@ TomoMod_RegisterLocale("enUS", {
     ["mod_flightGame"] = "Flight game (Curveball)",
     ["wn_144_auction"] = "New - Auction house scanner: a panel on the right of the auction house with a Scan button, a progress bar and the age of the last scan. One click reads the whole auction house (once every 15 minutes); item tooltips then show the lowest buyout per unit, how many were up and how old the price is. Random-suffix gear (of the Bear...) gets its own price. Page Adventure, Auction house.",
     ["mod_auctionScan"] = "Auction house scanner",
+    ["wn_144_shop"] = "New - Find the reagents: with the auction house open, a profession's recipe page gets a Find the reagents button. It opens beside the auction house the recipe's reagents for the number to craft, with what your bags already hold, what is missing and its price; each line searches the auction house and buys the missing ones at the lowest price, after a Confirm click showing the exact cost. Everything about the auction house (scanner, prices in tooltips, reagents) is now expert mode only.",
 })
 
 TomoMod_RegisterLocale("frFR", {
@@ -13,6 +14,7 @@ TomoMod_RegisterLocale("frFR", {
     ["mod_flightGame"] = "Jeu de vol (Curveball)",
     ["wn_144_auction"] = "Nouveau - Scanner de l'hôtel des ventes : un panneau à droite de l'hôtel des ventes avec un bouton Scanner, une barre de progression et l'âge du dernier scan. Un clic lit tout l'hôtel des ventes (une fois toutes les 15 minutes) ; les infobulles des objets montrent ensuite le plus bas prix d'achat immédiat à l'unité, combien il y en avait et de quand date le prix. L'équipement à suffixe (de l'ours...) a son propre prix. Page Aventure, Hôtel des ventes.",
     ["mod_auctionScan"] = "Scanner de l'hôtel des ventes",
+    ["wn_144_shop"] = "Nouveau - Chercher les composants : avec l'hôtel des ventes ouvert, la page d'une recette de métier a un bouton Chercher les composants. Il ouvre à côté de l'hôtel des ventes les composants de la recette pour le nombre à fabriquer, avec ce que tes sacs ont déjà, ce qui manque et son prix ; chaque ligne cherche à l'hôtel des ventes et achète ce qui manque au plus bas prix, après un clic Confirmer qui montre le coût exact. Tout ce qui touche à l'hôtel des ventes (scanner, prix dans les infobulles, composants) est désormais réservé au mode expert.",
 })
 
 TomoMod_RegisterLocale("deDE", {
@@ -20,6 +22,7 @@ TomoMod_RegisterLocale("deDE", {
     ["mod_flightGame"] = "Flugspiel (Curveball)",
     ["wn_144_auction"] = "Neu - Auktionshaus-Scanner: ein Fenster rechts vom Auktionshaus mit Scan-Knopf, Fortschrittsleiste und dem Alter des letzten Scans. Ein Klick liest das ganze Auktionshaus (einmal alle 15 Minuten); Gegenstands-Tooltips zeigen dann den niedrigsten Sofortkaufpreis pro Stück, wie viele angeboten waren und wie alt der Preis ist. Ausrüstung mit Zufallssuffix (des Bären...) hat ihren eigenen Preis. Seite Abenteuer, Auktionshaus.",
     ["mod_auctionScan"] = "Auktionshaus-Scanner",
+    ["wn_144_shop"] = "Neu - Reagenzien suchen: bei offenem Auktionshaus bekommt die Rezeptseite eines Berufs einen Knopf Reagenzien suchen. Er öffnet neben dem Auktionshaus die Reagenzien des Rezepts für die Anzahl zum Herstellen, mit dem, was deine Taschen schon haben, was fehlt und seinem Preis; jede Zeile sucht im Auktionshaus und kauft das Fehlende zum niedrigsten Preis, nach einem Klick auf Bestätigen mit den genauen Kosten. Alles rund ums Auktionshaus (Scanner, Preise in Tooltips, Reagenzien) gibt es jetzt nur im Expertenmodus.",
 })
 
 TomoMod_RegisterLocale("esES", {
@@ -27,6 +30,7 @@ TomoMod_RegisterLocale("esES", {
     ["mod_flightGame"] = "Juego de vuelo (Curveball)",
     ["wn_144_auction"] = "Nuevo - Escáner de la casa de subastas: un panel a la derecha de la casa de subastas con un botón Escanear, una barra de progreso y la antigüedad del último escaneo. Un clic lee toda la casa de subastas (una vez cada 15 minutos); los tooltips de los objetos muestran luego el precio de compra más bajo por unidad, cuántos había y de cuándo es el precio. El equipo con sufijo aleatorio (del oso...) tiene su propio precio. Página Aventura, Casa de subastas.",
     ["mod_auctionScan"] = "Escáner de la casa de subastas",
+    ["wn_144_shop"] = "Nuevo - Buscar los componentes: con la casa de subastas abierta, la página de una receta de profesión tiene un botón Buscar los componentes. Abre junto a la casa de subastas los componentes de la receta para el número a fabricar, con lo que ya llevas, lo que falta y su precio; cada línea busca en la casa de subastas y compra lo que falta al precio más bajo, tras un clic en Confirmar que muestra el coste exacto. Todo lo relacionado con la casa de subastas (escáner, precios en los tooltips, componentes) es ahora solo para el modo experto.",
 })
 
 TomoMod_RegisterLocale("itIT", {
@@ -34,6 +38,7 @@ TomoMod_RegisterLocale("itIT", {
     ["mod_flightGame"] = "Gioco di volo (Curveball)",
     ["wn_144_auction"] = "Nuovo - Scanner della casa d'aste: un pannello a destra della casa d'aste con un pulsante Scansiona, una barra di avanzamento e l'età dell'ultima scansione. Un clic legge tutta la casa d'aste (una volta ogni 15 minuti); i tooltip degli oggetti mostrano poi il prezzo d'acquisto immediato più basso per unità, quanti ce n'erano e di quando è il prezzo. L'equipaggiamento con suffisso casuale (dell'orso...) ha il suo prezzo. Pagina Avventura, Casa d'aste.",
     ["mod_auctionScan"] = "Scanner della casa d'aste",
+    ["wn_144_shop"] = "Nuovo - Cerca i componenti: con la casa d'aste aperta, la pagina di una ricetta di professione ha un pulsante Cerca i componenti. Apre accanto alla casa d'aste i componenti della ricetta per il numero da fabbricare, con ciò che hai già nelle borse, ciò che manca e il suo prezzo; ogni riga cerca nella casa d'aste e compra ciò che manca al prezzo più basso, dopo un clic su Conferma che mostra il costo esatto. Tutto ciò che riguarda la casa d'aste (scanner, prezzi nei tooltip, componenti) è ora riservato alla modalità esperto.",
 })
 
 TomoMod_RegisterLocale("ptBR", {
@@ -41,4 +46,5 @@ TomoMod_RegisterLocale("ptBR", {
     ["mod_flightGame"] = "Jogo de voo (Curveball)",
     ["wn_144_auction"] = "Novo - Escâner da casa de leilões: um painel à direita da casa de leilões com um botão Escanear, uma barra de progresso e a idade do último escaneamento. Um clique lê toda a casa de leilões (uma vez a cada 15 minutos); as dicas dos itens mostram depois o menor preço de arremate por unidade, quantos havia e de quando é o preço. Equipamento com sufixo aleatório (do urso...) tem seu próprio preço. Página Aventura, Casa de leilões.",
     ["mod_auctionScan"] = "Escâner da casa de leilões",
+    ["wn_144_shop"] = "Novo - Buscar os componentes: com a casa de leilões aberta, a página de uma receita de profissão ganha um botão Buscar os componentes. Ele abre ao lado da casa de leilões os componentes da receita para o número a fabricar, com o que suas bolsas já têm, o que falta e o preço; cada linha busca na casa de leilões e compra o que falta pelo menor preço, após um clique em Confirmar que mostra o custo exato. Tudo sobre a casa de leilões (escâner, preços nas dicas, componentes) agora é só para o modo especialista.",
 })

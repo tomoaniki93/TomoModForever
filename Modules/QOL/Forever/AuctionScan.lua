@@ -207,9 +207,21 @@ end
 
 local ev = CreateFrame("Frame")
 
+-- Everything about the auction house is expert mode only (1.4.4).
+local function Expert()
+    local g = TomoModForeverDB and TomoModForeverDB.configGUI
+    return type(g) == "table" and g.expert == true
+end
+
+--- Turned on and the settings in expert mode.
+function AS.IsActive()
+    local db = DB()
+    return (db and db.enabled and Expert()) and true or false
+end
+
 --- Starts a full scan (from a click: the request wants a hardware event).
 function AS.Start()
-    if scan then return false end
+    if scan or not AS.IsActive() then return false end
     local ok, wait = Can()
     if not ok then return false, wait end
     if not (C_AuctionHouse and C_AuctionHouse.ReplicateItems) then return false end
@@ -267,7 +279,7 @@ end
 -- ---------------------------------------------------------------------
 local function AddPrice(tooltip, link, id)
     local db = DB()
-    if not (db and db.enabled and db.tooltip ~= false) then return end
+    if not (db and db.tooltip ~= false and AS.IsActive()) then return end
     local h = House(false)
     if not h then return end
     local key = KeyOf(link, id)
@@ -484,7 +496,7 @@ end
 
 local function ShowPanel()
     local db = DB()
-    if not (db and db.enabled and db.panel ~= false) then return end
+    if not (db and db.panel ~= false and AS.IsActive()) then return end
     BuildPanel()
     if not panel then return end
     panel:Show()
@@ -548,24 +560,28 @@ end)
 -- ---------------------------------------------------------------------
 function AS.ApplySettings()
     local db = DB()
-    if panel and db then
-        local open = AuctionHouseFrame and AuctionHouseFrame:IsShown()
-        panel:SetShown(db.enabled and db.panel ~= false and open or false)
-    end
-end
-
-function AS.SetEnabled(v)
-    local db = DB()
     if not db then return end
-    db.enabled = v and true or false
-    if db.enabled then
+    if AS.IsActive() then
         ev:RegisterEvent("AUCTION_HOUSE_SHOW")
         ev:RegisterEvent("AUCTION_HOUSE_CLOSED")
         HookTooltips()
     else
         Abort()
         ev:UnregisterEvent("AUCTION_HOUSE_SHOW")
+        ev:UnregisterEvent("AUCTION_HOUSE_CLOSED")
     end
+    if panel then
+        local open = AuctionHouseFrame and AuctionHouseFrame:IsShown()
+        panel:SetShown(AS.IsActive() and db.panel ~= false and open or false)
+    end
+    local SH = TomoMod_AuctionShop
+    if SH and SH.ApplySettings then SH.ApplySettings() end
+end
+
+function AS.SetEnabled(v)
+    local db = DB()
+    if not db then return end
+    db.enabled = v and true or false
     AS.ApplySettings()
 end
 
@@ -578,13 +594,7 @@ function AS.Forget()
 end
 
 function AS.Initialize()
-    local db = DB()
-    if not db then return end
-    if db.enabled then
-        ev:RegisterEvent("AUCTION_HOUSE_SHOW")
-        ev:RegisterEvent("AUCTION_HOUSE_CLOSED")
-        HookTooltips()
-    end
+    AS.ApplySettings()
 end
 
 -- Test hook.

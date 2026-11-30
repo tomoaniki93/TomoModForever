@@ -1085,7 +1085,9 @@ K.RegisterPage({
     key = "auction",
     section = SECTION,
     label = T("Hôtel des ventes", "Auction house"),
-    kw = "hotel des ventes hdv auction house ah scan scanner prix price infobulle tooltip achat immediat buyout auctionator",
+    kw = "hotel des ventes hdv auction house ah scan scanner prix price infobulle tooltip achat immediat buyout auctionator metier profession recette recipe composants reagents acheter buy",
+    -- Expert mode only, like everything about the auction house.
+    visible = function() return K.Expert() end, fallback = "alts",
     build = function(parent)
         return K.Page(parent, function(page)
             page:Hero(T("Hôtel des ventes", "Auction house"),
@@ -1112,6 +1114,12 @@ K.RegisterPage({
                 if AS and AS.Forget then AS.Forget(); K.RefreshPage() end
             end, 200, T("Pour cet hôtel des ventes seulement.", "For this auction house only."))
             t:Done()
+
+            local m = page:Card(T("Métiers", "Professions"))
+            m:Toggle(T("Bouton « Chercher les composants » sur les recettes", "\"Find the reagents\" button on recipes"), "auctionScan.shop", ASApply,
+                T("Avec l'hôtel des ventes ouvert, le bouton ouvre la liste des composants de la recette, ce qui manque dans tes sacs, et l'achète au plus bas prix après confirmation.",
+                  "With the auction house open, the button lists the recipe's reagents and what your bags miss, and buys it at the lowest price after a confirmation."))
+            m:Done()
         end)
     end,
 })

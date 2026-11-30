@@ -67,6 +67,7 @@ CHANGELOG = {
         highlights = {
             L["wn_144_curveball"],
             L["wn_144_auction"],
+            L["wn_144_shop"],
         },
     },
     {

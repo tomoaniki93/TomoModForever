@@ -16,9 +16,15 @@
 - **New** - Prices in `TomoModForeverAHDB` (new account-wide SavedVariable), one table per auction house (ruleset and faction on Forever, realm name otherwise): lowest buyout per unit, quantity up, time; random-suffix gear keyed "itemID:suffix" from its name against its base name. An item absent from a scan keeps its older price and date.
 - **New** - Item tooltips (`TooltipDataProcessor`): "Auction house  1g 23s 45c (x12)" and the price's age (orange past two days). Page Adventure > Auction house (panel, tooltip, quantity, age, last scan, forget the prices). On by default (`auctionScan.enabled`).
 
+#### Recipe reagents at the auction house
+
+- **New** - `Modules/QOL/Forever/AuctionShop.lua` (`TomoMod_AuctionShop`), our own code: with the auction house open, a "Find the reagents" button at the top right of the recipe page (`ProfessionsFrame.CraftingPage.SchematicForm`). It opens `TomoMod_AuctionShopFrame` beside the auction house (under the scanner panel when shown): the recipe's basic reagents (`C_TradeSkillUI.GetRecipeSchematic`, first item of each basic slot, `quantityRequired`) for the number to craft (taken from the craft count box, - / + to change, Shift by 10), needed, in the bags, missing, last scanned price, estimated total. Follows the recipe chosen and the bags.
+- **New** - Per line: Search (`C_AuctionHouse.SendSearchQuery`, by price) then the cost of what is missing, cheapest first, without your own auctions; commodities: Buy (`StartCommoditiesPurchase`) then Confirm with the exact price from `COMMODITY_PRICE_UPDATED` (warning if it rose more than 15 %), `ConfirmCommoditiesPurchase`; items sold whole: `PlaceBid` on the cheapest auction per unit, then the next while some are missing. Search all chains the lines. Every purchase starts from a click. Option `auctionScan.shop` (on), card Professions of the Auction house page.
+- **Changed** - Everything about the auction house is expert mode only: scanner panel, scan, tooltip prices and reagents run only with `configGUI.expert`; the Auction house page is hidden in simple mode, and switching mode applies at once (`K.SetExpert` calls `TomoMod_AuctionScan.ApplySettings`, which drives `AuctionShop` too).
+
 #### Version
 
-- **Changed** - Version 1.4.4 in both TOC files; What's new entries for 1.4.4 (Curveball, auction house scanner) in the six languages (`Locales\Locale_144.lua`).
+- **Changed** - Version 1.4.4 in both TOC files; What's new entries for 1.4.4 (Curveball, auction house scanner, recipe reagents) in the six languages (`Locales\Locale_144.lua`).
 
 ## ####################################
 
