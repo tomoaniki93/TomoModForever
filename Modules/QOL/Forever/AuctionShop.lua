@@ -181,15 +181,26 @@ local function GoldButton(parent, w, h, label, onClick)
     return b
 end
 
--- Columns of the reagent table: x and width in the right panel.
+-- Columns of the reagent table. The numbers are anchored from the right edge
+-- (r = offset of the column's right side), just left of the row button, so they
+-- never run under it whatever the panel's width; the name takes what is left.
+local BUTTON_W = 76
 local COLS = {
-    { key = "name",  x = 10,  w = 215, fr = "Composant",     en = "Reagent" },
-    { key = "need",  x = 230, w = 50,  fr = "Il faut",       en = "Need",    right = true },
-    { key = "have",  x = 285, w = 50,  fr = "Sacs",          en = "Bags",    right = true },
-    { key = "miss",  x = 340, w = 58,  fr = "Manque",        en = "Missing", right = true },
-    { key = "unit",  x = 402, w = 90,  fr = "Prix unitaire", en = "Unit price", right = true },
-    { key = "cost",  x = 496, w = 96,  fr = "Coût",          en = "Cost",    right = true },
+    { key = "name",  x = 8,               fr = "Composant",  en = "Reagent" },
+    { key = "need",  r = -324, w = 40,    fr = "Il faut",    en = "Need" },
+    { key = "have",  r = -286, w = 34,    fr = "Sacs",       en = "Bags" },
+    { key = "miss",  r = -234, w = 48,    fr = "Manque",     en = "Missing" },
+    { key = "unit",  r = -162, w = 68,    fr = "Prix unit.", en = "Unit price" },
+    { key = "cost",  r = -88,  w = 70,    fr = "Coût",       en = "Cost" },
 }
+local NAME_R = -368   -- right edge of the name column
+
+-- Places a numeric cell (right-justified) in a row or the header.
+local function PlaceCell(t, parent, col)
+    t:SetPoint("RIGHT", parent, "RIGHT", col.r, 0)
+    t:SetWidth(col.w)
+    t:SetJustifyH("RIGHT")
+end
 
 local function NewRow(i)
     local r = CreateFrame("Frame", nil, page.table)
@@ -211,19 +222,27 @@ local function NewRow(i)
         local t = Text(r, c == 1 and 12 or 11, c == 1 and FONT or FONT_M)
         if c == 1 then
             t:SetPoint("BOTTOMLEFT", r.icon, "RIGHT", 8, 1)
-            t:SetWidth(col.w - 42)
+            t:SetPoint("BOTTOMRIGHT", r, "RIGHT", NAME_R, 1)
         else
-            t:SetPoint("LEFT", col.x, 0)
-            t:SetWidth(col.w)
-            t:SetJustifyH("RIGHT")
+            PlaceCell(t, r, col)
         end
         r.cells[col.key] = t
     end
     r.note = Text(r, 10, FONT_M, 0.7, 0.68, 0.62)
     r.note:SetPoint("TOPLEFT", r.cells.name, "BOTTOMLEFT", 0, -2)
-    r.note:SetWidth(COLS[1].w - 42)
-    local b = GoldButton(r, 96, 24, "")
-    b:SetPoint("RIGHT", -8, 0)
+    r.note:SetPoint("TOPRIGHT", r.cells.name, "BOTTOMRIGHT", 0, -2)
+    local b = GoldButton(r, BUTTON_W, 24, "")
+    b:SetPoint("RIGHT", -6, 0)
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(self.t:GetText() or "", 1, 0.82, 0)
+        GameTooltip:AddLine(T("Chercher : lit les offres actuelles de l'hôtel des ventes.",
+            "Search: reads the auction house's current offers."), 1, 1, 1, true)
+        GameTooltip:AddLine(T("Acheter : achète ce qui manque au prix trouvé.",
+            "Buy: buys what is missing at the price found."), 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     b:SetScript("OnClick", function()
         local d = r.data
         if not d then return end
@@ -360,7 +379,7 @@ UpdatePage = function()
         elseif d.cost and d.buyQty and d.buyQty < d.missing then
             r.note:SetText(string.format(T("Lot de %d (le suivant ensuite)", "Lot of %d (the next one after)"), d.buyQty))
         elseif d.cost then
-            r.note:SetText(string.format(T("%d au prix de l'hôtel des ventes", "%d at the auction house price"), d.buyQty or 0))
+            r.note:SetText(string.format(T("%d à ce prix", "%d at this price"), d.buyQty or 0))
         elseif unit then
             r.note:SetText(T("Prix du dernier scan", "Last scan price"))
         else
@@ -403,7 +422,8 @@ local function Build()
     list:SetWidth(LIST_W)
     page.list = list
     local lh = Text(list, 12, FONT, GOLD[1], GOLD[2], GOLD[3])
-    lh:SetPoint("TOPLEFT", 8, -7)
+    -- Clear of the auction house's character portrait, which overlaps the top-left corner.
+    lh:SetPoint("TOPLEFT", 62, -7)
     lh:SetText(T("Recettes", "Recipes"))
     page.listEmpty = Text(list, 11, FONT_M, 0.7, 0.68, 0.62)
     page.listEmpty:SetPoint("TOPLEFT", 8, -32)
@@ -424,8 +444,10 @@ local function Build()
     top:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.9)
 
     page.empty = Text(right, 13, FONT_M, 0.75, 0.72, 0.65)
-    page.empty:SetPoint("CENTER")
+    page.empty:SetPoint("LEFT", 40, 0)
+    page.empty:SetPoint("RIGHT", -40, 0)
     page.empty:SetJustifyH("CENTER")
+    page.empty:SetWordWrap(true)
     page.empty:SetText(T("Ouvre une recette dans ta fenêtre de métier et clique sur Chercher les composants.",
         "Open a recipe in your profession window and click Find the reagents."))
 
@@ -473,9 +495,12 @@ local function Build()
     hb:SetColorTexture(BRONZE[1], BRONZE[2], BRONZE[3], 0.25)
     for _, col in ipairs(COLS) do
         local t = Text(head, 11, FONT, GOLD[1], GOLD[2], GOLD[3])
-        t:SetPoint("LEFT", col.x, 0)
-        t:SetWidth(col.w)
-        if col.right then t:SetJustifyH("RIGHT") end
+        if col.r then
+            PlaceCell(t, head, col)
+        else
+            t:SetPoint("LEFT", col.x, 0)
+            t:SetPoint("RIGHT", head, "RIGHT", NAME_R, 0)
+        end
         t:SetText(T(col.fr, col.en))
     end
     page.table = CreateFrame("Frame", nil, body)
