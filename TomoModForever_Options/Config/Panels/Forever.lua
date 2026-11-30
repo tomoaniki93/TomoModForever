@@ -1116,9 +1116,9 @@ K.RegisterPage({
             t:Done()
 
             local m = page:Card(T("Métiers", "Professions"))
-            m:Toggle(T("Bouton « Chercher les composants » sur les recettes", "\"Find the reagents\" button on recipes"), "auctionScan.shop", ASApply,
-                T("Avec l'hôtel des ventes ouvert, le bouton ouvre la liste des composants de la recette, ce qui manque dans tes sacs, et l'achète au plus bas prix après confirmation.",
-                  "With the auction house open, the button lists the recipe's reagents and what your bags miss, and buys it at the lowest price after a confirmation."))
+            m:Toggle(T("Bouton « Chercher les composants » et onglet Achats TMF", "\"Find the reagents\" button and TMF shopping tab"), "auctionScan.shop", ASApply,
+                T("Le bouton ajoute la recette à l'onglet Achats TMF, en bas de l'hôtel des ventes : ses composants, ce qui manque dans tes sacs, achetés au plus bas prix après confirmation.",
+                  "The button adds the recipe to the TMF shopping tab at the bottom of the auction house: its reagents, what your bags miss, bought at the lowest price after a confirmation."))
             m:Done()
         end)
     end,
