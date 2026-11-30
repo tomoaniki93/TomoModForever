@@ -1125,44 +1125,53 @@ K.RegisterPage({
 })
 
 -- ---------------------------------------------------------------------
--- 1.4.4: Curveball, the flight game
+-- 1.4.4: Flight games (Curveball, Gems, Solitaire, Memory)
 -- ---------------------------------------------------------------------
-local function CBApply()
+local function FGApply()
+    if TomoMod_FlightGames and TomoMod_FlightGames.ApplySettings then TomoMod_FlightGames.ApplySettings() end
     if TomoMod_Curveball and TomoMod_Curveball.ApplySettings then TomoMod_Curveball.ApplySettings() end
+end
+
+local function FGOpen(key)
+    local FG = TomoMod_FlightGames
+    if FG and FG.OpenGame then FG.OpenGame(key, false) end
 end
 
 K.RegisterPage({
     key = "flightgame",
     section = SECTION,
-    label = T("Jeu de vol", "Flight game"),
-    kw = "jeu game curveball pong vol flight taxi trajet aerien griffon ennui raquette balle score record",
+    label = T("Jeux de vol", "Flight games"),
+    kw = "jeu jeux game games curveball pong gemmes gems match 3 solitaire klondike patience cartes cards memory paires pairs vol flight taxi trajet aerien griffon ennui score record",
     build = function(parent)
         return K.Page(parent, function(page)
-            page:Hero(T("Jeu de vol", "Flight game"),
-                T("Curveball, un pong en 3D dans un tunnel, pour passer les longs vols. Bouge ta raquette en frappant et la balle part en courbe : c'est comme ça qu'on bat l'ordinateur.",
-                  "Curveball, a 3D pong in a tunnel, for long flights. Move your paddle as you hit and the ball leaves curving: that is how the computer is beaten."))
+            page:Hero(T("Jeux de vol", "Flight games"),
+                T("Quatre petits jeux pour passer les longs vols : Curveball, Gemmes, Solitaire et Memory. En montant sur un vol, TMF te propose de choisir.",
+                  "Four little games for long flights: Curveball, Gems, Solitaire and Memory. When boarding a flight, TMF lets you pick one."))
 
             local c = page:Card(T("Pendant les vols", "During flights"))
-            ModuleToggle(c, "flightGame", T("Jeu de vol", "Flight game"))
-            c:Toggle(T("Proposer une partie en montant sur un long vol", "Offer a game when boarding a long flight"), "flightGame.offer", CBApply)
-            c:Toggle(T("Ouvrir le jeu directement", "Open the game at once"), "flightGame.autoOpen", CBApply,
-                T("Sans demander. Le jeu se met en pause et se ferme à l'atterrissage.", "Without asking. The game pauses and closes on landing."))
-            c:Slider(T("Vol d'au moins", "Flights of at least"), "flightGame.minFlight", 30, 300, 15, CBApply, "%d s")
-            c:Info(T("La durée vient du minuteur de vol de TMF ; un trajet jamais fait compte comme long. Un combat ferme le jeu.",
-                     "The duration comes from TMF's flight timer; a route never flown counts as long. A fight closes the game."))
+            ModuleToggle(c, "flightGame", T("Jeux de vol", "Flight games"))
+            c:Toggle(T("Proposer les jeux en montant sur un long vol", "Offer the games when boarding a long flight"), "flightGame.offer", FGApply)
+            c:Slider(T("Vol d'au moins", "Flights of at least"), "flightGame.minFlight", 30, 300, 15, FGApply, "%d s")
+            c:Toggle(T("Ouvrir directement mon jeu préféré", "Open my favourite game at once"), "flightGame.autoOpen", FGApply,
+                T("Sans passer par le choix.", "Without the choice."))
+            c:Select(T("Jeu préféré", "Favourite game"), "flightGame.favorite", {
+                { text = "Curveball", value = "curveball" },
+                { text = T("Gemmes", "Gems"), value = "gems" },
+                { text = T("Solitaire", "Solitaire"), value = "solitaire" },
+                { text = T("Memory", "Memory"), value = "memory" },
+            }, FGApply)
+            c:Info(T("La durée vient du minuteur de vol de TMF ; un trajet jamais fait compte comme long. Le jeu se ferme à l'atterrissage (ta partie est gardée jusqu'à la déconnexion) et un combat le ferme. /tmfgame ouvre le choix quand tu veux.",
+                     "The duration comes from TMF's flight timer; a route never flown counts as long. The game closes on landing (your game is kept until you log out) and a fight closes it. /tmfgame opens the choice anytime."))
             c:Done()
 
-            local g = page:Card(T("Jeu", "Game"))
-            g:Toggle(T("Sons", "Sounds"), "flightGame.sound", CBApply)
-            g:Slider(T("Taille", "Size"), "flightGame.scale", 0.6, 1.6, 0.05, CBApply, "%.2f")
-            local cdb = type(TomoModForeverCharDB) == "table" and TomoModForeverCharDB.curveball
-            g:Info(string.format(T("Ton record : %d (niveau %d), %d parties.", "Your best: %d (level %d), %d games."),
-                cdb and cdb.best or 0, cdb and cdb.bestLevel or 0, cdb and cdb.played or 0))
-            g:Info(T("Clic gauche : servir. Clic droit : pause. Échap : fermer. /tmfgame pour jouer quand tu veux.",
-                     "Left click: serve. Right click: pause. Escape: close. /tmfgame plays anytime."))
-            g:Button(T("Jouer", "Play"), function()
-                if TomoMod_Curveball then TomoMod_Curveball.Open(false) end
-            end, 160)
+            local g = page:Card(T("Jeux", "Games"))
+            g:Toggle(T("Sons", "Sounds"), "flightGame.sound", FGApply)
+            g:Slider(T("Taille", "Size"), "flightGame.scale", 0.6, 1.6, 0.05, FGApply, "%.2f")
+            local FG = TomoMod_FlightGames
+            for _, def in ipairs(FG and FG.Games() or {}) do
+                g:Info(string.format("|cffffd100%s|r  %s", def.label, def.Record and def.Record() or ""))
+                g:Button(string.format(T("Jouer à %s", "Play %s"), def.label), function() FGOpen(def.key) end, 200)
+            end
             g:Done()
         end)
     end,

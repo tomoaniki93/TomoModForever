@@ -12,10 +12,9 @@
 -- taken: next level, faster ball, quicker opponent who curves too. You
 -- have five lives. Left click serves, right click pauses.
 --
--- Flights. On boarding a flight path long enough (minFlight seconds,
--- from TMF's flight timer; a flight it does not know yet counts as long),
--- a small offer asks whether to play. The game pauses and closes on
--- landing; ten seconds before, the HUD warns. /tmfgame opens it anytime.
+-- Flights. Offered with the other flight games on boarding a long flight
+-- (FlightGames.lua). The game pauses and closes on landing; ten seconds
+-- before, the HUD warns. /tmfgame curveball opens it anytime.
 --
 -- Drawing. No 3D in an addon: the tunnel is a perspective projection,
 -- s(z) = 1 / (1 + 3z) for z from 0 (you) to 1 (far end), drawn with
@@ -583,112 +582,29 @@ end
 function CB.IsOpen() return frame and frame:IsShown() or false end
 
 -- ---------------------------------------------------------------------
--- The offer on boarding a long flight
--- ---------------------------------------------------------------------
-local offer
-
-local function Offer(seconds)
-    if not offer then
-        offer = CreateFrame("Frame", "TomoMod_CurveballOffer", UIParent, "BackdropTemplate")
-        offer:SetSize(300, 64)
-        offer:SetPoint("TOP", UIParent, "TOP", 0, -150)
-        offer:SetFrameStrata("DIALOG")
-        offer:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-        offer:SetBackdropColor(0.06, 0.05, 0.04, 0.95)
-        offer:SetBackdropBorderColor(0.55, 0.42, 0.22, 1)
-        offer.text = offer:CreateFontString(nil, "OVERLAY")
-        offer.text:SetFont(FONT, 12, "")
-        offer.text:SetPoint("TOP", 0, -10)
-        offer.text:SetTextColor(0.95, 0.92, 0.86)
-        local function Button(label, x, fn)
-            local b = CreateFrame("Button", nil, offer, "BackdropTemplate")
-            b:SetSize(110, 22)
-            b:SetPoint("BOTTOM", x, 9)
-            b:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-            b:SetBackdropColor(0.16, 0.12, 0.08, 1)
-            b:SetBackdropBorderColor(0.55, 0.42, 0.22, 1)
-            b.t = b:CreateFontString(nil, "OVERLAY")
-            b.t:SetFont(FONT, 11, "")
-            b.t:SetPoint("CENTER")
-            b.t:SetText(label)
-            b.t:SetTextColor(1, 0.82, 0.35)
-            b:SetScript("OnClick", fn)
-            return b
-        end
-        Button(T("Jouer", "Play"), -60, function() offer:Hide(); CB.Open(true) end)
-        Button(T("Non merci", "No thanks"), 60, function() offer:Hide() end)
-    end
-    local txt
-    if seconds then
-        txt = string.format(T("Vol de %d min %02d s : une partie de Curveball ?", "A %d min %02d s flight: a game of Curveball?"),
-            math.floor(seconds / 60), math.floor(seconds % 60))
-    else
-        txt = T("Long vol : une partie de Curveball ?", "Long flight: a game of Curveball?")
-    end
-    offer.text:SetText(txt)
-    offer:Show()
-    C_Timer.After(20, function() if offer:IsShown() then offer:Hide() end end)
-end
-
-local ev = CreateFrame("Frame")
-ev:SetScript("OnEvent", function(_, event)
-    local db = DB()
-    if not (db and db.enabled) then return end
-    if event == "PLAYER_CONTROL_LOST" then
-        C_Timer.After(1.5, function()
-            if not (UnitOnTaxi and UnitOnTaxi("player")) or InCombatLockdown() then return end
-            local FT = TomoMod_FlightTimer
-            local left = FT and FT.Remaining and FT.Remaining()
-            local min = tonumber(db.minFlight) or 90
-            if left and left < min then return end
-            if db.autoOpen then CB.Open(true) elseif db.offer ~= false then Offer(left) end
-        end)
-    elseif event == "PLAYER_CONTROL_GAINED" then
-        C_Timer.After(1, function()
-            if UnitOnTaxi and UnitOnTaxi("player") then return end
-            if offer then offer:Hide() end
-            if fromFlight and CB.IsOpen() then CB.Close() end
-            fromFlight = false
-        end)
-    elseif event == "PLAYER_REGEN_DISABLED" then
-        -- A fight on the way: the game steps aside.
-        if CB.IsOpen() then CB.Close() end
-        if offer then offer:Hide() end
-    end
-end)
-
--- ---------------------------------------------------------------------
--- Public
+-- Public (the flights, the choice and /tmfgame are FlightGames.lua's)
 -- ---------------------------------------------------------------------
 function CB.ApplySettings()
     local db = DB()
-    if not db then return end
-    if frame then
-        frame:SetScale(db.scale or 1)
-    end
+    if db and frame then frame:SetScale(db.scale or 1) end
 end
 
-function CB.SetEnabled(v)
-    local db = DB()
-    if not db then return end
-    db.enabled = v and true or false
-    if not db.enabled then
-        CB.Close()
-        if offer then offer:Hide() end
-    end
-end
+function CB.Initialize() end
 
-function CB.Initialize()
-    local db = DB()
-    if not db then return end
-    ev:RegisterEvent("PLAYER_CONTROL_LOST")
-    ev:RegisterEvent("PLAYER_CONTROL_GAINED")
-    ev:RegisterEvent("PLAYER_REGEN_DISABLED")
-    SLASH_TMFGAME1 = "/tmfgame"
-    SLASH_TMFGAME2 = "/curveball"
-    SlashCmdList.TMFGAME = function()
-        if CB.IsOpen() then CB.Close() else CB.Open(UnitOnTaxi and UnitOnTaxi("player")) end
-    end
+if TomoMod_FlightGames and TomoMod_FlightGames.Register then
+    TomoMod_FlightGames.Register({
+        key = "curveball", order = 1, label = "Curveball",
+        icon = TEX .. "ball", iconCoords = { 0, 1, 0, 1 },
+        desc = T("Un pong en 3D dans un tunnel : bouge ta raquette en frappant pour donner de l'effet à la balle.",
+                 "A 3D pong in a tunnel: move your paddle as you hit to curve the ball."),
+        Open = function(flight) CB.Open(flight) end,
+        Close = function() CB.Close() end,
+        IsOpen = function() return CB.IsOpen() end,
+        Record = function()
+            local c = CharDB()
+            return (c.best or 0) > 0 and string.format(T("Record %d", "Best %d"), c.best) or T("Jamais joué", "Never played")
+        end,
+    })
 end
 
 -- Test hooks (headless checks).

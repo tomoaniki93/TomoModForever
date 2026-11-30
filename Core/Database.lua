@@ -907,11 +907,16 @@ TomoMod_Defaults = {
     flightGame = {
         enabled   = true,
         offer     = true,         -- ask on boarding a long flight
-        autoOpen  = false,        -- open the game at once instead
-        minFlight = 90,           -- seconds; unknown flights count as long
+        autoOpen  = false,        -- open the favourite game at once instead
+        favorite  = "curveball",  -- the game autoOpen opens
+        minFlight = 60,           -- seconds; unknown flights count as long
         sound     = true,
         scale     = 1,
         position  = { point = "CENTER", relativePoint = "CENTER", x = 0, y = 60 },
+        positions = {},           -- other games' windows (FlightGames.lua)
+        gems      = { mode = "timed" },
+        solitaire = { draw = 1 },
+        memory    = { size = "normal", classOnly = true },
     },
 
     -- [1.4.3] Battleground timers, in battlegrounds only (BGTimers.lua,

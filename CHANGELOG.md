@@ -9,6 +9,14 @@
 - **New** - Flights: on boarding a flight path (`PLAYER_CONTROL_LOST` then `UnitOnTaxi`) of at least `flightGame.minFlight` seconds (90; from the flight timer, new `TomoMod_FlightTimer.Remaining()`; a route never flown counts as long), an offer "A 3 min 20 s flight: a game of Curveball?" with Play / No thanks (or the game at once, `flightGame.autoOpen`); "Landing in N s" in the last ten seconds; paused and closed on landing (`PLAYER_CONTROL_GAINED`) or when a fight starts. `/tmfgame` (or `/curveball`) opens it anytime.
 - **New** - Settings page Adventure > Flight game (offer, open at once, minimum flight, sounds, size, best score, Play). On by default (`flightGame.enabled`).
 
+#### Flight games: Gems, Solitaire, Memory
+
+- **New** - `Modules/QOL/Forever/FlightGames.lua` (`TomoMod_FlightGames`), the hub: the flight offer moves out of Curveball. On boarding a flight of at least `flightGame.minFlight` seconds (now 60, older profiles at 90 moved to 60 once), a window "A 2 min 10 s flight: a little game?" shows one tile per game (icon, name, record, description in the tooltip) and No thanks; `flightGame.autoOpen` opens `flightGame.favorite` directly. The game chosen for a flight closes on landing (its state is kept for the session), "Landing in N s" in its title bar the last ten seconds; a fight closes every game. Shared window (`FG.Window`: bronze frame, drag bar, close, Escape, position per game in `flightGame.positions`, scale), buttons, sounds, records per character (`TomoModForeverCharDB.flightGames`). `/tmfgame` (or `/tmfjeu`) opens the choice, `/tmfgame gems | solitaire | memory | curveball` a game; `/curveball` still works. The module key `flightGame` now drives the hub.
+- **New** - `Gems.lua` (`TomoMod_FlightGems`): match-3 on 8 x 8 with item icons (iron ore, gold ore, gold bar, mithril bar, star ruby, blue sapphire, huge emerald), each kind with its own cell tint. Click two neighbours or drag; a swap without a line goes back; runs of 3 / 4 / 5 and more pay 30 / 80 / 150, times the cascade combo; pieces fall and drop in with motion; the board never starts with a line nor without a move, and is shuffled when stuck; a glowing hint after 7 s. Timed mode (90 s, best score kept) or Zen (no clock, moves count); right click pauses.
+- **New** - `Solitaire.lua` (`TomoMod_FlightSolitaire`): Klondike with cards drawn for TMF (`Assets/Textures/FlightGames/card.tga`, `back.tga`, `slot.tga`, suit shapes `spade` / `heart` / `diamond` / `club` tinted in game, no font glyphs; ranks A 2-10 V D R in French, J Q K in English). Drag cards or valid runs, double click or right click to a foundation, stock deals 1 or 3 (fan of three), empty stock click turns the waste over, exposed cards turn up, unlimited undo, Finish plays the rest once all is face up, sliding cards; time, moves, wins and best time per draw mode.
+- **New** - `Memory.lua` (`TomoMod_FlightMemory`): pairs of class spells (twelve per class, first ranks; your class, topped up from other classes when the board needs more, or all classes), class-coloured frame and line, flip animation, the spell's name in the tooltip once seen; 4 x 4, 6 x 4 or 6 x 6; a third click turns a wrong pair back at once; best time and tries per size.
+- **Changed** - Settings page Adventure > Flight games: offer, minimum flight, open my favourite at once, favourite game, sounds, size, each game's record and Play button. Curveball keeps its own window and rules.
+
 #### Auction house scanner
 
 - **New** - `Modules/QOL/Forever/AuctionScan.lua` (`TomoMod_AuctionScan`), written for TMF from the facts Auctionator relies on (Auctionator is "All Rights Reserved", no code taken): Forever has the modern auction house, `C_AuctionHouse.ReplicateItems()` gives every auction at once every 15 minutes, `REPLICATE_ITEM_LIST_UPDATE`, `GetReplicateItemInfo(i)` ([3] count, [10] buyout, [17] itemID, [18] data loaded).
@@ -26,7 +34,7 @@
 
 #### Version
 
-- **Changed** - Version 1.4.4 in both TOC files; What's new entries for 1.4.4 (Curveball, auction house scanner, recipe reagents) in the six languages (`Locales\Locale_144.lua`).
+- **Changed** - Version 1.4.4 in both TOC files; What's new entries for 1.4.4 (Curveball, flight games, auction house scanner, recipe reagents) in the six languages (`Locales\Locale_144.lua`).
 
 ## ####################################
 

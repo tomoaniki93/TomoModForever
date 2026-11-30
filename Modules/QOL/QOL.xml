@@ -71,7 +71,11 @@
     <Include file="Forever\AltItems.lua" />
     <Include file="Forever\HunterKit.lua" />
     <Include file="Forever\BGTimers.lua" />
+    <Include file="Forever\FlightGames.lua" />
     <Include file="Forever\Curveball.lua" />
+    <Include file="Forever\Gems.lua" />
+    <Include file="Forever\Solitaire.lua" />
+    <Include file="Forever\Memory.lua" />
     <Include file="Forever\AuctionScan.lua" />
     <Include file="Forever\AuctionShop.lua" />
     <Include file="Forever\Toasts.lua" />
