@@ -1,4 +1,4 @@
-![TomoModForever](https://img.shields.io/badge/WoW-Forever-c9a252?style=for-the-badge) ![Interface](https://img.shields.io/badge/Interface-16001-8b6b3f?style=for-the-badge) ![Version](https://img.shields.io/badge/Version-1.4.4-ffd100?style=for-the-badge) ![Languages](https://img.shields.io/badge/Languages-EN%20%C2%B7%20FR%20%C2%B7%20DE%20%C2%B7%20ES%20%C2%B7%20IT%20%C2%B7%20PT-f2ebdb?style=for-the-badge)
+![TomoModForever](https://img.shields.io/badge/WoW-Forever-c9a252?style=for-the-badge) ![Interface](https://img.shields.io/badge/Interface-16001-8b6b3f?style=for-the-badge) ![Languages](https://img.shields.io/badge/Languages-EN%20%C2%B7%20FR%20%C2%B7%20DE%20%C2%B7%20ES%20%C2%B7%20IT%20%C2%B7%20PT-f2ebdb?style=for-the-badge)
 
 # TomoModForever: a complete interface for WoW: Forever
 
