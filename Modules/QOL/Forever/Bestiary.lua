@@ -1,0 +1,449 @@
+-- =====================================================================
+-- Modules/QOL/Forever/Bestiary.lua -- bestiary: the monsters you killed
+-- (1.4.5)
+--
+-- Like the hunting log of FFXIV: every monster you (or your group) kill
+-- is counted, per character, by name and by zone. The codex shows it in
+-- its Bestiary tab (DungeonCodex.lua); this file only counts.
+--
+-- What WoW: Forever lets an addon see, and so how a kill is known:
+--   * the combat log is closed (COMBAT_LOG_EVENT_UNFILTERED is refused):
+--     deaths are read on the units the client gives a token to: target,
+--     focus, mouseover and the nameplates. UNIT_HEALTH then UnitIsDead,
+--     and a last look when a nameplate goes away.
+--   * health and GUIDs can be secret (GUIDs in instances): nothing secret
+--     is read or compared. A mob is known by its GUID when readable, by
+--     its nameplate token otherwise (as in DotKill.lua).
+--   * a kill counts only for a mob you fought: on your threat table (or
+--     your pet's, a party member's), targeting you or your group, hit by
+--     your spells, auto attack or auto shot, or your target in combat.
+--     A mob tapped by someone outside your group never counts; one killed
+--     by guards neither (nobody fought it).
+--   * name, level, classification and creature type are read while the
+--     mob is alive (often out of combat, when nothing is secret), so a
+--     kill inside an instance keeps them.
+-- Critters, pets and totems are left out.
+--
+-- Data: TomoModForeverCharDB.bestiary
+--   { v, total, first, mobs = { [name] = { n, f, l, lo, hi, boss, c, t, id,
+--     z = { [zone] = n } } }, zones = { [zone] = { n, i } } }
+--   n count, f / l first and last kill (time()), lo / hi level range, boss
+--   level "??", c classification (elite, rare, rareelite, worldboss),
+--   t creature type (client language), id NPC ID when known, i instance.
+--
+-- Ranks per species: Hunter at 10 kills, Tracker at 50, Master hunter at
+-- 100. Reaching one gives a notification (Toasts.lua) when allowed
+-- (dungeonCodex.bestiaryToasts).
+--
+-- /codex bestiaire debug: one chat line per kill seen, counted or not,
+-- and why. /codex bestiaire reset: forget this character's bestiary.
+-- =====================================================================
+
+TomoMod_Bestiary = TomoMod_Bestiary or {}
+local B = TomoMod_Bestiary
+
+local PREFIX = "|cffffd100TomoModForever|r "
+local ICON   = "Interface\\Icons\\Ability_Tracking"
+local GOLD   = { 0.788, 0.635, 0.322 }
+
+local IS_FR = GetLocale() == "frFR"
+local function T(fr, en)
+    if TomoMod_GUIT then return TomoMod_GUIT(fr, en) end
+    return IS_FR and fr or en
+end
+
+-- Ranks of a species, by kills.
+B.RANKS = {
+    { n = 10,  fr = "Chasseur",        en = "Hunter" },
+    { n = 50,  fr = "Traqueur",        en = "Tracker" },
+    { n = 100, fr = "Maître chasseur", en = "Master hunter" },
+}
+
+--- Rank reached with n kills: index (0 = none) and the rank.
+function B.Rank(n)
+    local idx = 0
+    for i, r in ipairs(B.RANKS) do if n >= r.n then idx = i end end
+    return idx, B.RANKS[idx]
+end
+
+function B.RankName(r) return r and (IS_FR and r.fr or r.en) end
+
+-- Creature types left out, in the client languages.
+local SKIP_TYPE = {
+    ["Critter"] = true, ["Non-combat Pet"] = true, ["Totem"] = true, ["Wild Pet"] = true,
+    ["Bestiole"] = true, ["Familier pacifique"] = true, ["Mascotte sauvage"] = true,
+    ["Kleintier"] = true, ["Haustier"] = true, ["Ungezähmtes Haustier"] = true,
+    ["Alimaña"] = true, ["Mascota no combatiente"] = true, ["Mascota salvaje"] = true,
+    ["Animale"] = true, ["Animale non combattente"] = true, ["Mascotte selvatica"] = true,
+    ["Bicho"] = true, ["Mascote não-combatente"] = true, ["Mascote selvagem"] = true,
+    ["Totém"] = true,
+}
+
+-- Strongest classification kept for a species.
+local CLASS_RANK = { rare = 1, elite = 2, rareelite = 3, worldboss = 4 }
+
+-- ---------------------------------------------------------------------
+-- Secret-safe reads
+-- ---------------------------------------------------------------------
+local function Secret(v)
+    if type(issecretvalue) ~= "function" then return false end
+    local ok, s = pcall(issecretvalue, v)
+    return ok and s == true
+end
+local function Plain(v) if v ~= nil and not Secret(v) then return v end end
+
+-- Calls fn safely; nil when it fails or its answer is secret.
+local function Call(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, a = pcall(fn, ...)
+    if ok then return Plain(a) end
+end
+
+local function DB() return TomoModForeverDB and TomoModForeverDB.dungeonCodex end
+
+--- Counting is on: codex on and its bestiary not turned off.
+function B.Enabled()
+    local d = DB()
+    return (d and d.enabled and d.bestiary ~= false) and true or false
+end
+
+local function Store()
+    if type(TomoModForeverCharDB) ~= "table" then TomoModForeverCharDB = {} end
+    local s = TomoModForeverCharDB.bestiary
+    if type(s) ~= "table" then
+        s = { v = 1, total = 0, mobs = {}, zones = {} }
+        TomoModForeverCharDB.bestiary = s
+    end
+    if type(s.mobs) ~= "table" then s.mobs = {} end
+    if type(s.zones) ~= "table" then s.zones = {} end
+    s.total = tonumber(s.total) or 0
+    return s
+end
+B.Store = Store
+
+local debug = false
+local function Debug(fmt, ...)
+    if debug then print(PREFIX .. "|cff8b6b3f[bestiaire]|r " .. string.format(fmt, ...)) end
+end
+
+-- ---------------------------------------------------------------------
+-- Units
+-- ---------------------------------------------------------------------
+local function PlateToken(unit)
+    if type(unit) == "string" and unit:find("^nameplate%d") then return unit end
+    local plate = C_NamePlate and C_NamePlate.GetNamePlateForUnit and Call(C_NamePlate.GetNamePlateForUnit, unit)
+    local t = plate and (plate.namePlateUnitToken or (plate.UnitFrame and plate.UnitFrame.unit))
+    return Plain(t)
+end
+
+-- A key that stays the same for one mob: its GUID when readable, else its
+-- nameplate, else the unit token itself (target, focus).
+local function KeyFor(unit)
+    local guid = Call(UnitGUID, unit)
+    if type(guid) == "string" then return guid, guid end
+    local token = PlateToken(unit)
+    if token then return "plate:" .. token end
+    if unit == "target" or unit == "focus" then return unit end
+end
+
+local function NpcID(guid)
+    if type(guid) ~= "string" then return nil end
+    local kind, _, _, _, _, id = strsplit("-", guid)
+    if kind == "Creature" or kind == "Vehicle" then return tonumber(id) end
+end
+
+-- What the bestiary keeps of a living mob, or nil for what it ignores
+-- (players, pets and totems, friends, critters, unreadable names).
+local function Info(unit, guid)
+    if Call(UnitExists, unit) ~= true then return nil end
+    if Call(UnitIsPlayer, unit) ~= false then return nil end
+    if Call(UnitPlayerControlled, unit) then return nil end
+    if Call(UnitCanAttack, "player", unit) ~= true then return nil end
+    local name = Call(UnitName, unit)
+    if type(name) ~= "string" or name == "" or name == UNKNOWNOBJECT or name == UNKNOWN then return nil end
+    local typ = Call(UnitCreatureType, unit)
+    if type(typ) == "string" and SKIP_TYPE[typ] then return nil end
+    local lvl = tonumber(Call(UnitLevel, unit))
+    local cls = Call(UnitClassification, unit)
+    return { name = name, lvl = lvl, cls = type(cls) == "string" and cls or nil,
+             typ = type(typ) == "string" and typ or nil, id = NpcID(guid) }
+end
+
+-- The mob fights you or your group.
+local function Engaged(unit)
+    if Call(UnitThreatSituation, "player", unit) then return true end
+    if Call(UnitExists, "pet") and Call(UnitThreatSituation, "pet", unit) then return true end
+    local n = Call(GetNumSubgroupMembers) or 0
+    for i = 1, math.min(n, 4) do
+        if Call(UnitThreatSituation, "party" .. i, unit) then return true end
+    end
+    local tt = unit .. "target"
+    if Call(UnitExists, tt) then
+        if Call(UnitIsUnit, tt, "player") or Call(UnitIsUnit, tt, "pet") then return true end
+        if Call(UnitInParty, tt) or Call(UnitInRaid, tt) then return true end
+    end
+    if Call(UnitAffectingCombat, "player") and Call(UnitIsUnit, unit, "target") then return true end
+    return false
+end
+
+-- ---------------------------------------------------------------------
+-- Watch list
+-- ---------------------------------------------------------------------
+local watch   = {}   -- [key] = info + { engaged, seen, chk }
+local counted = {}   -- [key] = GetTime() of the kill, so one death counts once
+local listeners = {}
+
+-- force: the mob is fought for sure (your spell, your auto attack).
+-- now: check the fight at once (threat list changed), not throttled.
+local function Watch(unit, force, now)
+    local key, guid = KeyFor(unit)
+    if not key or counted[key] then return end
+    local w = watch[key]
+    if not w then
+        w = Info(unit, guid)
+        if not w then return end
+        watch[key] = w
+    end
+    local t = GetTime()
+    w.seen = t
+    if force then
+        w.engaged = true
+    elseif not w.engaged and (now or not w.chk or t - w.chk > 0.25) then
+        w.chk = t
+        if Engaged(unit) then w.engaged = true end
+    end
+end
+
+-- A unit token now shows another mob: forget what was kept under it.
+local function Forget(key)
+    if key then watch[key], counted[key] = nil, nil end
+end
+
+local function Notify()
+    for _, fn in ipairs(listeners) do pcall(fn) end
+end
+
+--- fn() runs after each kill counted (the codex refreshes itself).
+function B.OnChange(fn) listeners[#listeners + 1] = fn end
+
+local function ZoneNow()
+    local z = Call(GetRealZoneText)
+    if type(z) ~= "string" or z == "" then z = Call(GetZoneText) end
+    if type(z) ~= "string" or z == "" then z = T("Zone inconnue", "Unknown zone") end
+    return z, (IsInInstance and Call(IsInInstance)) and true or false
+end
+
+local function Record(w)
+    local s = Store()
+    local zone, inst = ZoneNow()
+    local now = time()
+    local m = s.mobs[w.name]
+    local isNew = m == nil
+    if isNew then
+        m = { n = 0, f = now, z = {} }
+        s.mobs[w.name] = m
+    end
+    if type(m.z) ~= "table" then m.z = {} end
+    local before = m.n or 0
+    m.n = before + 1
+    m.l = now
+    m.z[zone] = (m.z[zone] or 0) + 1
+    if w.lvl then
+        if w.lvl < 1 then
+            m.boss = true
+        else
+            m.lo = math.min(m.lo or w.lvl, w.lvl)
+            m.hi = math.max(m.hi or w.lvl, w.lvl)
+        end
+    end
+    if w.cls and CLASS_RANK[w.cls] and (CLASS_RANK[w.cls] > (CLASS_RANK[m.c] or 0)) then m.c = w.cls end
+    if w.typ then m.t = w.typ end
+    if w.id then m.id = w.id end
+
+    local z = s.zones[zone]
+    if type(z) ~= "table" then z = { n = 0 }; s.zones[zone] = z end
+    z.n = (z.n or 0) + 1
+    if inst then z.i = true end
+    s.total = s.total + 1
+    s.first = s.first or now
+
+    Debug("%s (%s) : %d", w.name, zone, m.n)
+
+    -- A new rank for this species.
+    local r0 = B.Rank(before)
+    local r1, rank = B.Rank(m.n)
+    local d = DB()
+    if r1 > r0 and rank and d and d.bestiaryToasts ~= false then
+        local TS = TomoMod_Toasts
+        local name = w.name
+        if TS and TS.Push then
+            TS.Push({
+                kind = T("BESTIAIRE", "BESTIARY"),
+                text = name,
+                sub = string.format(T("Rang %s : %d tués", "Rank %s: %d killed"), B.RankName(rank), m.n),
+                icon = ICON, color = GOLD,
+                onClick = function() local DC = TomoMod_DungeonCodex; if DC and DC.OpenBestiary then DC.OpenBestiary(name) end end,
+            })
+        else
+            print(PREFIX .. string.format(T("Bestiaire : %s, rang %s (%d tués).", "Bestiary: %s, rank %s (%d killed)."),
+                name, B.RankName(rank), m.n))
+        end
+    end
+    Notify()
+end
+
+local function Died(unit)
+    local key = KeyFor(unit)
+    if not key or counted[key] then return end
+    local w = watch[key]
+    if not w then return end
+    local denied = Call(UnitIsTapDenied, unit)
+    counted[key] = GetTime()
+    watch[key] = nil
+    if denied == true then
+        Debug("%s : %s", w.name, T("tapé par un autre joueur, non compté", "tapped by another player, not counted"))
+        return
+    end
+    -- Killed between two looks: one last check on the corpse (your
+    -- target in combat, its target you or your group).
+    if not w.engaged and Engaged(unit) then w.engaged = true end
+    if not w.engaged then
+        Debug("%s : %s", w.name, T("pas combattu par toi ou ton groupe, non compté", "not fought by you or your group, not counted"))
+        return
+    end
+    Record(w)
+end
+
+local function Look(unit, now)
+    if not B.Enabled() then return end
+    if Call(UnitExists, unit) ~= true then return end
+    local dead = Call(UnitIsDead, unit)
+    if dead == true then Died(unit)
+    elseif dead == false then Watch(unit, false, now) end
+end
+
+-- Units the bestiary listens to.
+local function Tracked(unit)
+    return type(unit) == "string" and (unit == "target" or unit == "focus" or unit == "mouseover" or unit:find("^nameplate%d") ~= nil)
+end
+
+-- ---------------------------------------------------------------------
+-- Reading the data (for the codex)
+-- ---------------------------------------------------------------------
+--- Totals: kills, species, zones, ranks reached (by rank index), elites,
+--- rares, bosses.
+function B.Totals()
+    local s = Store()
+    local t = { kills = s.total, species = 0, zones = 0, ranks = { 0, 0, 0 }, elites = 0, rares = 0, bosses = 0, first = s.first }
+    for _, m in pairs(s.mobs) do
+        t.species = t.species + 1
+        local r = B.Rank(m.n or 0)
+        for i = 1, r do t.ranks[i] = t.ranks[i] + 1 end
+        if m.boss or m.c == "worldboss" then t.bosses = t.bosses + 1
+        elseif m.c == "rare" or m.c == "rareelite" then t.rares = t.rares + 1
+        elseif m.c == "elite" then t.elites = t.elites + 1 end
+    end
+    for _ in pairs(s.zones) do t.zones = t.zones + 1 end
+    return t
+end
+
+--- Zones where something was killed, most kills first:
+--- { zone, n, inst, species }.
+function B.Zones()
+    local s, out = Store(), {}
+    local species = {}
+    for _, m in pairs(s.mobs) do
+        for z in pairs(m.z or {}) do species[z] = (species[z] or 0) + 1 end
+    end
+    for name, z in pairs(s.zones) do
+        out[#out + 1] = { zone = name, n = z.n or 0, inst = z.i and true or false, species = species[name] or 0 }
+    end
+    table.sort(out, function(a, b)
+        if a.n ~= b.n then return a.n > b.n end
+        return a.zone < b.zone
+    end)
+    return out
+end
+
+--- Species, of one zone (kills there) or of all (zone nil), sorted by
+--- "kills", "name" or "level": { name, n, total, m }.
+function B.Creatures(zone, sort)
+    local s, out = Store(), {}
+    for name, m in pairs(s.mobs) do
+        local n = zone and (m.z and m.z[zone]) or (not zone and m.n)
+        if n and n > 0 then out[#out + 1] = { name = name, n = n, total = m.n or n, m = m } end
+    end
+    table.sort(out, function(a, b)
+        if sort == "name" then return a.name < b.name end
+        if sort == "level" then
+            local la, lb = a.m.boss and 99 or (a.m.hi or 0), b.m.boss and 99 or (b.m.hi or 0)
+            if la ~= lb then return la > lb end
+        elseif a.n ~= b.n then
+            return a.n > b.n
+        end
+        return a.name < b.name
+    end)
+    return out
+end
+
+function B.Reset()
+    if type(TomoModForeverCharDB) == "table" then TomoModForeverCharDB.bestiary = nil end
+    wipe(watch); wipe(counted)
+    Notify()
+end
+
+function B.SetDebug(v) debug = v and true or false end
+function B.Debugging() return debug end
+
+-- ---------------------------------------------------------------------
+-- Init
+-- ---------------------------------------------------------------------
+function B.Initialize()
+    local f = CreateFrame("Frame")
+    for _, e in ipairs({ "UNIT_HEALTH", "UNIT_THREAT_LIST_UPDATE", "UNIT_TARGET", "NAME_PLATE_UNIT_ADDED",
+                         "NAME_PLATE_UNIT_REMOVED", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
+                         "UPDATE_MOUSEOVER_UNIT", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_ENTER_COMBAT",
+                         "START_AUTOREPEAT_SPELL", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
+        pcall(f.RegisterEvent, f, e)   -- an event missing from the client is ignored
+    end
+    f:SetScript("OnEvent", function(_, event, unit)
+        if not B.Enabled() then return end
+        if event == "UNIT_HEALTH" or event == "UNIT_THREAT_LIST_UPDATE" then
+            if Plain(unit) and Tracked(unit) then Look(unit, event == "UNIT_THREAT_LIST_UPDATE") end
+        elseif event == "NAME_PLATE_UNIT_ADDED" then
+            unit = Plain(unit)
+            if not unit then return end
+            Forget("plate:" .. unit)
+            Look(unit)
+        elseif event == "NAME_PLATE_UNIT_REMOVED" then
+            -- Last look: the plate of a mob that just died goes away.
+            unit = Plain(unit)
+            if not unit then return end
+            if Call(UnitIsDead, unit) == true then Died(unit) end
+            Forget("plate:" .. unit)
+        elseif event == "PLAYER_TARGET_CHANGED" then
+            Forget("target")
+            Look("target")
+            if Call(UnitAffectingCombat, "player") then Watch("target") end
+        elseif event == "PLAYER_FOCUS_CHANGED" then
+            Forget("focus")
+            Look("focus")
+        elseif event == "UPDATE_MOUSEOVER_UNIT" then
+            Look("mouseover")
+        elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+            -- Your spell (or your pet's) on your target: you fight it.
+            if (unit == "player" or unit == "pet") and Call(UnitIsDead, "target") == false then Watch("target", true) end
+        elseif event == "PLAYER_ENTER_COMBAT" or event == "START_AUTOREPEAT_SPELL" then
+            if Call(UnitIsDead, "target") == false then Watch("target", true) end
+        elseif event == "UNIT_TARGET" then
+            if unit == "pet" and Call(UnitAffectingCombat, "pet") and Call(UnitIsDead, "pettarget") == false then Watch("pettarget", true) end
+        elseif event == "PLAYER_REGEN_DISABLED" then
+            Look("target")
+        elseif event == "PLAYER_REGEN_ENABLED" then
+            -- Housekeeping: mobs left alive, deaths long past.
+            local now = GetTime()
+            for k, w in pairs(watch) do if now - (w.seen or 0) > 180 then watch[k] = nil end end
+            for k, t in pairs(counted) do if now - t > 600 then counted[k] = nil end end
+        end
+    end)
+end

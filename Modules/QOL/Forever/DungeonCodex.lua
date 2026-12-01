@@ -324,8 +324,26 @@ local function EliteZones()
     return out
 end
 
+-- [1.4.5] Bestiary: "All zones", then the zones where you killed something,
+-- most kills first (Bestiary.lua counts). Keys stay the same from one
+-- build to the next, so the selection survives a refresh.
+local BEAST_ALL = "beast:*"
+local function BestiaryList()
+    local B = TomoMod_Bestiary
+    if not B then return {} end
+    local t = B.Totals()
+    local out = { { beast = true, key = BEAST_ALL, n = t.kills, species = t.species,
+                    en = "All zones", fr = "Toutes les zones" } }
+    for _, z in ipairs(B.Zones()) do
+        out[#out + 1] = { beast = true, key = "beast:" .. z.zone, zone = z.zone, n = z.n, inst = z.inst,
+                          species = z.species, en = z.zone, fr = z.zone }
+    end
+    return out
+end
+
 local function BuildList(mode)
     if mode == "elite" then return EliteZones() end
+    if mode == "beast" then return BestiaryList() end
     local out, lvl = {}, PlayerLevel()
     for _, d in ipairs(Data().dungeons) do
         local s = Status(d, lvl)
@@ -714,7 +732,7 @@ local function Cascade(list, count)
     end
 end
 
-local RefreshList, ShowDetail, OpenLoot
+local RefreshList, ShowDetail, OpenLoot, ShowBestiary
 
 -- Text: a soft drop shadow rather than an outline, which stays crisp on the
 -- dark panel.
@@ -983,12 +1001,17 @@ end
 local function SetMode(mode)
     local db = DB()
     if db then db.mode = mode end
-    win.tabs:Select((mode == "all" and win.tabAll) or (mode == "elite" and win.tabElite) or win.tabMine)
+    win.tabs:Select((mode == "all" and win.tabAll) or (mode == "elite" and win.tabElite)
+        or (mode == "beast" and win.tabBeast) or win.tabMine)
+    win.mode = mode
     list = BuildList(mode)
     offset = 0
     -- Keep the selection if it is still listed, else the first one.
+    -- Bestiary entries are rebuilt each time: matched by key.
     local keep
-    for _, d in ipairs(list) do if d == selected then keep = d end end
+    for _, d in ipairs(list) do
+        if d == selected or (d.beast and selected and selected.beast and d.key == selected.key) then keep = d end
+    end
     selected = keep or list[1]
     RefreshList()
     Cascade(rows, VISIBLE)
@@ -1187,9 +1210,11 @@ local function CreateWindow()
     local tabs = TabStrip(win, 26)
     tabs:SetPoint("TOPLEFT", 10, -(BAR_H + 7))
     local tabW = LIST_W - 20
-    win.tabMine = tabs:Add(math.floor(tabW * 0.42), T("Mon niveau", "My level"), function() SetMode("mine") end)
-    win.tabAll = tabs:Add(math.floor(tabW * 0.25), T("Tous", "All"), function() SetMode("all") end)
-    win.tabElite = tabs:Add(tabW - tabs.used, T("Élites", "Elites"), function() SetMode("elite") end)
+    win.tabMine = tabs:Add(math.floor(tabW * 0.31), T("Mon niveau", "My level"), function() SetMode("mine") end)
+    win.tabAll = tabs:Add(math.floor(tabW * 0.18), T("Tous", "All"), function() SetMode("all") end)
+    win.tabElite = tabs:Add(math.floor(tabW * 0.22), T("Élites", "Elites"), function() SetMode("elite") end)
+    -- [1.4.5] the monsters you killed (Bestiary.lua)
+    win.tabBeast = tabs:Add(tabW - tabs.used, T("Bestiaire", "Bestiary"), function() SetMode("beast") end)
     win.tabs = tabs
 
     -- List
@@ -1357,7 +1382,19 @@ RefreshList = function()
     for i = 1, VISIBLE do
         local r, d = rows[i], list[i + offset]
         r.d = d
-        if d then
+        if d and d.beast then
+            -- Bestiary zone: kills on the plate, gold for instances.
+            local c = (d.key == BEAST_ALL and YELLOW) or (d.inst and GOLD) or TEXT
+            r.lvl:SetText(d.n)
+            r.lvl:SetTextColor(c[1], c[2], c[3])
+            Paint(r.plate, c, 0.13)
+            r.name:SetText(DungeonName(d))
+            local n = d == selected and YELLOW or TEXT
+            r.name:SetTextColor(n[1], n[2], n[3])
+            r:SetSelected(d == selected)
+            if d == selected then r:SetHover(false) end
+            r:Show()
+        elseif d then
             local c = STATUS_COLOR[Status(d, lvl)]
             r.lvl:SetText(d.min .. "-" .. d.max)
             r.lvl:SetTextColor(c[1], c[2], c[3])
@@ -1822,6 +1859,292 @@ OpenLoot = function(d)
     Cascade(lrows, LVISIBLE)
 end
 
+-- ---------------------------------------------------------------------
+-- [1.4.5] Bestiary tab: the monsters you killed (Bestiary.lua counts)
+-- ---------------------------------------------------------------------
+-- The left list holds the zones; the right panel the species of the
+-- selected zone (or of all), with their kills, levels, type and rank, a
+-- sort strip on top and the ranks reached at the bottom.
+local BROW_H, BFOOT_H = 30, 30
+local brows, blist, boffset, BVISIBLE = {}, {}, 0, 0
+local bestFocus                 -- species to show and mark (from a notification)
+
+-- Rank tints: none, Hunter, Tracker, Master hunter.
+local RANK_COLOR = { [0] = DIM, { 0.80, 0.52, 0.28 }, { 0.80, 0.82, 0.88 }, YELLOW }
+local RARE = { 0.70, 0.80, 1.00 }
+
+local function BeastDB() return DB() end
+
+local function BeastClass(m)
+    if m.boss or m.c == "worldboss" then return T("Boss", "Boss"), RED end
+    if m.c == "rareelite" then return T("Rare élite", "Rare elite"), RARE end
+    if m.c == "rare" then return T("Rare", "Rare"), RARE end
+    if m.c == "elite" then return T("Élite", "Elite"), GOLD end
+end
+
+local function BeastLevel(m)
+    if m.boss then return T("Niv. ??", "Lvl ??") end
+    if m.lo and m.hi and m.lo ~= m.hi then return string.format(T("Niv. %d-%d", "Lvl %d-%d"), m.lo, m.hi) end
+    if m.lo then return string.format(T("Niv. %d", "Lvl %d"), m.lo) end
+end
+
+local function BeastDate(t)
+    if not t then return "?" end
+    return date(IS_FR and "%d/%m/%Y" or "%b %d, %Y", t)
+end
+
+-- Zones of a species, most kills first.
+local function BeastZones(m)
+    local out = {}
+    for z, n in pairs(m.z or {}) do out[#out + 1] = { z = z, n = n } end
+    table.sort(out, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.z < b.z end)
+    return out
+end
+
+local function RefreshBestiary()
+    local p = win.det.best
+    for i = 1, BVISIBLE do
+        local r, e = brows[i], blist[i + boffset]
+        r.e = e
+        if e then
+            local m = e.m
+            local rank = TomoMod_Bestiary.Rank(e.total)
+            Paint(r.gem, RANK_COLOR[rank], rank == 0 and 0.45 or 1)
+            Paint(r.ring, RANK_COLOR[rank], rank == 0 and 0.35 or 1)
+            r.name:SetText(e.name)
+            local _, cc = BeastClass(m)
+            local c = cc or TEXT
+            r.name:SetTextColor(c[1], c[2], c[3])
+            local info = {}
+            local lv = BeastLevel(m)
+            if lv then info[#info + 1] = lv end
+            if m.t then info[#info + 1] = m.t end
+            local cl = BeastClass(m)
+            if cl then info[#info + 1] = cl end
+            if not blist.zone then
+                local zs = BeastZones(m)
+                if zs[1] then
+                    info[#info + 1] = #zs > 1 and string.format(T("%s (%d zones)", "%s (%d zones)"), zs[1].z, #zs) or zs[1].z
+                end
+            end
+            r.info:SetText(table.concat(info, "  -  "))
+            r.count:SetText(e.n)
+            r:SetSelected(e.name == bestFocus)
+            r:Show()
+        else
+            r:Hide()
+        end
+    end
+    p.mark:Place(boffset, BVISIBLE, #blist)
+end
+
+local function BeastRow(parent, i)
+    local r = CreateFrame("Button", nil, parent)
+    r:SetHeight(BROW_H - 2)
+    r:SetPoint("TOPLEFT", 0, -(i - 1) * BROW_H)
+    r:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+    RowLook(r)
+    local under = Rule(r, nil, TEXT, 0.06, "BORDER")
+    under:SetPoint("BOTTOMLEFT", 0, -1); under:SetPoint("BOTTOMRIGHT", 0, -1)
+    -- Rank: a diamond tinted like the rank reached.
+    r.gem = Tex(r, "ARTWORK", "diamond")
+    r.gem:SetSize(9, 9); r.gem:SetPoint("LEFT", 9, 0)
+    r.ring = Tex(r, "ARTWORK", "diamond_ring", 1)
+    r.ring:SetSize(15, 15); r.ring:SetPoint("CENTER", r.gem, "CENTER", 0, 0)
+    r.count = FS(r, FONT_BOLD, 13, YELLOW, "RIGHT")
+    r.count:SetPoint("RIGHT", -8, 0); r.count:SetWidth(56)
+    r.name = FS(r, FONT, 11, TEXT); r.name:SetPoint("TOPLEFT", 28, -2)
+    r.name:SetPoint("RIGHT", r.count, "LEFT", -6, 0); r.name:SetWordWrap(false)
+    r.info = FS(r, FONT, 9, DIM); r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -2)
+    r.info:SetPoint("RIGHT", r.count, "LEFT", -6, 0); r.info:SetWordWrap(false)
+    r:SetScript("OnEnter", function(self)
+        local e = self.e
+        if not e then return end
+        self:SetHover(true)
+        local m, B = e.m, TomoMod_Bestiary
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(e.name, YELLOW[1], YELLOW[2], YELLOW[3])
+        local parts = {}
+        local lv = BeastLevel(m)
+        if lv then parts[#parts + 1] = lv end
+        if m.t then parts[#parts + 1] = m.t end
+        local cl = BeastClass(m)
+        if cl then parts[#parts + 1] = cl end
+        if #parts > 0 then GameTooltip:AddLine(table.concat(parts, "  -  "), TEXT[1], TEXT[2], TEXT[3]) end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddDoubleLine(T("Tués en tout", "Killed in all"), tostring(e.total), GOLD[1], GOLD[2], GOLD[3], TEXT[1], TEXT[2], TEXT[3])
+        local zs = BeastZones(m)
+        for i = 1, math.min(#zs, 6) do
+            GameTooltip:AddDoubleLine("   " .. zs[i].z, tostring(zs[i].n), DIM[1], DIM[2], DIM[3], DIM[1], DIM[2], DIM[3])
+        end
+        if #zs > 6 then
+            GameTooltip:AddLine(string.format(T("   et %d autre(s) zone(s)", "   and %d more zone(s)"), #zs - 6), DIM[1], DIM[2], DIM[3])
+        end
+        GameTooltip:AddLine(" ")
+        local idx, rank = B.Rank(e.total)
+        if rank then
+            local c = RANK_COLOR[idx]
+            GameTooltip:AddLine(string.format(T("Rang : %s", "Rank: %s"), B.RankName(rank)), c[1], c[2], c[3])
+        end
+        local nextRank = B.RANKS[idx + 1]
+        if nextRank then
+            GameTooltip:AddLine(string.format(T("Prochain rang : %s, encore %d", "Next rank: %s, %d to go"),
+                B.RankName(nextRank), nextRank.n - e.total), TEXT[1], TEXT[2], TEXT[3])
+        end
+        GameTooltip:AddLine(string.format(T("Premier : %s  -  Dernier : %s", "First: %s  -  Last: %s"), BeastDate(m.f), BeastDate(m.l)),
+            DIM[1], DIM[2], DIM[3])
+        if m.id then GameTooltip:AddLine("ID " .. m.id, DIM[1], DIM[2], DIM[3]) end
+        GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function(self) self:SetHover(false); GameTooltip:Hide() end)
+    r:SetScript("OnClick", function(self)
+        if not self.e then return end
+        bestFocus = bestFocus ~= self.e.name and self.e.name or nil
+        RefreshBestiary()
+    end)
+    return r
+end
+
+local function BuildBestiaryPanel(det)
+    local p = CreateFrame("Frame", nil, det)
+    p:SetPoint("TOPLEFT", 0, -HEAD_H)
+    p:SetPoint("BOTTOMRIGHT", 0, 0)
+    p:Hide()
+    det.best = p
+    local DW = W - LIST_W - 34
+
+    -- Sort strip
+    local s = TabStrip(p, TABS_H)
+    s:SetPoint("TOPLEFT", 0, 0)
+    local function Sort(key)
+        local db = BeastDB()
+        if db then db.bestiarySort = key end
+        boffset = 0
+        ShowDetail(selected)
+    end
+    p.sKills = s:Add(104, T("Plus tués", "Most killed"), function() Sort("kills") end)
+    p.sName = s:Add(80, T("Nom", "Name"), function() Sort("name") end)
+    p.sLevel = s:Add(80, T("Niveau", "Level"), function() Sort("level") end)
+    s:SetWidth(DW)
+    p.sort = s
+
+    -- Species list
+    local lf = CreateFrame("Frame", nil, p)
+    lf:SetPoint("TOPLEFT", s, "BOTTOMLEFT", 0, -8)
+    lf:SetPoint("RIGHT", p, "RIGHT", 0, 0)
+    lf:SetPoint("BOTTOM", p, "BOTTOM", 0, BFOOT_H)
+    lf:EnableMouseWheel(true)
+    lf:SetScript("OnMouseWheel", function(_, delta)
+        local maxOff = math.max(0, #blist - BVISIBLE)
+        boffset = math.min(maxOff, math.max(0, boffset - delta * 2))
+        RefreshBestiary()
+    end)
+    BVISIBLE = math.max(1, math.floor((H - BAR_H - 12 - 14 - HEAD_H - TABS_H - 8 - BFOOT_H) / BROW_H))
+    for i = 1, BVISIBLE do brows[i] = BeastRow(lf, i) end
+    p.mark = ScrollMark(lf)
+    p.empty = FS(lf, FONT, 11, DIM); p.empty:SetPoint("TOPLEFT", 2, -6); p.empty:SetWidth(DW - 4)
+    p.empty:SetWordWrap(true); p.empty:SetSpacing(2)
+
+    -- Footer: the ranks reached.
+    local foot = Rule(p, nil, BRONZE, 0.40)
+    foot:SetPoint("BOTTOMLEFT", 0, BFOOT_H - 8); foot:SetPoint("BOTTOMRIGHT", 0, BFOOT_H - 8)
+    p.ranks = FS(p, FONT, 10, DIM)
+    p.ranks:SetPoint("BOTTOMLEFT", 0, 2); p.ranks:SetWidth(DW); p.ranks:SetWordWrap(false)
+    return p
+end
+
+ShowBestiary = function(d)
+    local det, B = win.det, TomoMod_Bestiary
+    for _, k in ipairs({ "routeHead", "routeGem", "rline", "note", "pos", "pin", "foot", "wp", "map", "tabs", "tabLoot", "map2", "empty", "quests", "eliteHead" }) do
+        det[k]:Hide()
+    end
+    for _, s in ipairs(steps) do s.num:Hide(); s.txt:Hide(); s.fill:Hide(); s.ring:Hide() end
+    for _, k in ipairs({ "name", "sub", "tags" }) do det[k]:Show() end
+    local p = det.best or BuildBestiaryPanel(det)
+    p:Show()
+    local view = d.key
+    if det.shown ~= view then
+        det.shown = view
+        det:SetAlpha(0)
+        Fade(det, 1, 0.22)
+    end
+    if not B then return end
+
+    local db = BeastDB()
+    local sort = db and db.bestiarySort or "kills"
+    p.sort:Select((sort == "name" and p.sName) or (sort == "level" and p.sLevel) or p.sKills)
+
+    local t = B.Totals()
+    det.name:SetText(DungeonName(d))
+    if d.key == BEAST_ALL then
+        det.sub:SetText(string.format(T("%d monstres tués  -  %d espèces  -  %d zones", "%d monsters killed  -  %d species  -  %d zones"),
+            t.kills, t.species, t.zones))
+        local tags = { string.format(T("Élites %d", "Elites %d"), t.elites), string.format(T("Rares %d", "Rares %d"), t.rares),
+                       string.format(T("Boss %d", "Bosses %d"), t.bosses) }
+        if t.first then tags[#tags + 1] = string.format(T("depuis le %s", "since %s"), BeastDate(t.first)) end
+        det.tags:SetText(table.concat(tags, "  -  "))
+    else
+        det.sub:SetText(string.format(T("%d monstres tués  -  %d espèces", "%d monsters killed  -  %d species"), d.n, d.species))
+        local share = t.kills > 0 and math.floor(d.n * 100 / t.kills + 0.5) or 0
+        det.tags:SetText((d.inst and (T("Instance", "Instance") .. "  -  ") or "")
+            .. string.format(T("%d %% de tes victoires", "%d%% of your kills"), share))
+    end
+
+    local zone = d.key ~= BEAST_ALL and d.zone or nil
+    if blist.view ~= d.key .. ":" .. sort then boffset = 0 end
+    blist = B.Creatures(zone, sort)
+    blist.view, blist.zone = d.key .. ":" .. sort, zone
+    -- A species to show (notification click): scroll to it.
+    if bestFocus and blist.jump ~= bestFocus then
+        for i, e in ipairs(blist) do
+            if e.name == bestFocus then boffset = math.max(0, math.min(i - 1, #blist - BVISIBLE)) end
+        end
+    end
+    blist.jump = bestFocus
+    boffset = math.max(0, math.min(boffset, #blist - BVISIBLE))
+
+    if not B.Enabled() then
+        p.empty:SetText(T("Le bestiaire ne compte plus les monstres tués : coche-le dans Aventure > Codex des donjons.",
+                          "The bestiary no longer counts kills: turn it on in Adventure > Dungeon codex."))
+        p.empty:Show()
+    elseif #blist == 0 then
+        p.empty:SetText(T("Aucun monstre tué pour l'instant. Chaque monstre que tu tues, seul ou en groupe, s'inscrit ici avec sa zone, son niveau et ton nombre de victoires.",
+                          "No monster killed yet. Every monster you kill, alone or in a group, is written here with its zone, its level and how many you killed."))
+        p.empty:Show()
+    else
+        p.empty:Hide()
+    end
+    RefreshBestiary()
+
+    local parts = {}
+    for i, r in ipairs(B.RANKS) do
+        local c = RANK_COLOR[i]
+        parts[#parts + 1] = string.format("%s %s %d", Glyph("diamond", 8, math.floor(c[1] * 255), math.floor(c[2] * 255), math.floor(c[3] * 255)), B.RankName(r), t.ranks[i])
+    end
+    p.ranks:SetText(T("Rangs : ", "Ranks: ") .. table.concat(parts, "    "))
+end
+
+-- Refresh after a kill, at most twice a second, only while it shows.
+local beastPending = false
+local function BestiaryChanged()
+    if beastPending or not (win and win:IsShown() and win.mode == "beast") then return end
+    beastPending = true
+    C_Timer.After(0.5, function()
+        beastPending = false
+        if not (win and win:IsShown() and win.mode == "beast") then return end
+        local keepOffset = offset
+        list = BuildList("beast")
+        local found
+        for _, d in ipairs(list) do
+            if selected and selected.beast and d.key == selected.key then found = d end
+        end
+        selected = found or list[1]
+        offset = math.min(keepOffset, math.max(0, #list - VISIBLE))
+        RefreshList()
+        ShowDetail(selected)
+    end)
+end
+
 local SRC_TEXT = {
     override = { fr = "Position : enregistrée par toi", en = "Position: recorded by you" },
     guide    = { fr = "Position : relevée par les guides Forever", en = "Position: from Forever guides" },
@@ -1831,6 +2154,8 @@ local SRC_TEXT = {
 
 ShowDetail = function(d)
     local det = win.det
+    if det.best then det.best:Hide() end
+    if d and d.beast then return ShowBestiary(d) end
     local show = d ~= nil
     for _, k in ipairs({ "name", "sub", "tags", "routeHead", "routeGem", "rline", "note", "pos", "pin", "foot", "wp", "map", "tabs", "tabLoot", "map2" }) do
         if show then det[k]:Show() else det[k]:Hide() end
@@ -2255,11 +2580,23 @@ function DC.Toggle(show)
     end
     if show == nil then show = not win:IsShown() end
     if show then
-        SetMode((db.mode == "all" or db.mode == "elite") and db.mode or "mine")
+        SetMode((db.mode == "all" or db.mode == "elite" or db.mode == "beast") and db.mode or "mine")
         win:Show()
     else
         win:Hide()
     end
+end
+
+-- [1.4.5] The codex on its Bestiary tab, "All zones"; name: a species to
+-- scroll to and mark (a rank notification was clicked).
+function DC.OpenBestiary(name)
+    DC.Toggle(true)
+    if not (win and win:IsShown()) then return end
+    bestFocus = name
+    local db = DB()
+    if db then db.mode = "beast" end
+    selected = nil
+    SetMode("beast")
 end
 
 function DC.ApplySettings()
@@ -2368,6 +2705,23 @@ local function Slash(msg)
         if M then M.Open(arg ~= "" and arg or nil) end
     elseif cmd == "compare" then
         DC.Compare()
+    elseif cmd == "bestiaire" or cmd == "bestiary" then
+        -- [1.4.5] /codex bestiaire [debug | reset]
+        local B = TomoMod_Bestiary
+        if not B then return end
+        if arg == "debug" then
+            B.SetDebug(not B.Debugging())
+            print(PREFIX .. (B.Debugging() and T("Bestiaire : chaque mort vue est annoncée dans le chat.", "Bestiary: every death seen is reported in the chat.")
+                or T("Bestiaire : annonces arrêtées.", "Bestiary: reports stopped.")))
+        elseif arg == "reset" then
+            print(PREFIX .. T("Pour effacer le bestiaire de ce personnage : /codex bestiaire reset oui",
+                              "To erase this character's bestiary: /codex bestiary reset yes"))
+        elseif arg == "reset oui" or arg == "reset yes" then
+            B.Reset()
+            print(PREFIX .. T("Bestiaire effacé pour ce personnage.", "Bestiary erased for this character."))
+        else
+            DC.OpenBestiary()
+        end
     elseif cmd == "missing" or cmd == "keys" then
         for _, d in ipairs(Data().dungeons) do
             local map, x = Entrance(d)
@@ -2377,7 +2731,7 @@ local function Slash(msg)
             end
         end
     else
-        print(PREFIX .. "/codex  |  /codex carte  |  /codex here  |  /codex set <key>  |  /codex reset <key>  |  /codex missing  |  /codex keys  |  /codex compare")
+        print(PREFIX .. "/codex  |  /codex bestiaire  |  /codex carte  |  /codex here  |  /codex set <key>  |  /codex reset <key>  |  /codex missing  |  /codex keys  |  /codex compare")
     end
 end
 
@@ -2389,6 +2743,9 @@ function DC.Initialize()
     SLASH_TOMOMODCODEX1 = "/codex"
     SLASH_TOMOMODCODEX2 = "/tmfcodex"
     SlashCmdList.TOMOMODCODEX = Slash
+
+    -- [1.4.5] the Bestiary tab follows the kills while it shows
+    if TomoMod_Bestiary and TomoMod_Bestiary.OnChange then TomoMod_Bestiary.OnChange(BestiaryChanged) end
 
     -- Quest titles arrive from the server; the quest log changes state.
     local q = CreateFrame("Frame")
@@ -2483,6 +2840,6 @@ function DC.Initialize()
             print(PREFIX .. string.format(T("Nouveau(x) donjon(s) à ta portée : %s. Itinéraire : /codex",
                 "New dungeon(s) within reach: %s. Route: /codex"), table.concat(names, ", ")))
         end
-        if win and win:IsShown() then SetMode((db.mode == "all" or db.mode == "elite") and db.mode or "mine") end
+        if win and win:IsShown() then SetMode((db.mode == "all" or db.mode == "elite" or db.mode == "beast") and db.mode or "mine") end
     end)
 end

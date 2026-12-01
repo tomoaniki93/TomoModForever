@@ -100,6 +100,8 @@
     <Include file="Forever\DungeonQuestPlaces.lua" />
     <Include file="Forever\EliteQuestData.lua" />
     <Include file="Forever\DungeonLootData.lua" />
+    <!-- 1.4.5: bestiary, the monsters killed (shown in the codex) -->
+    <Include file="Forever\Bestiary.lua" />
     <Include file="Forever\DungeonCodex.lua" />
     <Include file="Forever\DungeonMapData.lua" />
     <Include file="Forever\DungeonMap.lua" />

@@ -1000,13 +1000,16 @@ TomoMod_Defaults = {
     -- Dungeon codex (DungeonCodex.lua + DungeonCodexData.lua).
     dungeonCodex = {
         enabled = true,
-        mode = "mine",            -- mine | all
+        mode = "mine",            -- mine | all | elite | beast
         levelUpHint = true,       -- chat line when a dungeon comes within reach
         loginHint = true,         -- chat line at login about /codex
         lootMine = false,         -- loot tab: only what your class can wear
         lootTooltip = true,       -- "Loot: boss (dungeon)" on item tooltips
         worldMapShortcut = true,  -- [1.4.0] in a mapped dungeon, the world map key opens its map
         instanceBriefing = true,  -- [1.4.2] entering a dungeon: window with its quests (beside the tracker)
+        bestiary = true,          -- [1.4.5] count the monsters killed (Bestiary tab, per character)
+        bestiaryToasts = true,    -- [1.4.5] notification when a species reaches a rank (10, 50, 100)
+        bestiarySort = "kills",   -- [1.4.5] kills | name | level
         scale = 1.0,
         overrides = {},           -- [key] = { map, x, y } set with /codex set
         position = { point = "CENTER", relativePoint = "CENTER", x = 0, y = 40 },

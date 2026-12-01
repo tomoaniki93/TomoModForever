@@ -704,7 +704,7 @@ K.RegisterPage({
     key = "dungeoncodex",
     section = SECTION,
     label = T("Codex des donjons", "Dungeon codex"),
-    kw = "donjon donjons dungeon dungeons instance codex itineraire route waypoint entree entrance niveau level carte map",
+    kw = "donjon donjons dungeon dungeons instance codex itineraire route waypoint entree entrance niveau level carte map bestiaire bestiary monstre monstres monster monsters chasse hunt",
     noCache = true,   -- the custom positions count changes with /codex set
     build = function(parent)
         return K.Page(parent, function(page)
@@ -741,6 +741,21 @@ K.RegisterPage({
             c:Toggle(T("Prévenir dans le chat quand un donjon devient accessible", "Chat line when a dungeon comes within reach"), "dungeonCodex.levelUpHint", DCApply,
                 T("Deux niveaux avant le minimum du donjon.", "Two levels before the dungeon's minimum."))
             c:Slider(T("Taille de la fenêtre", "Window size"), "dungeonCodex.scale", 0.7, 1.6, 0.05, DCApply, "%.2f")
+            c:Done()
+
+            -- [1.4.5] Bestiary tab (Bestiary.lua)
+            c = page:Card(T("Bestiaire", "Bestiary"))
+            c:Info(T("L'onglet Bestiaire du codex compte les monstres que tu tues, seul ou en groupe : leur nom, leur zone, leur niveau et ton nombre de victoires, par personnage. Chaque espèce gagne un rang à 10, 50 et 100 victoires.",
+                     "The codex's Bestiary tab counts the monsters you kill, alone or in a group: their name, zone, level and how many you killed, per character. Each species earns a rank at 10, 50 and 100 kills."))
+            c:Toggle(T("Compter les monstres tués", "Count the monsters killed"), "dungeonCodex.bestiary", DCApply,
+                T("Les bestioles, familiers et totems ne comptent pas, ni les monstres tapés par un joueur hors de ton groupe.",
+                  "Critters, pets and totems do not count, nor monsters tapped by a player outside your group."))
+            c:Toggle(T("Notification quand une espèce gagne un rang", "Notification when a species earns a rank"), "dungeonCodex.bestiaryToasts", DCApply,
+                T("Un clic sur la notification ouvre le bestiaire sur l'espèce.", "Clicking the notification opens the bestiary on that species."))
+            c:Button(T("Ouvrir le bestiaire", "Open the bestiary"), function()
+                local M = TomoMod_DungeonCodex
+                if M and M.OpenBestiary then M.OpenBestiary() end
+            end, 200, T("Aussi avec /codex bestiaire.", "Also with /codex bestiary."))
             c:Done()
 
             c = page:Card(T("Positions des entrées", "Entrance positions"))

@@ -1,5 +1,22 @@
 ## ####################################
 
+## CHANGELOG 1.4.5
+
+#### Bestiary
+
+- **New** - `Modules/QOL/Forever/Bestiary.lua` (`TomoMod_Bestiary`), the monsters killed, per character, like the hunting log of FFXIV (`TomoModForeverCharDB.bestiary`: total, first kill, `mobs[name]` = kills, first / last kill, level range, boss "??", classification, creature type, NPC ID when readable, kills per zone; `zones[zone]` = kills, instance).
+- **New** - Kill detection without the combat log (closed on Forever): deaths read on target, focus, mouseover and nameplates (`UNIT_HEALTH` then `UnitIsDead`, last look on `NAME_PLATE_UNIT_REMOVED`). A mob is known by its GUID, or by its nameplate token when the GUID is secret (instances), as in `DotKill.lua`; one death counts once. It counts only when you or your group fought it: on the threat table of you, your pet or a party member (`UNIT_THREAT_LIST_UPDATE`), targeting you or your group, hit by your spells (`UNIT_SPELLCAST_SUCCEEDED`), auto attack (`PLAYER_ENTER_COMBAT`) or auto shot (`START_AUTOREPEAT_SPELL`), your pet's target, or your target in combat. Tapped by a player outside the group (`UnitIsTapDenied`): not counted. Name, level, classification and type read while the mob is alive; nothing secret is read or compared. Critters, pets and totems left out (creature types in the six languages).
+- **New** - Ranks per species: Hunter at 10 kills, Tracker at 50, Master hunter at 100. A new rank gives a notification (`Toasts.lua`, `dungeonCodex.bestiaryToasts`); clicking it opens the bestiary on the species.
+- **New** - Codex: a fourth tab Bestiary in the left column (`DungeonCodex.lua`, mode `beast`). The list holds All zones, then the zones with kills, most first (kills on the plate, gold for instances). The right panel: zone, kills and species, elites / rares / bosses and date of the first kill (All zones) or share of your kills (a zone); a sort strip Most killed / Name / Level (`dungeonCodex.bestiarySort`); the species with a rank diamond (bronze, silver, gold), name tinted by classification, level, type and main zone, kill count; tooltip with the kills per zone, rank, next rank and kills left, first and last kill, NPC ID; click marks a row; mouse wheel scrolls; footer with the ranks reached. Refreshes itself after a kill while shown.
+- **New** - `/codex bestiaire` (or `bestiary`) opens the tab; `/codex bestiaire debug` reports every death seen, counted or not and why; `/codex bestiaire reset oui` erases this character's bestiary. `TomoMod_DungeonCodex.OpenBestiary(name)`.
+- **New** - Page Adventure > Dungeon codex: Bestiary card (count the monsters killed, rank notification, Open the bestiary). Defaults `dungeonCodex.bestiary = true`, `bestiaryToasts = true`, `bestiarySort = "kills"`.
+
+#### Version
+
+- **Changed** - Version 1.4.5 in both TOC files; What's new entry for 1.4.5 (bestiary) in the six languages (`Locales\Locale_145.lua`).
+
+## ####################################
+
 ## CHANGELOG 1.4.4 - Release
 
 #### Curveball, the flight game
