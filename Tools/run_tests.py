@@ -23,10 +23,19 @@ def main():
     if version.returncode:
         return version.returncode
     failed = []
+    # Only what exists is run: unittest exits 5 ("NO TESTS RAN", a failure
+    # since Python 3.12) when discovery finds nothing.
     tests = sorted((ROOT / "Tools").glob("test_*.lua"))
+    if tests and not (ROOT / "Tools" / "run_test.lua").is_file():
+        print("FAIL Tools/run_test.lua is missing; it runs the Lua harnesses", flush=True)
+        return 1
     commands = [(p.name, [args.lua, "Tools/run_test.lua", str(p)]) for p in tests]
-    commands += [("Python unit tests", [sys.executable, "-m", "unittest", "discover",
-                                         "-s", "Tools", "-p", "test_*.py"])]
+    if any((ROOT / "Tools").glob("test_*.py")):
+        commands += [("Python unit tests", [sys.executable, "-m", "unittest", "discover",
+                                             "-s", "Tools", "-p", "test_*.py"])]
+    if not commands:
+        print("No tests in Tools/ (test_*.lua, test_*.py): nothing to run.")
+        return 0
     for name, command in commands:
         try:
             run = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE,
