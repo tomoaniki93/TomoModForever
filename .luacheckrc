@@ -114,6 +114,22 @@ globals = {
     "TomoMod_ReloadUI", "TomoMod_ReputationBar_ApplySuppression", "TomoMod_Resolution",
     "TomoMod_RunSurvival", "TomoMod_SelectiveImport", "TomoMod_Suite", "TomoMod_TooltipInfo",
     "TomoMod_TooltipInspect", "TomoMod_TuiNS", "TomoMod_UFElements",
+    -- TomoModForever (1.2.x to 1.4.5): SavedVariables, Forever modules and
+    -- their data tables, slash tokens.
+    "TomoModForeverDB", "TomoModForeverCharDB", "TomoModForeverAltsDB", "TomoModForeverAHDB",
+    "TomoModForeverCompanionDB", "TomoModForeverDamageMeterDB", "TomoModForeverFlightDB",
+    "TomoMod_AdventureTweaks", "TomoMod_AltItems", "TomoMod_AnimHUD", "TomoMod_AuctionScan",
+    "TomoMod_AuctionShop", "TomoMod_BagAlert", "TomoMod_Bestiary", "TomoMod_BGTimers",
+    "TomoMod_Campfire", "TomoMod_ChatOverlord", "TomoMod_Curveball", "TomoMod_DotKill",
+    "TomoMod_DungeonCodex", "TomoMod_DungeonCodexData", "TomoMod_DungeonLootData",
+    "TomoMod_DungeonMap", "TomoMod_DungeonMapData", "TomoMod_DungeonQuestData",
+    "TomoMod_DungeonQuestPlaces", "TomoMod_EdgeXP", "TomoMod_EliteQuestData", "TomoMod_FlightData",
+    "TomoMod_FlightGames", "TomoMod_FlightGems", "TomoMod_FlightMemory", "TomoMod_FlightTimer",
+    "TomoMod_ForeverChrome", "TomoMod_GUIL", "TomoMod_GUIT", "TomoMod_HunterKit", "TomoMod_Kit",
+    "TomoMod_MapReveal", "TomoMod_MapRevealData", "TomoMod_Perf", "TomoMod_ThreatBar",
+    "TomoMod_TotemBar",
+    "SLASH_CURVEBALL1", "SLASH_TMFALTS1", "SLASH_TMFDOT1", "SLASH_TMFFEED1", "SLASH_TMFGAME1",
+    "SLASH_TMFGAME2", "SLASH_TOMOMOD3", "SLASH_TOMOMODCODEX1", "SLASH_TOMOMODCODEX2",
 }
 
 -- Globals TomoMod only reads, provided by Blizzard or by embedded libraries.
