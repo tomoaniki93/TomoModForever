@@ -520,7 +520,9 @@ function AI.PrintFind(text)
         return
     end
     for _, f in ipairs(found) do
-        local _, link = GetItemInfo and GetItemInfo(f.id)
+        -- Not "GetItemInfo and GetItemInfo(id)": "and" keeps only the first
+        -- return value, so the link (second) would always be nil.
+        local link = GetItemInfo and select(2, GetItemInfo(f.id))
         local who = {}
         for _, o in ipairs(f.owners) do who[#who + 1] = "|c" .. ClassHex(o.rec.class) .. o.key .. "|r " .. o.n end
         print(PREFIX .. (link or f.name) .. " x" .. f.total .. " : " .. table.concat(who, ", "))
