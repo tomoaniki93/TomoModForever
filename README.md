@@ -248,17 +248,11 @@ TMF is written by TomoAniki. Some data and ideas come from other people's work, 
 - **ShortestPathForever** by cjber (GPL-3.0): taxi paths for the flight and transport timers.
 - **KW Boats And Zeppelins** by Krool, and **OpenMap** and its contributors: Forever's transports, zone levels and dungeon entrances.
 - **foreverchanges.pro**: elite and dungeon quest data. **Wowhead**, wowtbc.gg and Mobalytics: loot, trainer and camp data.
-- **FlareUI** by Malkkav (MIT, https://github.com/malkkav/FlareUI): the official skin of the Forever frame style (geometry, art slicing, placement and state art) follows its Forever Style, rewritten for TMF.
 
 **Ideas, written for TMF (no code taken)**
-- **Does It Die** (Joe Greive): the DoT finish.
 - **Capping** (BigWigsMods): the battleground timers.
 - **RareScanner**: recognising rares.
 - **Auctionator**: the auction house scanner and shopping tab. Auctionator is *All Rights Reserved*, so only game facts were used.
-- **Blackthornes Pets**: facts about Forever's pet API.
-- **DialogueUI** by Peterodox (https://github.com/Peterodox/YUI-Dialogue): the idea of the quest dialogue. TMF's dialogue and its textures are its own.
-- **AishCore**: the camp HUD, XP bar, missing buffs, new spell ranks and action bar sets.
-- **Leatrix Plus**, **Lueur**, **LootTriage**, **ForeverLootSparkles**, **ForeverDungeonJournal**, **EllesmereUI**: inspirations for the adventure comforts, the glow, bag triage, quest item highlights, the codex quests, and the cursor ring and movers.
 - **TomoSync** (TomoSuite, by TomoAniki): the alts item counts.
 
 ## Licence
