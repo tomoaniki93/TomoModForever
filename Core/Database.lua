@@ -1010,6 +1010,7 @@ TomoMod_Defaults = {
         bestiary = true,          -- [1.4.5] count the monsters killed (Bestiary tab, per character)
         bestiaryToasts = true,    -- [1.4.5] notification when a species reaches a rank (10, 50, 100)
         bestiarySort = "kills",   -- [1.4.5] kills | name | level
+        bestiaryScope = "me",     -- [1.4.5] me | all (all your characters added up, TomoModForeverAltsDB.bestiary)
         scale = 1.0,
         overrides = {},           -- [key] = { map, x, y } set with /codex set
         position = { point = "CENTER", relativePoint = "CENTER", x = 0, y = 40 },

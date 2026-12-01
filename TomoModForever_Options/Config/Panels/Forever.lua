@@ -745,8 +745,8 @@ K.RegisterPage({
 
             -- [1.4.5] Bestiary tab (Bestiary.lua)
             c = page:Card(T("Bestiaire", "Bestiary"))
-            c:Info(T("L'onglet Bestiaire du codex compte les monstres que tu tues, seul ou en groupe : leur nom, leur zone, leur niveau et ton nombre de victoires, par personnage. Chaque espèce gagne un rang à 10, 50 et 100 victoires.",
-                     "The codex's Bestiary tab counts the monsters you kill, alone or in a group: their name, zone, level and how many you killed, per character. Each species earns a rank at 10, 50 and 100 kills."))
+            c:Info(T("L'onglet Bestiaire du codex compte les monstres que tu tues, seul ou en groupe : leur nom, leur zone, leur niveau et ton nombre de victoires, par personnage. Chaque espèce gagne un rang à 10, 50 et 100 victoires. Le bouton en haut à droite de l'onglet montre ce personnage seul ou tous tes rerolls additionnés.",
+                     "The codex's Bestiary tab counts the monsters you kill, alone or in a group: their name, zone, level and how many you killed, per character. Each species earns a rank at 10, 50 and 100 kills. The button at the top right of the tab shows this character alone or all your alts added up."))
             c:Toggle(T("Compter les monstres tués", "Count the monsters killed"), "dungeonCodex.bestiary", DCApply,
                 T("Les bestioles, familiers et totems ne comptent pas, ni les monstres tapés par un joueur hors de ton groupe.",
                   "Critters, pets and totems do not count, nor monsters tapped by a player outside your group."))

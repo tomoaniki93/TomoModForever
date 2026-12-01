@@ -24,12 +24,23 @@
 --     kill inside an instance keeps them.
 -- Critters, pets and totems are left out.
 --
--- Data: TomoModForeverCharDB.bestiary
---   { v, total, first, mobs = { [name] = { n, f, l, lo, hi, boss, c, t, id,
---     z = { [zone] = n } } }, zones = { [zone] = { n, i } } }
+-- Data, account wide since 1.4.5 so the alts share one bestiary view:
+-- TomoModForeverAltsDB.bestiary[character] (the full-name key of
+-- AltItems.lua, as for the items of your alts), one record per character:
+--   { v, total, first, class, level, rules, seen,
+--     mobs = { [name] = { n, f, l, lo, hi, boss, c, t, id, z = { [zone] = n } } },
+--     zones = { [zone] = { n, i } } }
 --   n count, f / l first and last kill (time()), lo / hi level range, boss
 --   level "??", c classification (elite, rare, rareelite, worldboss),
 --   t creature type (client language), id NPC ID when known, i instance.
+--
+-- Each character counts its own kills (and earns its own ranks). The codex
+-- shows either the character played or all your characters added up
+-- (dungeonCodex.bestiaryScope "me" | "all"); with "all", only the
+-- characters of the same ruleset when altItems.sameRules is on, as for
+-- the items. Older per-character data (TomoModForeverCharDB.bestiary,
+-- 1.4.5 test builds) moves there at the first kill or look. Forgetting a
+-- character in AltItems forgets its bestiary too.
 --
 -- Ranks per species: Hunter at 10 kills, Tracker at 50, Master hunter at
 -- 100. Reaching one gives a notification (Toasts.lua) when allowed
@@ -107,19 +118,139 @@ function B.Enabled()
     return (d and d.enabled and d.bestiary ~= false) and true or false
 end
 
-local function Store()
-    if type(TomoModForeverCharDB) ~= "table" then TomoModForeverCharDB = {} end
-    local s = TomoModForeverCharDB.bestiary
-    if type(s) ~= "table" then
-        s = { v = 1, total = 0, mobs = {}, zones = {} }
-        TomoModForeverCharDB.bestiary = s
-    end
+local function Fix(s)
     if type(s.mobs) ~= "table" then s.mobs = {} end
     if type(s.zones) ~= "table" then s.zones = {} end
     s.total = tonumber(s.total) or 0
     return s
 end
+
+local function Empty() return { v = 1, total = 0, mobs = {}, zones = {} } end
+
+-- Key and ruleset of the character played (AltItems.lua); nil before login.
+local function MeKey()
+    local AI = TomoMod_AltItems
+    if AI and AI.MeKey then
+        local ok, key, rules = pcall(AI.MeKey)
+        if ok and type(key) == "string" and key ~= "" then return key, rules end
+    end
+end
+
+local function Account()
+    if type(TomoModForeverAltsDB) ~= "table" then TomoModForeverAltsDB = {} end
+    local a = TomoModForeverAltsDB.bestiary
+    if type(a) ~= "table" then a = {}; TomoModForeverAltsDB.bestiary = a end
+    return a
+end
+
+local changedAt = 0              -- the merged view is rebuilt after a change
+local function Touch() changedAt = changedAt + 1 end
+
+-- The record of the character played. Without a character key (before
+-- login, or no AltItems), the per-character table stands in.
+local function Store()
+    if type(TomoModForeverCharDB) ~= "table" then TomoModForeverCharDB = {} end
+    local key, rules = MeKey()
+    if not key then
+        if type(TomoModForeverCharDB.bestiary) ~= "table" then TomoModForeverCharDB.bestiary = Empty() end
+        return Fix(TomoModForeverCharDB.bestiary)
+    end
+    local a = Account()
+    local s = a[key]
+    if type(s) ~= "table" then
+        -- Move the older per-character bestiary, if any.
+        local old = TomoModForeverCharDB.bestiary
+        s = type(old) == "table" and old or Empty()
+        a[key] = s
+        TomoModForeverCharDB.bestiary = nil
+        Touch()
+    end
+    local _, class = UnitClass("player")
+    s.class = class or s.class
+    s.level = Call(UnitLevel, "player") or s.level
+    if type(rules) == "string" and rules ~= "" then s.rules = rules end
+    return Fix(s)
+end
 B.Store = Store
+
+-- Scope shown by the codex: "me" or "all".
+function B.Scope()
+    local d = DB()
+    return (d and d.bestiaryScope == "all") and "all" or "me"
+end
+
+function B.SetScope(v)
+    local d = DB()
+    if d then d.bestiaryScope = (v == "all") and "all" or "me" end
+end
+
+-- Characters whose bestiary the "all" view adds up: { key, rec, current }.
+function B.Characters()
+    local me = Store()
+    local key, rules = MeKey()
+    local out = { { key = key or T("Ce personnage", "This character"), rec = me, current = true } }
+    if not key then return out end
+    local alt = TomoModForeverDB and TomoModForeverDB.altItems
+    local sameRules = not (alt and alt.sameRules == false)
+    for k, rec in pairs(Account()) do
+        if k ~= key and type(rec) == "table" then
+            if not (sameRules and rules and rules ~= "" and rec.rules and rec.rules ~= "" and rec.rules ~= rules) then
+                out[#out + 1] = { key = k, rec = Fix(rec), current = false }
+            end
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.current ~= b.current then return a.current end
+        return a.key < b.key
+    end)
+    return out
+end
+
+-- All the characters added up, in the shape of one record; each species
+-- also gets by[character] = kills. Cached until the next change.
+local merged, mergedAt, mergedChars
+local function Merged()
+    local chars = B.Characters()
+    local sig = #chars
+    if merged and mergedAt == changedAt and mergedChars == sig then return merged end
+    local out = Empty()
+    out.chars = #chars
+    for _, c in ipairs(chars) do
+        local s = c.rec
+        out.total = out.total + (s.total or 0)
+        if s.first and (not out.first or s.first < out.first) then out.first = s.first end
+        for zname, z in pairs(s.zones) do
+            local o = out.zones[zname]
+            if not o then o = { n = 0 }; out.zones[zname] = o end
+            o.n = o.n + (z.n or 0)
+            if z.i then o.i = true end
+        end
+        for name, m in pairs(s.mobs) do
+            local o = out.mobs[name]
+            if not o then o = { n = 0, z = {}, by = {} }; out.mobs[name] = o end
+            o.n = o.n + (m.n or 0)
+            o.by[c.key] = (o.by[c.key] or 0) + (m.n or 0)
+            if m.f and (not o.f or m.f < o.f) then o.f = m.f end
+            if m.l and (not o.l or m.l > o.l) then o.l = m.l end
+            if m.lo then o.lo = math.min(o.lo or m.lo, m.lo) end
+            if m.hi then o.hi = math.max(o.hi or m.hi, m.hi) end
+            if m.boss then o.boss = true end
+            if m.c and (CLASS_RANK[m.c] or 0) > (CLASS_RANK[o.c] or 0) then o.c = m.c end
+            o.t = o.t or m.t
+            o.id = o.id or m.id
+            for zname, n in pairs(m.z or {}) do o.z[zname] = (o.z[zname] or 0) + n end
+        end
+    end
+    merged, mergedAt, mergedChars = out, changedAt, sig
+    return out
+end
+
+-- What the codex shows: the character played, or all of them.
+local function View()
+    if B.Scope() == "all" then return Merged() end
+    return Store()
+end
+B.View = View
 
 local debug = false
 local function Debug(fmt, ...)
@@ -267,6 +398,8 @@ local function Record(w)
     s.total = s.total + 1
     s.first = s.first or now
 
+    s.seen = now
+    Touch()
     Debug("%s (%s) : %d", w.name, zone, m.n)
 
     -- A new rank for this species.
@@ -333,8 +466,8 @@ end
 --- Totals: kills, species, zones, ranks reached (by rank index), elites,
 --- rares, bosses.
 function B.Totals()
-    local s = Store()
-    local t = { kills = s.total, species = 0, zones = 0, ranks = { 0, 0, 0 }, elites = 0, rares = 0, bosses = 0, first = s.first }
+    local s = View()
+    local t = { chars = s.chars or 1, kills = s.total, species = 0, zones = 0, ranks = { 0, 0, 0 }, elites = 0, rares = 0, bosses = 0, first = s.first }
     for _, m in pairs(s.mobs) do
         t.species = t.species + 1
         local r = B.Rank(m.n or 0)
@@ -350,7 +483,7 @@ end
 --- Zones where something was killed, most kills first:
 --- { zone, n, inst, species }.
 function B.Zones()
-    local s, out = Store(), {}
+    local s, out = View(), {}
     local species = {}
     for _, m in pairs(s.mobs) do
         for z in pairs(m.z or {}) do species[z] = (species[z] or 0) + 1 end
@@ -368,7 +501,7 @@ end
 --- Species, of one zone (kills there) or of all (zone nil), sorted by
 --- "kills", "name" or "level": { name, n, total, m }.
 function B.Creatures(zone, sort)
-    local s, out = Store(), {}
+    local s, out = View(), {}
     for name, m in pairs(s.mobs) do
         local n = zone and (m.z and m.z[zone]) or (not zone and m.n)
         if n and n > 0 then out[#out + 1] = { name = name, n = n, total = m.n or n, m = m } end
@@ -386,9 +519,13 @@ function B.Creatures(zone, sort)
     return out
 end
 
+--- Forget the bestiary of the character played (the others stay).
 function B.Reset()
     if type(TomoModForeverCharDB) == "table" then TomoModForeverCharDB.bestiary = nil end
+    local key = MeKey()
+    if key then Account()[key] = nil end
     wipe(watch); wipe(counted)
+    Touch()
     Notify()
 end
 

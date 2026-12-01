@@ -1980,6 +1980,23 @@ local function BeastRow(parent, i)
         if #zs > 6 then
             GameTooltip:AddLine(string.format(T("   et %d autre(s) zone(s)", "   and %d more zone(s)"), #zs - 6), DIM[1], DIM[2], DIM[3])
         end
+        -- [1.4.5] All my characters: who killed how many.
+        if m.by then
+            local who = {}
+            for k, n in pairs(m.by) do who[#who + 1] = { k = k, n = n } end
+            if #who > 1 then
+                table.sort(who, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.k < b.k end)
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine(T("Par personnage", "By character"), GOLD[1], GOLD[2], GOLD[3])
+                local AI = TomoMod_AltItems
+                local recs = TomoModForeverAltsDB and TomoModForeverAltsDB.bestiary or {}
+                for i = 1, math.min(#who, 8) do
+                    local rec = recs[who[i].k]
+                    local hex = (AI and AI.ClassHex and rec and rec.class) and AI.ClassHex(rec.class) or "fff2ebdb"
+                    GameTooltip:AddDoubleLine("   |c" .. hex .. who[i].k .. "|r", tostring(who[i].n), 1, 1, 1, DIM[1], DIM[2], DIM[3])
+                end
+            end
+        end
         GameTooltip:AddLine(" ")
         local idx, rank = B.Rank(e.total)
         if rank then
@@ -2005,6 +2022,21 @@ local function BeastRow(parent, i)
     return r
 end
 
+-- The zone list and the panel again (scope switched, kill counted).
+local function BestiaryReload()
+    if not (win and win:IsShown() and win.mode == "beast") then return end
+    local keepOffset = offset
+    list = BuildList("beast")
+    local found
+    for _, d in ipairs(list) do
+        if selected and selected.beast and d.key == selected.key then found = d end
+    end
+    selected = found or list[1]
+    offset = math.min(keepOffset, math.max(0, #list - VISIBLE))
+    RefreshList()
+    ShowDetail(selected)
+end
+
 local function BuildBestiaryPanel(det)
     local p = CreateFrame("Frame", nil, det)
     p:SetPoint("TOPLEFT", 0, -HEAD_H)
@@ -2022,11 +2054,40 @@ local function BuildBestiaryPanel(det)
         boffset = 0
         ShowDetail(selected)
     end
-    p.sKills = s:Add(104, T("Plus tués", "Most killed"), function() Sort("kills") end)
-    p.sName = s:Add(80, T("Nom", "Name"), function() Sort("name") end)
-    p.sLevel = s:Add(80, T("Niveau", "Level"), function() Sort("level") end)
+    p.sKills = s:Add(96, T("Plus tués", "Most killed"), function() Sort("kills") end)
+    p.sName = s:Add(66, T("Nom", "Name"), function() Sort("name") end)
+    p.sLevel = s:Add(70, T("Niveau", "Level"), function() Sort("level") end)
     s:SetWidth(DW)
     p.sort = s
+
+    -- [1.4.5] This character / all my characters (alts share one view).
+    p.scope = Flat(p, 128, 22, "", function()
+        local B = TomoMod_Bestiary
+        if not B then return end
+        B.SetScope(B.Scope() == "all" and "me" or "all")
+        boffset = 0
+        BestiaryReload()
+    end, nil, "chevron_r", true)
+    p.scope:SetPoint("TOPRIGHT", 0, 0)
+    p.scope:HookScript("OnEnter", function(self)
+        local B = TomoMod_Bestiary
+        if not B then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(T("Personnages", "Characters"), YELLOW[1], YELLOW[2], YELLOW[3])
+        GameTooltip:AddLine(T("Clic : voir ce personnage seul ou tous tes personnages additionnés. Chacun garde ses propres rangs et notifications.",
+                              "Click: this character alone, or all your characters added up. Each keeps its own ranks and notifications."), TEXT[1], TEXT[2], TEXT[3], true)
+        local chars = B.Characters()
+        if #chars > 1 then
+            GameTooltip:AddLine(" ")
+            local AI = TomoMod_AltItems
+            for _, c in ipairs(chars) do
+                local hex = (AI and AI.ClassHex and c.rec.class) and AI.ClassHex(c.rec.class) or "fff2ebdb"
+                GameTooltip:AddDoubleLine("|c" .. hex .. c.key .. "|r", tostring(c.rec.total or 0), 1, 1, 1, DIM[1], DIM[2], DIM[3])
+            end
+        end
+        GameTooltip:Show()
+    end)
+    p.scope:HookScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- Species list
     local lf = CreateFrame("Frame", nil, p)
@@ -2075,10 +2136,13 @@ ShowBestiary = function(d)
     p.sort:Select((sort == "name" and p.sName) or (sort == "level" and p.sLevel) or p.sKills)
 
     local t = B.Totals()
+    local all = B.Scope() == "all"
+    p.scope.text:SetText(all and T("Tous mes persos", "All my alts") or T("Ce personnage", "This character"))
     det.name:SetText(DungeonName(d))
     if d.key == BEAST_ALL then
         det.sub:SetText(string.format(T("%d monstres tués  -  %d espèces  -  %d zones", "%d monsters killed  -  %d species  -  %d zones"),
-            t.kills, t.species, t.zones))
+            t.kills, t.species, t.zones)
+            .. (all and string.format(T("  -  %d personnage(s)", "  -  %d character(s)"), t.chars) or ""))
         local tags = { string.format(T("Élites %d", "Elites %d"), t.elites), string.format(T("Rares %d", "Rares %d"), t.rares),
                        string.format(T("Boss %d", "Bosses %d"), t.bosses) }
         if t.first then tags[#tags + 1] = string.format(T("depuis le %s", "since %s"), BeastDate(t.first)) end
@@ -2121,7 +2185,7 @@ ShowBestiary = function(d)
         local c = RANK_COLOR[i]
         parts[#parts + 1] = string.format("%s %s %d", Glyph("diamond", 8, math.floor(c[1] * 255), math.floor(c[2] * 255), math.floor(c[3] * 255)), B.RankName(r), t.ranks[i])
     end
-    p.ranks:SetText(T("Rangs : ", "Ranks: ") .. table.concat(parts, "    "))
+    p.ranks:SetText((all and T("Rangs (tous tes persos) : ", "Ranks (all your alts): ") or T("Rangs : ", "Ranks: ")) .. table.concat(parts, "    "))
 end
 
 -- Refresh after a kill, at most twice a second, only while it shows.
@@ -2131,17 +2195,7 @@ local function BestiaryChanged()
     beastPending = true
     C_Timer.After(0.5, function()
         beastPending = false
-        if not (win and win:IsShown() and win.mode == "beast") then return end
-        local keepOffset = offset
-        list = BuildList("beast")
-        local found
-        for _, d in ipairs(list) do
-            if selected and selected.beast and d.key == selected.key then found = d end
-        end
-        selected = found or list[1]
-        offset = math.min(keepOffset, math.max(0, #list - VISIBLE))
-        RefreshList()
-        ShowDetail(selected)
+        BestiaryReload()
     end)
 end
 

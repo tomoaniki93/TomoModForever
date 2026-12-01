@@ -454,8 +454,17 @@ function AI.Forget(key)
     local chars = Store().chars
     if not chars[key] then return false end
     chars[key] = nil
+    -- [1.4.5] its bestiary goes with it (Bestiary.lua)
+    if type(TomoModForeverAltsDB.bestiary) == "table" then TomoModForeverAltsDB.bestiary[key] = nil end
     Changed()
     return true
+end
+
+--- [1.4.5] Key of the character being played ("Abla Stone"), once it is
+--- complete (after login), and its ruleset. Used by Bestiary.lua.
+function AI.MeKey()
+    Me()
+    return meKey, (me and me.rules) or Rules()
 end
 
 function AI.Money(copper)
