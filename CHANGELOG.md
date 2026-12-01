@@ -1,13 +1,13 @@
 ## ####################################
 
-## CHANGELOG 1.4.4
+## CHANGELOG 1.4.4 - Release
 
 #### Curveball, the flight game
 
 - **New** - `Modules/QOL/Forever/Curveball.lua` (`TomoMod_Curveball`), a 3D pong in a tunnel in the spirit of the old Flash game Curveball, written for TMF (code and drawings our own: `Assets/Textures/Curveball/ball.tga`, `paddle.tga`, `glow.tga`, made by a script). Perspective projection s(z) = 1 / (1 + 3z), tunnel of 11 frames and 4 corner lines (`CreateLine`, rotated textures on a client without it), a bright frame at the ball's depth, ball with a glow, translucent blue paddle following the mouse at the mouth, red paddle at the far end.
 - **New** - Rules: hitting while the paddle moves gives the ball a curve (spin bending its path, fading slowly; walls reflect it), the hit offset steers it; the computer follows where the ball heads at a speed that grows each level and curves too from level 2; 10 points per return times the level, the bonus (3000, melting 100 a second during the rally) for each ball it misses; three of its lives per level, five for you; best score and level per character (`TomoModForeverCharDB.curveball`). Left click serves, right click pauses, Escape closes.
-- **New** - Flights: on boarding a flight path (`PLAYER_CONTROL_LOST` then `UnitOnTaxi`) of at least `flightGame.minFlight` seconds (90; from the flight timer, new `TomoMod_FlightTimer.Remaining()`; a route never flown counts as long), an offer "A 3 min 20 s flight: a game of Curveball?" with Play / No thanks (or the game at once, `flightGame.autoOpen`); "Landing in N s" in the last ten seconds; paused and closed on landing (`PLAYER_CONTROL_GAINED`) or when a fight starts. `/tmfgame` (or `/curveball`) opens it anytime.
-- **New** - Settings page Adventure > Flight game (offer, open at once, minimum flight, sounds, size, best score, Play). On by default (`flightGame.enabled`).
+- **New** - Flights (since handed to the flight games hub, below): on boarding a flight path (`PLAYER_CONTROL_LOST` then `UnitOnTaxi`) of at least `flightGame.minFlight` seconds (90; from the flight timer, new `TomoMod_FlightTimer.Remaining()`; a route never flown counts as long), an offer "A 3 min 20 s flight: a game of Curveball?" with Play / No thanks (or the game at once, `flightGame.autoOpen`); "Landing in N s" in the last ten seconds; paused and closed on landing (`PLAYER_CONTROL_GAINED`) or when a fight starts. `/tmfgame` (or `/curveball`) opens it anytime.
+- **New** - Settings page Adventure > Flight game, now Adventure > Flight games (offer, open at once, minimum flight, sounds, size, best score, Play). On by default (`flightGame.enabled`).
 
 #### Flight games: Gems, Solitaire, Memory
 
@@ -31,10 +31,19 @@
 - **New** - The page: recipes on the left (click to choose, x to remove), on the right the chosen recipe with the number to craft (- / +, Shift by 10) and a table Reagent / Need / Bags / Missing / Unit price / Cost (last scan price until searched), estimated total, your gold, status line. Follows the bags and your gold.
 - **New** - Per line: Search (`C_AuctionHouse.SendSearchQuery`, by price) then the cost of what is missing, cheapest first, without your own auctions; commodities: Buy (`StartCommoditiesPurchase`) then Confirm with the exact price from `COMMODITY_PRICE_UPDATED` (warning if it rose more than 15 %), `ConfirmCommoditiesPurchase`; items sold whole: `PlaceBid` on the cheapest auction per unit, then the next while some are missing. Search all chains the lines. Every purchase starts from a click. Option `auctionScan.shop` (on), card Professions of the Auction house page.
 - **Changed** - Everything about the auction house is expert mode only: scanner panel, scan, tooltip prices and reagents run only with `configGUI.expert`; the Auction house page is hidden in simple mode, and switching mode applies at once (`K.SetExpert` calls `TomoMod_AuctionScan.ApplySettings`, which drives `AuctionShop` too).
+- **Fixed** - TMF shopping page layout (`AuctionShop.lua`): the reagent table was laid out for a wider panel than the auction house gives it, so the line button covered the Unit price and Cost columns. The number columns (Need, Bags, Missing, Unit price, Cost) are now anchored from the right edge, just left of the button (`COLS[].r`, `PlaceCell`, `NAME_R`), whatever the panel's width; the reagent name takes the space left and ends in "..." when too long (full name in the row tooltip). Button 76 wide (`BUTTON_W`), header "Prix unit." in French.
+- **Fixed** - TMF shopping page texts: the "Recipes" header sat under the auction house's character portrait (moved right of it); the empty page's message ran past the right panel on one line (now wrapped inside it, 40 margins); the line note "N at the auction house price" was cut off (now "N at this price").
+- **New** - TMF shopping page: the line button has a tooltip explaining its two steps (Search reads the current offers, then Buy buys what is missing at the price found).
 
 #### Version
 
 - **Changed** - Version 1.4.4 in both TOC files; What's new entries for 1.4.4 (Curveball, flight games, auction house scanner, recipe reagents) in the six languages (`Locales\Locale_144.lua`).
+- **Changed** - What's new: the Curveball entry no longer describes its own flight offer (now the flight games hub's: `/curveball` opens it, page Adventure > Flight games); the TMF shopping entry explains the Search then Buy button. Six languages.
+
+#### Development
+
+- **New** - GitHub Actions CI (`.github/workflows/ci.yml`) on push and pull request: Lua 5.1 syntax check of every non-library Lua file (`luac5.1 -p`, UTF-8 BOM stripped first), XML well-formedness (`xmllint`), the regression tests, the TOC / XML load graph check (`Tools/build_release.py --check`) and critical luacheck diagnostics (221, 321, 511, 512, 521, 531).
+- **New** - `Tools/run_tests.py`: runs every headless Lua harness (`Tools/test_*.lua` through `Tools/run_test.lua`, Lua 5.1 or LuaJIT, one process each, 120 s timeout), then the Python unit tests (`Tools/test_*.py`).
 
 ## ####################################
 
