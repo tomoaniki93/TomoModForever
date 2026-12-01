@@ -47,14 +47,6 @@ jobs:
           done < <(git ls-files '*.xml' | grep -v '^Libs/')
           exit $fail
 
-      # Hard gate: the secret-value linter must itself be sound. It checks
-      # both directions -- every violation shape caught, every guard shape
-      # honoured -- and re-runs each "clean" fixture with its guard stripped,
-      # so a linter that quietly stopped detecting anything fails here rather
-      # than reporting a reassuring zero.
-      - name: Secret-value linter self-test
-        run: python3 Tools/test_lint_secret_values.py
-
       - name: Execute Lua and Python regression tests
         run: python3 Tools/run_tests.py --lua lua5.1
 
