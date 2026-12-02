@@ -223,12 +223,12 @@ def http(method, url, headers=None, payload=None):
 
 
 def cf(path):
-    return http("GET", API + path, {"x-api-key": os.environ["CF_API_KEY"]})["data"]
+    return http("GET", API + path, {"x-api-key": os.environ["935cf18f-6097-4e83-a17f-91884a81d358"]})["data"]
 
 
 def post_discord(chunks, role_id):
-    hook = os.environ["DISCORD_WEBHOOK_URL"]
-    bot = os.getenv("DISCORD_BOT_TOKEN")
+    hook = os.environ["https://discord.com/api/webhooks/1577713763010875482/hfHzTBXMpwIEtXaBkRbE5YG3HviR_19D2COQjZnisidoSU7GaWwkpwKA5XbqijVWKh8M"]
+    bot = os.getenv("1577705361337749514")
     for i, content in enumerate(chunks):
         payload = {
             "content": content,
