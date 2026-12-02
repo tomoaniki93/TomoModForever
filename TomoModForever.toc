@@ -8,6 +8,7 @@
 ## SavedVariables: TomoModForeverDB, TomoModForeverCompanionDB, TomoModForeverDamageMeterDB, TomoModForeverFlightDB, TomoModForeverMailDB, TomoModForeverAltsDB, TomoModForeverAHDB
 ## OptionalDeps: Blizzard_DamageMeter, Overlord
 ## SavedVariablesPerCharacter: TomoModForeverCharDB
+## X-Curse-Project-ID: 1784267
 ## X-oUF: TomoMod_oUF
 ## Author: TomoAniki
 ## Version: 1.4.5
