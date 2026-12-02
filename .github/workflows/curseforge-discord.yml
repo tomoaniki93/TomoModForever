@@ -1,0 +1,55 @@
+name: CurseForge -> Discord
+
+# Every 15 minutes, checks CurseForge for a new TomoMod Forever file and posts
+# its changelog in #announcements. Run it by hand (Actions tab > Run workflow)
+# with "force" ticked to re-announce the latest file, e.g. to test.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Announce the latest file even if already announced"
+        type: boolean
+        default: false
+
+concurrency:
+  group: curseforge-discord
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Tools/cf_discord.py
+          sparse-checkout-cone-mode: false
+
+      # The id of the last file announced is kept in the Actions cache.
+      - name: Restore last announced file
+        uses: actions/cache/restore@v4
+        with:
+          path: .cf-state
+          key: cf-state-${{ github.run_id }}
+          restore-keys: cf-state-
+
+      - name: Check CurseForge and announce
+        id: run
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_ROLE_ID: ${{ vars.DISCORD_ROLE_ID }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          CF_RELEASE_TYPES: ${{ vars.CF_RELEASE_TYPES || '1' }}
+          FORCE: ${{ inputs.force && '1' || '0' }}
+        run: python3 Tools/cf_discord.py
+
+      - name: Save last announced file
+        if: steps.run.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cf-state
+          key: cf-state-${{ github.run_id }}
