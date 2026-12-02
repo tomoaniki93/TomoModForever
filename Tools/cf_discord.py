@@ -223,7 +223,7 @@ def http(method, url, headers=None, payload=None):
 
 
 def cf(path):
-    return http("GET", API + path, {"x-api-key": os.environ["935cf18f-6097-4e83-a17f-91884a81d358"]})["data"]
+    return http("GET", API + path, {"x-api-key": os.environ["CF_API_KEY"]})["data"]
 
 
 def post_discord(chunks, role_id):
