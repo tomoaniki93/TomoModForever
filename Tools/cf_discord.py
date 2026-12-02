@@ -223,12 +223,24 @@ def http(method, url, headers=None, payload=None):
 
 
 def cf(path):
-    return http("GET", API + path, {"x-api-key": os.environ["CF_API_KEY"]})["data"]
+    key = os.getenv("CF_API_KEY", "").strip().strip('"').strip("'")
+    if not key:
+        raise SystemExit("CF_API_KEY is empty: add the repository secret CF_API_KEY "
+                         "(Settings > Secrets and variables > Actions > Secrets).")
+    try:
+        return http("GET", API + path, {"x-api-key": key})["data"]
+    except SystemExit as e:
+        if "HTTP 403" in str(e):
+            raise SystemExit("CurseForge refused the API key (HTTP 403). The key is wrong, revoked, "
+                             "or the secret holds something else. Key seen: %d characters, "
+                             "starts with '%s', ends with '%s'. Compare with console.curseforge.com."
+                             % (len(key), key[:4], key[-4:]))
+        raise
 
 
 def post_discord(chunks, role_id):
-    hook = os.environ["https://discord.com/api/webhooks/1577713763010875482/hfHzTBXMpwIEtXaBkRbE5YG3HviR_19D2COQjZnisidoSU7GaWwkpwKA5XbqijVWKh8M"]
-    bot = os.getenv("1577705361337749514")
+    hook = os.environ["DISCORD_WEBHOOK_URL"]
+    bot = os.getenv("DISCORD_BOT_TOKEN")
     for i, content in enumerate(chunks):
         payload = {
             "content": content,
