@@ -1,6 +1,6 @@
 ## ####################################
 
-## CHANGELOG 2.0.0
+## CHANGELOG 2.0.0 - Release
 
 2.0 rebuilds what you touch to set TMF up: the core, the settings window, the edit mode, the setup wizard and the welcome window. The modules themselves (frames, groups, plates, chat, bags, codex, bestiary, games...) are unchanged and plug into the new core. 1.x settings, profiles and positions carry over automatically.
 
@@ -46,6 +46,7 @@
 - **Fixed** - `Modules/QOL/Forever/AuctionScan.lua`: the scan no longer stays stuck at 10 %. It used to wait only for `REPLICATE_ITEM_LIST_UPDATE`, which does not come when the server ignores the request (a full scan already asked for less than 15 minutes ago, by TMF or another addon such as Auctionator): the scan then ran until the auction house was closed, with the 15-minute wait already counted.
 - **New** - The list is also watched every second (`C_Timer.NewTicker`): once `GetNumReplicateItems()` is above zero and holds still between two checks, it is read even without the event. A list left from an earlier request (its size noted before asking) does not pass for the new one. Event and poll share one entry point (`BeginRead`), so the list is read once.
 - **New** - While waiting, the bar creeps from 10 % towards 19 %. After two minutes without the list the scan stops, the bar goes back to its last state and the chat says why (the server did not send the list; try again once the wait is over). The 15-minute wait stays counted, since the server most likely refused a request too close to the last one.
+- **Changed** - `Modules/QOL/Forever/AuctionShop.lua`: the Find the reagents button sits under the recipe name (`SchematicForm.OutputText`) instead of the top right corner of the recipe page, where it covered the favourite star; it falls back to the corner when the page has no name text.
 - **New** - The chat lines when a scan stops (timeout, auction house closed) in German, Spanish, Italian and Portuguese (`Locales\Locale_200.lua`); English and French stay inline.
 
 #### Version

@@ -791,7 +791,14 @@ function SH.UpdateButton()
     if not form then return end
     if not button then
         button = GoldButton(form, 170, 22, T("Chercher les composants", "Find the reagents"), function() SH.AddCurrent() end)
-        button:SetPoint("TOPRIGHT", form, "TOPRIGHT", -8, -6)
+        -- Under the recipe name (it follows a name on two lines); the
+        -- top right corner when the page has no name text.
+        local name = form.OutputText
+        if name and name.GetObjectType and name:GetObjectType() == "FontString" then
+            button:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -6)
+        else
+            button:SetPoint("TOPRIGHT", form, "TOPRIGHT", -8, -6)
+        end
         button:SetFrameLevel(form:GetFrameLevel() + 20)
         button:SetBackdropColor(0.18, 0.13, 0.07, 0.95)
         button:SetScript("OnEnter", function(s)
