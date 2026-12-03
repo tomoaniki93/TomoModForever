@@ -682,6 +682,7 @@ function TT.Initialize()
     local M = TomoMod_Movers
     if M and M.RegisterEntry then
         M.RegisterEntry({
+            id       = "transport",   -- 2.0 edit mode: native element of the same id
             label    = T("Horaires des bateaux", "Boat times"),
             unlock   = function() unlocked = true; CreateBar(); PlaceBar(); bar:Show(); FillBar(); if bar.SetLocked then bar:SetLocked(false) end end,
             lock     = function() unlocked = false; if bar then if bar.SetLocked then bar:SetLocked(true) end; UpdateBar() end end,

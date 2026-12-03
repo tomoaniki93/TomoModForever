@@ -1,28 +1,30 @@
 -- =====================================================================
--- ConfigUI.lua -- TomoModForever GUI v2 shell
+-- ConfigUI.lua -- the TomoModForever 2.0 settings window
+-- ---------------------------------------------------------------------
+--   header    logo | search | Simple / Expert | edit mode, see-through,
+--             dock, close
+--   sidebar   sections with icons, pages; assistant and reload below
+--   content   the page (built on first open, cached)
+--   footer    profile switcher | toast | where you are
 --
--- One compact window, docked to the side of the screen so the frames
--- being edited stay visible. No Studios: every page lives here and every
--- setting is applied live (Config/Kit.lua).
---
---   * Ghost mode   the window fades while a slider is dragged, while Alt
---                  is held, and (optionally) while the mouse is away
---   * Show me      opening a frame page pulses the real frame on screen
---   * Search       finds any option, opens its page and lights it up
---   * Simple / expert mode, collapsible sidebar sections
+-- Every setting is applied live (Config/Kit.lua). The window steps aside
+-- for the edit mode and comes back after it. Ghost mode: the window
+-- fades while a slider is dragged, while Alt is held, and (optionally)
+-- while the mouse is away, so the interface behind stays visible.
 -- =====================================================================
 
 local L = TomoMod_L
 local W = TomoMod_Widgets
-local TH = W.Theme
 local K = TomoMod_Kit
 local T = K.T
+local Theme = TomoMod_Theme
+local TC = Theme.C
+local TMF = TomoModForever
 
 TomoMod_Config = TomoMod_Config or {}
 local C = TomoMod_Config
 
-local FONT, FONT_BOLD, WHITE = K.FONT, K.FONT_BOLD, K.WHITE
-local LOGO = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Logo.tga"
+local FONT = Theme.FONT
 
 StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] = StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] or {
     OnShow = function(self)
@@ -33,9 +35,9 @@ StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] = StaticPopupDialogs["TOMOMOD_MODULE
         local U = TomoMod_Utils
         if U and U.RestoreTomoUILayer then U.RestoreTomoUILayer(self) end
     end,
-    text     = (L and L["cfg_reload_text"]) or T("Recharger l'interface maintenant ?", "Reload the UI now?"),
-    button1  = (L and L["cfg_reload_confirm"]) or T("Recharger", "Reload"),
-    button2  = (L and L["cfg_reload_later"]) or T("Plus tard", "Later"),
+    text     = T("Recharger l'interface maintenant ?", "Reload the UI now?"),
+    button1  = T("Recharger", "Reload"),
+    button2  = T("Plus tard", "Later"),
     OnAccept = function() ReloadUI() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
 }
@@ -43,29 +45,32 @@ StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] = StaticPopupDialogs["TOMOMOD_MODULE
 -- =====================================================================
 -- LAYOUT
 -- =====================================================================
-local DEF_W, DEF_H   = 780, 600
-local MIN_W, MIN_H   = 620, 440
-local MAX_W, MAX_H   = 1500, 1100
-local NAV_W          = 186
-local TITLE_H        = 40
-local FOOTER_H       = 24
-local NAV_ITEM_H     = 24
-local NAV_HEAD_H     = 26
+local DEF_W, DEF_H   = 980, 680
+local MIN_W, MIN_H   = 780, 500
+local MAX_W, MAX_H   = 1600, 1150
+local NAV_W          = 228
+local HEADER_H       = 54
+local FOOTER_H       = 34
+local NAV_ITEM_H     = 26
+local NAV_HEAD_H     = 30
+local SIDE_FOOT_H    = 74
 
 -- =====================================================================
 -- PAGES
 -- =====================================================================
 local SECTIONS = {
-    { key = "home",      label = nil },
-    { key = "frames",    label = T("Mes cadres", "My frames") },
-    { key = "group",     label = T("Groupe & raid", "Party & raid") },
-    { key = "combat",    label = T("Combat", "Combat") },
-    { key = "adventure", label = T("Aventure", "Adventure") },
-    { key = "interface", label = T("Interface", "Interface") },
-    { key = "comfort",   label = T("Confort", "Comfort") },
-    { key = "tools",     label = T("Outils", "Tools") },
+    { key = "home",      label = nil,                                 icon = "home" },
+    { key = "frames",    label = T("Mes cadres", "My frames"),        icon = "frames" },
+    { key = "group",     label = T("Groupe & raid", "Party & raid"),  icon = "group" },
+    { key = "combat",    label = T("Combat", "Combat"),               icon = "combat" },
+    { key = "adventure", label = T("Aventure", "Adventure"),          icon = "adventure" },
+    { key = "interface", label = T("Interface", "Interface"),         icon = "interface" },
+    { key = "comfort",   label = T("Confort", "Comfort"),             icon = "comfort" },
+    { key = "tools",     label = T("Outils", "Tools"),                icon = "tools" },
 }
-local DEFAULT_COLLAPSED = { interface = true, comfort = true, tools = true }
+local SECTION_BY_KEY = {}
+for _, s in ipairs(SECTIONS) do SECTION_BY_KEY[s.key] = s end
+local DEFAULT_COLLAPSED = { adventure = true, interface = true, comfort = true }
 
 local function LegacyPanel(globalName)
     return function(parent)
@@ -97,12 +102,18 @@ local function QOLPage(tabKey)
 end
 
 local LEGACY = {
-    { key = "cdm",         section = "combat",    label = T("Gestionnaire de recharges", "Cooldown manager"), build = LegacyPanel("TomoMod_ConfigPanel_CooldownManager"), kw = "cdm cooldown manager blizzard essentiels utilitaires" },
-    { key = "damagemeter", section = "combat",    label = T("Compteur de dégâts", "Damage meter"), build = LegacyPanel("TomoMod_ConfigPanel_DamageMeter"), kw = "damage meter dps hps degats soins recap", noCache = true },
-    { key = "general",     section = "interface", label = T("Général", "General"), build = LegacyPanel("TomoMod_ConfigPanel_General"), kw = "general minimap minicarte infos curseur echelle" },
-    { key = "skins",       section = "interface", label = T("Apparence", "Skins"), build = LegacyPanel("TomoMod_ConfigPanel_Skins"), kw = "skins apparence chat sacs bags tooltip infobulles menu quetes" },
-    { key = "sound",       section = "interface", label = T("Son", "Sound"), build = LegacyPanel("TomoMod_ConfigPanel_Sound"), kw = "son sound audio heroisme bloodlust" },
-    { key = "automations", section = "comfort",   label = T("Automatisations", "Automations"), build = QOLPage("automations"), kw = "auto automatisation invitation invocation suppression texte combat" },
+    { key = "cdm",         section = "combat",    label = T("Gestionnaire de recharges", "Cooldown manager"), build = LegacyPanel("TomoMod_ConfigPanel_CooldownManager"), kw = "cdm cooldown manager blizzard essentiels utilitaires",
+      desc = T("Les recharges de Blizzard, rangées dans des conteneurs TMF.", "Blizzard's cooldowns, laid out in TMF holders.") },
+    { key = "damagemeter", section = "combat",    label = T("Compteur de dégâts", "Damage meter"), build = LegacyPanel("TomoMod_ConfigPanel_DamageMeter"), kw = "damage meter dps hps degats soins recap", noCache = true,
+      desc = T("Dégâts, soins et récapitulatifs de combat (/tdm).", "Damage, healing and fight recaps (/tdm).") },
+    { key = "general",     section = "interface", label = T("Général", "General"), build = LegacyPanel("TomoMod_ConfigPanel_General"), kw = "general minimap minicarte infos curseur echelle",
+      desc = T("Minicarte, panneau d'infos, curseur et ancres des fenêtres de Blizzard.", "Minimap, info panel, cursor and Blizzard window anchors.") },
+    { key = "skins",       section = "interface", label = T("Apparence", "Skins"), build = LegacyPanel("TomoMod_ConfigPanel_Skins"), kw = "skins apparence chat sacs bags tooltip infobulles menu quetes",
+      desc = T("Discussion, sacs, infobulles, suivi des quêtes et menus aux couleurs de Forever.", "Chat, bags, tooltips, quest tracker and menus in Forever's colours.") },
+    { key = "sound",       section = "interface", label = T("Son", "Sound"), build = LegacyPanel("TomoMod_ConfigPanel_Sound"), kw = "son sound audio heroisme bloodlust",
+      desc = T("Le son joué quand Furie sanguinaire ou Héroïsme est lancé.", "The sound played when Bloodlust or Heroism goes off.") },
+    { key = "automations", section = "comfort",   label = T("Automatisations", "Automations"), build = QOLPage("automations"), kw = "auto automatisation invitation invocation suppression texte combat",
+      desc = T("Ce que TMF peut faire pour toi, une option à la fois.", "What TMF can do for you, one option at a time.") },
     { key = "cinematic",   section = "comfort",   label = T("Cinématiques", "Cinematics"), build = QOLPage("cinematic"), kw = "cinematique skip passer" },
     { key = "autoquest",   section = "comfort",   label = T("Quêtes auto", "Auto quests"), build = QOLPage("autoquest"), kw = "quete quest auto accepter rendre" },
     { key = "merchant",    section = "comfort",   label = T("Marchand", "Merchant"), build = QOLPage("merchant"), kw = "marchand vendeur reparer vendre gris" },
@@ -111,9 +122,9 @@ local LEGACY = {
     { key = "companion",   section = "comfort",   label = T("Compagnon", "Companion"), build = QOLPage("companion"), kw = "companion compagnon familier" },
     { key = "cvaropt",     section = "comfort",   label = T("Optimisation (CVars)", "Optimisation (CVars)"), build = QOLPage("cvaropt"), kw = "cvar optimisation performance fps" },
     { key = "bagmicro",    section = "comfort",   label = T("Sacs & micro-menu", "Bags & micro menu"), build = QOLPage("bagmicro"), kw = "sacs bags micro menu" },
-    { key = "profiles",    section = "tools",     label = T("Profils", "Profiles"), build = LegacyPanel("TomoMod_ConfigPanel_Profiles"), kw = "profil profile import export sauvegarde backup reset", noCache = true },
+    { key = "profiles",    section = "tools",     label = T("Profils", "Profiles"), build = LegacyPanel("TomoMod_ConfigPanel_Profiles"), kw = "profil profile import export sauvegarde backup reset", noCache = true,
+      desc = T("Profils nommés, par spécialisation ou par contenu, import, export et sauvegardes.", "Named profiles, per specialisation or content, import, export and backups.") },
     { key = "changelog",   section = "tools",     label = T("Nouveautés", "What's new"), build = LegacyPanel("TomoMod_ConfigPanel_Changelog"), kw = "changelog nouveautes version", noCache = true },
-    -- [1.4.0] A developer's tool: listed in expert mode only.
     { key = "diagnostics", section = "tools",     label = T("Diagnostics", "Diagnostics"), build = LegacyPanel("TomoMod_ConfigPanel_Diagnostics"), kw = "diagnostic debug erreurs performance", noCache = true,
       visible = function() return K.Expert() end, fallback = "profiles" },
 }
@@ -137,11 +148,11 @@ local function CollectPages()
 end
 CollectPages()
 
--- Old keys (EditMode gear, Movers routes, bookmarks, other modules).
+-- Old keys (bookmarks, edit mode routes, other modules).
 local ALIASES = {
     accueil = "home", roles = "home", dashboard = "home",
     interface = "general", comfort = "automations", qol = "automations",
-    tools = "profiles",
+    tools = "profiles", layout = "editmode", movers = "editmode", edit = "editmode",
     unitframes = "uf_player", units = "uf_player", player = "uf_player",
     target = "uf_target", focus = "uf_focus", pet = "uf_pet", targettarget = "uf_targettarget",
     bossframe = "uf_boss", boss = "uf_boss",
@@ -153,9 +164,6 @@ local ALIASES = {
     leveling = "xpedge", levelingbar = "xpedge", xp = "xpedge",
 }
 
--- [1.3.6] A page can declare visible = function() ... end: it is left out
--- of the sidebar and the search while that returns false, and opening it
--- (saved last page, a link) leads to its fallback page instead.
 local function PageVisible(def)
     if not (def and def.visible) then return true end
     local ok, v = pcall(def.visible)
@@ -181,7 +189,7 @@ end
 -- =====================================================================
 -- STATE
 -- =====================================================================
-local frame, content, navScroll, navChild, searchBox, crumb
+local frame, content, navScroll, navChild, searchBox, crumb, profileBtn, reloadBtn
 local built = {}            -- [key] = { holder, panel, wrappers }
 local current               -- current page key
 local navRows = {}          -- [key] = row button
@@ -211,8 +219,7 @@ end
 -- =====================================================================
 -- SEARCH INDEX
 -- Widgets call W._RegisterSearchEntry(label, region, kind) while they
--- are built. Only builds this shell starts are recorded, so a lazily
--- built tab cannot be filed under the wrong page.
+-- are built; only builds this shell starts are recorded.
 -- =====================================================================
 local index, indexKeys = {}, {}
 local buildingPage
@@ -244,6 +251,36 @@ function W._RegisterSearchEntry(label, region, kind)
 end
 
 -- =====================================================================
+-- PAGE HEADER for the older panels (the builder pages draw their own)
+-- =====================================================================
+local function LegacyHeader(holder, def)
+    local head = CreateFrame("Frame", nil, holder)
+    head:SetPoint("TOPLEFT", 12, -12)
+    head:SetPoint("TOPRIGHT", -12, -12)
+    local sec = SECTION_BY_KEY[def.section]
+    local kicker = Theme.Text(head, 10, "semi", TC.accent)
+    kicker:SetPoint("TOPLEFT", 4, 0)
+    kicker:SetText(string.upper(sec and sec.label or ""))
+    local title = Theme.Text(head, 19, "semi", TC.text)
+    title:SetPoint("TOPLEFT", kicker, "BOTTOMLEFT", 0, -4)
+    title:SetText(def.label)
+    local h = 44
+    if def.desc then
+        local d = Theme.Text(head, 11, "regular", TC.textDim)
+        d:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
+        d:SetPoint("RIGHT", head, "RIGHT", -4, 0)
+        d:SetWordWrap(true)
+        d:SetText(def.desc)
+        h = h + 22
+    end
+    head:SetHeight(h)
+    local line = Theme.Divider(head, false, TC.border)
+    line:SetPoint("BOTTOMLEFT", 0, 0)
+    line:SetPoint("BOTTOMRIGHT", 0, 0)
+    return h + 22
+end
+
+-- =====================================================================
 -- PAGE BUILD / SWITCH
 -- =====================================================================
 local function BuildPage(key)
@@ -259,21 +296,9 @@ local function BuildPage(key)
 
     local body = holder
     if def.legacy then
-        -- Legacy panels have no hero: give them a slim title strip.
-        local strip = CreateFrame("Frame", nil, holder)
-        strip:SetPoint("TOPLEFT")
-        strip:SetPoint("TOPRIGHT")
-        strip:SetHeight(30)
-        local bg = strip:CreateTexture(nil, "BACKGROUND")
-        bg:SetAllPoints()
-        bg:SetColorTexture(TH.accent[1] * 0.10, TH.accent[2] * 0.09, TH.accent[3] * 0.07, 1)
-        local t = strip:CreateFontString(nil, "OVERLAY")
-        t:SetFont(FONT_BOLD, 13, "")
-        t:SetPoint("LEFT", 14, 0)
-        t:SetTextColor(TH.textHeader[1], TH.textHeader[2], TH.textHeader[3], 1)
-        t:SetText(def.label)
+        local top = LegacyHeader(holder, def)
         body = CreateFrame("Frame", nil, holder)
-        body:SetPoint("TOPLEFT", 0, -30)
+        body:SetPoint("TOPLEFT", 0, -top)
         body:SetPoint("BOTTOMRIGHT")
     end
 
@@ -284,7 +309,6 @@ local function BuildPage(key)
     local wrappers = {}
     buildingPage = key
     W._ghostSink = wrappers
-    -- /tmf perf: each page built, its time and the Lua memory it added.
     local PF = TomoMod_Perf
     local ok, panel
     if PF and PF.Measure then
@@ -298,12 +322,10 @@ local function BuildPage(key)
     if not ok then
         local h = geterrorhandler and geterrorhandler()
         if h then pcall(h, "TomoModForever GUI " .. key .. ": " .. tostring(panel)) end
-        local err = body:CreateFontString(nil, "OVERLAY")
-        err:SetFont(FONT, 11, "")
+        local err = Theme.Text(body, 11, "regular", TC.bad)
         err:SetPoint("TOPLEFT", 16, -16)
         err:SetPoint("RIGHT", -16, 0)
-        err:SetJustifyH("LEFT")
-        err:SetTextColor(1, 0.4, 0.4)
+        err:SetWordWrap(true)
         err:SetText(T("Cette page n'a pas pu s'ouvrir : ", "This page failed to open: ") .. tostring(panel))
         panel = nil
     elseif panel then
@@ -342,10 +364,9 @@ local RelayoutNav   -- defined with the sidebar below
 
 local function SetCrumb(def)
     if not crumb then return end
-    local sec
-    for _, s in ipairs(SECTIONS) do if s.key == def.section then sec = s end end
+    local sec = SECTION_BY_KEY[def.section]
     if sec and sec.label then
-        crumb:SetText("|cff8b6b3f" .. sec.label .. "  /  |r" .. def.label)
+        crumb:SetText(Theme.Colorize(sec.label .. "  /  ", TC.textFaint) .. def.label)
     else
         crumb:SetText(def.label)
     end
@@ -358,75 +379,44 @@ function C.SwitchCategory(key)
     local def = PAGE_BY_KEY[key]
 
     if current and current ~= key then
-        local prev = PAGE_BY_KEY[current]
-        if prev and prev.onHide then pcall(prev.onHide) end
-        local pe = built[current]
-        if pe and pe.holder then pe.holder:Hide() end
+        local old = built[current]
+        if old and old.holder then old.holder:Hide() end
+        local odef = PAGE_BY_KEY[current]
+        if odef and odef.onHide then pcall(odef.onHide) end
     end
+
+    -- The section of the open page stays unfolded.
+    local col = GuiDB().collapsed
+    if col and def.section and col[def.section] then col[def.section] = false end
 
     local entry = BuildPage(key)
     current = key
     GuiDB().lastPage = key
     if entry and entry.holder then
-        entry.holder:SetParent(content)
-        entry.holder:ClearAllPoints()
-        entry.holder:SetAllPoints(content)
         entry.holder:Show()
-        if not C._noGlide and K.Animated() and TomoMod_Utils.SlideIn then TomoMod_Utils.SlideIn(entry.holder, 16, 0, 0.18) end
+        if K.Animated() then
+            entry.holder:SetAlpha(0)
+            Theme.FadeTo(entry.holder, 1, 0.14)
+        end
     end
     if def.onShow then pcall(def.onShow) end
     SetCrumb(def)
-
-    -- Expand the section that holds the page.
-    local col = GuiDB().collapsed
-    if col and col[def.section] then col[def.section] = false end
     if RelayoutNav then RelayoutNav() end
-
-    -- Show me, automatically, without nagging when nothing is on screen.
-    if def.locate and GuiDB().autoLocate ~= false and not C._noGlide then
-        C_Timer.After(0.15, function()
-            if current == key and frame:IsShown() then K.Locate(def.locate, def.label, true) end
-        end)
-    end
 end
 
 function C.RebuildCurrentPage()
-    if not current then return end
-    -- A setting may have shown or hidden a page (see PageVisible).
-    if RelayoutNav then RelayoutNav() end
+    if not (frame and current) then return end
     local entry = built[current]
-    local def = PAGE_BY_KEY[current]
-    -- A rebuild is an in-place refresh: keep the scroll position and skip
-    -- the page glide, so the player does not lose their place.
-    local offset
-    if entry and entry.panel and entry.panel.scroll and entry.panel.scroll.GetVerticalScroll then
-        offset = entry.panel.scroll:GetVerticalScroll()
-    end
-    if entry then
-        if def and def.onHide then pcall(def.onHide) end
-        Park(entry)
-        built[current] = nil
-    end
+    if entry then Park(entry); built[current] = nil end
     local key = current
     current = nil
-    C._noGlide = true
     C.SwitchCategory(key)
-    C._noGlide = nil
-    local ne = built[key]
-    local sc = offset and offset > 0 and ne and ne.panel and ne.panel.scroll
-    if sc then
-        C_Timer.After(0, function()
-            local range = sc:GetVerticalScrollRange() or 0
-            sc:SetVerticalScroll(math.min(offset, range))
-            if ne.panel.UpdateScroll then ne.panel.UpdateScroll() end
-        end)
-    end
 end
 
 function C.InvalidateCategory(key)
-    key = ResolveKey(key)
     local entry = built[key]
     if not entry then return end
+    if key == current then C.RebuildCurrentPage() return end
     Park(entry)
     built[key] = nil
 end
@@ -442,6 +432,7 @@ function C.InvalidatePanels()
         local entry = built[current]
         if entry then Park(entry); built[current] = nil end
     end
+    if C.RefreshFooter then C.RefreshFooter() end
 end
 
 -- Jump to a search hit: open the page, walk its tab bars, scroll, flash.
@@ -479,51 +470,43 @@ end
 local function NavRow(parent, def)
     local b = CreateFrame("Button", nil, parent)
     b:SetHeight(NAV_ITEM_H)
-    local bg = b:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0, 0, 0, 0)
+    local bg = Theme.Fill(b, TC.hover, "BACKGROUND", -6, 0)
     local bar = b:CreateTexture(nil, "ARTWORK")
-    bar:SetWidth(3)
-    bar:SetPoint("TOPLEFT")
-    bar:SetPoint("BOTTOMLEFT")
-    bar:SetColorTexture(TH.accent[1], TH.accent[2], TH.accent[3], 1)
+    bar:SetTexture(Theme.WHITE)
+    bar:SetWidth(2)
+    bar:SetPoint("TOPLEFT", 0, -4)
+    bar:SetPoint("BOTTOMLEFT", 0, 4)
+    Theme.SetColor(bar, TC.accent)
     bar:Hide()
-    -- [1.3.7] Hover wash that fades, and an accent bar that grows from the
-    -- middle when the page becomes the current one.
-    local wash = b:CreateTexture(nil, "BACKGROUND", nil, 1)
-    wash:SetAllPoints()
-    wash:SetColorTexture(TH.accent[1], TH.accent[2], TH.accent[3], 0.07)
-    local hover = K.HoverFade and K.HoverFade(wash, 1, 0.12)
-    local grow = bar:CreateAnimationGroup()
-    local sc = grow:CreateAnimation("Scale")
-    sc:SetScaleFrom(1, 0.1); sc:SetScaleTo(1, 1); sc:SetDuration(0.18); sc:SetSmoothing("OUT")
-    local t = b:CreateFontString(nil, "OVERLAY")
-    t:SetFont(FONT, 11, "")
-    t:SetPoint("LEFT", def.section == "home" and 14 or 22, 0)
-    t:SetPoint("RIGHT", -8, 0)
-    t:SetJustifyH("LEFT")
+    local home = def.section == "home"
+    local icon
+    if home then
+        icon = Theme.IconTexture(b, "home", 14, TC.textDim)
+        icon:SetPoint("LEFT", 14, 0)
+    end
+    local t = Theme.Text(b, 11, "regular", TC.text)
+    t:SetPoint("LEFT", 36, 0)
+    t:SetPoint("RIGHT", -10, 0)
     t:SetText(def.label)
     b.SetActive = function(_, on)
+        bar:SetShown(on)
         if on then
-            bg:SetColorTexture(TH.accent[1], TH.accent[2], TH.accent[3], 0.14)
-            if not bar:IsShown() and K.Animated() then grow:Play() end
-            bar:Show()
-            t:SetTextColor(1, 0.82, 0, 1)
+            Theme.SetColor(bg, TC.accent, 0.10)
+            Theme.SetColor(t, TC.accentHi)
+            if icon then Theme.SetColor(icon, TC.accentHi) end
+            Theme.SetFont(t, 11, "semi")
         else
-            bg:SetColorTexture(0, 0, 0, 0)
-            bar:Hide()
-            t:SetTextColor(TH.text[1], TH.text[2], TH.text[3], 0.92)
+            Theme.SetColor(bg, TC.hover, 0)
+            Theme.SetColor(t, TC.text, 0.9)
+            if icon then Theme.SetColor(icon, TC.textDim) end
+            Theme.SetFont(t, 11, "regular")
         end
     end
     b:SetScript("OnEnter", function()
-        if hover then hover:Set(current ~= def.key)
-        elseif current ~= def.key then bg:SetColorTexture(TH.accent[1], TH.accent[2], TH.accent[3], 0.06) end
+        if current ~= def.key then Theme.SetColor(bg, TC.hover, 0.8) end
         if def.locate then K.Locate(def.locate, def.label, true) end
     end)
-    b:SetScript("OnLeave", function()
-        if hover then hover:Set(false) end
-        b:SetActive(current == def.key)
-    end)
+    b:SetScript("OnLeave", function() b:SetActive(current == def.key) end)
     b:SetScript("OnClick", function() C.SwitchCategory(def.key) end)
     b:SetActive(false)
     return b
@@ -532,30 +515,22 @@ end
 local function NavHead(parent, sec)
     local b = CreateFrame("Button", nil, parent)
     b:SetHeight(NAV_HEAD_H)
-    local t = b:CreateFontString(nil, "OVERLAY")
-    t:SetFont(FONT_BOLD, 10, "")
-    t:SetPoint("LEFT", 12, -2)
-    t:SetTextColor(TH.accent[1], TH.accent[2], TH.accent[3], 1)
+    local icon = Theme.IconTexture(b, sec.icon, 14, Theme.GROUP.misc)
+    icon:SetPoint("LEFT", 14, -2)
+    local t = Theme.Text(b, 10, "semi", TC.textDim)
+    t:SetPoint("LEFT", icon, "RIGHT", 8, 0)
     t:SetText(string.upper(sec.label))
-    local arrow = b:CreateFontString(nil, "OVERLAY")
-    arrow:SetFont(FONT_BOLD, 11, "")
-    arrow:SetPoint("RIGHT", -10, -2)
-    arrow:SetTextColor(TH.textDim[1], TH.textDim[2], TH.textDim[3], 1)
+    local arrow = Theme.IconTexture(b, "chev_down", 10, TC.textFaint)
+    arrow:SetPoint("RIGHT", -12, -2)
     b.arrow = arrow
-    local line = b:CreateTexture(nil, "ARTWORK")
-    line:SetHeight(1)
-    line:SetPoint("BOTTOMLEFT", 10, 0)
-    line:SetPoint("BOTTOMRIGHT", -10, 0)
-    line:SetColorTexture(TH.border[1], TH.border[2], TH.border[3], 0.6)
-    -- [1.3.7] The section title brightens softly on hover.
-    local glow = b:CreateTexture(nil, "BACKGROUND")
-    glow:SetAllPoints()
-    glow:SetColorTexture(TH.accent[1], TH.accent[2], TH.accent[3], 0.05)
-    local hover = K.HoverFade and K.HoverFade(glow, 1, 0.15)
-    if hover then
-        b:SetScript("OnEnter", function() hover:Set(true) end)
-        b:SetScript("OnLeave", function() hover:Set(false) end)
-    end
+    b:SetScript("OnEnter", function()
+        Theme.SetColor(t, TC.text)
+        Theme.SetColor(icon, TC.accent)
+    end)
+    b:SetScript("OnLeave", function()
+        Theme.SetColor(t, TC.textDim)
+        Theme.SetColor(icon, Theme.GROUP.misc)
+    end)
     b:SetScript("OnClick", function()
         local col = GuiDB().collapsed
         col[sec.key] = not col[sec.key]
@@ -568,24 +543,16 @@ local function ResultRow(parent, i)
     local b = resultRows[i]
     if b then return b end
     b = CreateFrame("Button", nil, parent)
-    b:SetHeight(32)
-    local bg = b:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0, 0, 0, 0)
-    b.t = b:CreateFontString(nil, "OVERLAY")
-    b.t:SetFont(FONT, 11, "")
-    b.t:SetPoint("TOPLEFT", 12, -4)
-    b.t:SetPoint("RIGHT", -6, 0)
-    b.t:SetJustifyH("LEFT")
-    b.t:SetTextColor(TH.text[1], TH.text[2], TH.text[3], 1)
-    b.s = b:CreateFontString(nil, "OVERLAY")
-    b.s:SetFont(FONT, 9, "")
-    b.s:SetPoint("TOPLEFT", b.t, "BOTTOMLEFT", 0, -1)
-    b.s:SetPoint("RIGHT", -6, 0)
-    b.s:SetJustifyH("LEFT")
-    b.s:SetTextColor(TH.accent[1], TH.accent[2], TH.accent[3], 0.9)
-    b:SetScript("OnEnter", function() bg:SetColorTexture(TH.accent[1], TH.accent[2], TH.accent[3], 0.10) end)
-    b:SetScript("OnLeave", function() bg:SetColorTexture(0, 0, 0, 0) end)
+    b:SetHeight(36)
+    local bg = Theme.Fill(b, TC.hover, "BACKGROUND", -6, 0)
+    b.t = Theme.Text(b, 11, "regular", TC.text)
+    b.t:SetPoint("TOPLEFT", 14, -5)
+    b.t:SetPoint("RIGHT", -8, 0)
+    b.s = Theme.Text(b, 9, "semi", TC.accent)
+    b.s:SetPoint("TOPLEFT", b.t, "BOTTOMLEFT", 0, -2)
+    b.s:SetPoint("RIGHT", -8, 0)
+    b:SetScript("OnEnter", function() Theme.SetColor(bg, TC.hover, 0.9) end)
+    b:SetScript("OnLeave", function() Theme.SetColor(bg, TC.hover, 0) end)
     b:SetScript("OnClick", function(self)
         if self.entry then JumpTo(self.entry) elseif self.pageKey then C.SwitchCategory(self.pageKey) end
     end)
@@ -622,7 +589,6 @@ local function IndexEverything(onDone)
     Step()
 end
 
--- Diagnostics: how much the search knows about.
 function C.SearchIndexSize() return #index end
 
 local function SearchResults(q)
@@ -642,7 +608,8 @@ local function SearchResults(q)
             local k = e.page .. "\1" .. e.fold
             if d and not seen[k] and PageVisible(d) then
                 seen[k] = true
-                out[#out + 1] = { label = e.label, sub = d.label, entry = e }
+                local sec = SECTION_BY_KEY[d.section]
+                out[#out + 1] = { label = e.label, sub = ((sec and sec.label) and (sec.label .. " / ") or "") .. d.label, entry = e }
             end
         end
     end
@@ -650,12 +617,9 @@ local function SearchResults(q)
 end
 C._SearchResults = SearchResults
 
--- [1.4.0] Called by K.SetExpert: expert-only pages come and go, and the
--- header button follows when the switch came from a page's notice.
 function C.RelayoutNav()
     if C._expertBtn then C._expertBtn:SetOn(K.Expert()) end
     if RelayoutNav then RelayoutNav() end
-    -- The page shown just left the list (expert mode off): its fallback.
     if current and PAGE_BY_KEY[current] and not PageVisible(PAGE_BY_KEY[current]) and C.SwitchCategory then
         C_Timer.After(0, function() C.SwitchCategory(ResolveKey(current)) end)
     end
@@ -664,8 +628,8 @@ end
 function RelayoutNav()
     if not navChild then return end
     local q = searchBox and searchBox:GetText() or ""
-    local y = -4
-    local w = NAV_W - 14
+    local y = -6
+    local w = NAV_W - 16
 
     for _, b in pairs(navRows) do b:Hide() end
     for _, b in pairs(navHeads) do b:Hide() end
@@ -682,7 +646,7 @@ function RelayoutNav()
             b.s:SetText(r.sub)
             b.entry, b.pageKey = r.entry, r.pageKey
             b:Show()
-            y = y - 34
+            y = y - 38
         end
         if #results == 0 then
             local b = ResultRow(navChild, 1)
@@ -693,7 +657,7 @@ function RelayoutNav()
             b.s:SetText("")
             b.entry, b.pageKey = nil, nil
             b:Show()
-            y = y - 34
+            y = y - 38
         end
     else
         local col = GuiDB().collapsed
@@ -708,9 +672,9 @@ function RelayoutNav()
                     h:SetPoint("TOPLEFT", 0, y)
                     h:SetWidth(w)
                     open = not col[sec.key]
-                    h.arrow:SetText(open and "-" or "+")
+                    h.arrow:SetTexture(Theme.Icon(open and "chev_down" or "chev_right"))
                     h:Show()
-                    y = y - NAV_HEAD_H - 2
+                    y = y - NAV_HEAD_H
                 end
                 if open then
                     for _, def in ipairs(PAGES) do
@@ -725,7 +689,7 @@ function RelayoutNav()
                         end
                     end
                 end
-                y = y - 4
+                y = y - 6
             end
         end
     end
@@ -739,14 +703,16 @@ end
 local function ApplyDock()
     if not frame then return end
     local db = GuiDB()
-    local dock = db.dock or "right"
+    local dock = db.dock or "center"
     frame:ClearAllPoints()
     if dock == "left" then
         frame:SetPoint("LEFT", UIParent, "LEFT", 24, 0)
+    elseif dock == "right" then
+        frame:SetPoint("RIGHT", UIParent, "RIGHT", -24, 0)
     elseif dock == "free" and db.pos then
         frame:SetPoint(db.pos[1] or "CENTER", UIParent, db.pos[2] or "CENTER", db.pos[3] or 0, db.pos[4] or 0)
     else
-        frame:SetPoint("RIGHT", UIParent, "RIGHT", -24, 0)
+        frame:SetPoint("CENTER", UIParent, "CENTER", 0, 20)
     end
 end
 
@@ -764,45 +730,6 @@ local function FitToScreen()
     local w, h = frame:GetWidth() or DEF_W, frame:GetHeight() or DEF_H
     if w > maxW or h > maxH then frame:SetSize(math.min(w, maxW), math.min(h, maxH)) end
 end
-
-local function HeaderButton(parent, text, width, tip, onClick)
-    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    b:SetSize(width, 24)
-    b:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-    local t = b:CreateFontString(nil, "OVERLAY")
-    t:SetFont(FONT, 10, "")
-    t:SetPoint("CENTER")
-    b.t = t
-    b.SetOn = function(self, on)
-        self.on = on
-        if on then
-            self:SetBackdropColor(TH.accent[1] * 0.25, TH.accent[2] * 0.20, TH.accent[3] * 0.10, 1)
-            self:SetBackdropBorderColor(1, 0.82, 0, 0.9)
-            t:SetTextColor(1, 0.82, 0, 1)
-        else
-            self:SetBackdropColor(TH.bgLight[1], TH.bgLight[2], TH.bgLight[3], 1)
-            self:SetBackdropBorderColor(TH.border[1], TH.border[2], TH.border[3], 1)
-            t:SetTextColor(TH.text[1], TH.text[2], TH.text[3], 0.9)
-        end
-    end
-    t:SetText(text)
-    b:SetScript("OnClick", onClick)
-    b:SetScript("OnEnter", function(self)
-        self:SetBackdropBorderColor(1, 0.82, 0, 1)
-        if tip then
-            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-            GameTooltip:SetText(text, 1, 0.82, 0)
-            GameTooltip:AddLine(tip, 0.9, 0.88, 0.82, true)
-            GameTooltip:Show()
-        end
-    end)
-    b:SetScript("OnLeave", function(self) self:SetOn(self.on); GameTooltip:Hide() end)
-    b:SetOn(false)
-    return b
-end
-
--- Override Button:SetText for our label FontString.
-local function SetLabel(b, text) b.t:SetText(text) end
 
 -- =====================================================================
 -- GHOST MODE
@@ -843,7 +770,7 @@ local function GhostTarget()
     else
         ghost.pressT, ghost.onSlider = nil, false
     end
-    if GuiDB().ghost ~= false and not frame:IsMouseOver()
+    if GuiDB().ghost == true and not frame:IsMouseOver()
         and not W._openDropdown
         and not (ColorPickerFrame and ColorPickerFrame:IsShown())
         and not (GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()) then
@@ -864,8 +791,83 @@ local function GhostUpdate(self, elapsed)
 end
 
 -- =====================================================================
+-- FOOTER: profiles
+-- =====================================================================
+local function ProfileMenu(owner)
+    local P = TomoMod_Profiles
+    local EM = TMF.EditMode
+    if not (P and P.GetProfileList and EM and EM.ShowMenu) then
+        C.SwitchCategory("profiles")
+        return
+    end
+    -- A second click on the button closes its menu.
+    if EM.menu and EM.menu:IsShown() and EM.menu._owner == owner then
+        EM.HideMenu()
+        return
+    end
+    local order = P.GetProfileList() or {}
+    local active = P.GetActiveProfileName and P.GetActiveProfileName()
+    local items = {}
+    for _, name in ipairs(order) do
+        items[#items + 1] = {
+            text = name, icon = (name == active) and "check" or "profile",
+            func = function()
+                if name == active then return end
+                if P.LoadNamedProfile(name) then
+                    if C.InvalidatePanels then C.InvalidatePanels() end
+                    if StaticPopupDialogs["TOMOMOD_PROFILE_RELOAD"] then
+                        StaticPopup_Show("TOMOMOD_PROFILE_RELOAD")
+                    else
+                        StaticPopup_Show("TOMOMOD_MODULE_RELOAD")
+                    end
+                end
+            end,
+        }
+    end
+    items[#items + 1] = { text = T("Gérer les profils...", "Manage profiles..."), icon = "gear",
+        func = function() C.SwitchCategory("profiles") end }
+    EM.ShowMenu(owner, items, T("Profil actif", "Active profile"))
+    if EM.menu then
+        EM.menu:ClearAllPoints()
+        EM.menu:SetPoint("BOTTOMLEFT", owner, "TOPLEFT", 0, 4)
+        EM.menu:SetFrameStrata("FULLSCREEN_DIALOG")
+        EM.menu:SetFrameLevel(frame:GetFrameLevel() + 50)
+    end
+end
+
+function C.RefreshFooter()
+    if not profileBtn then return end
+    local P = TomoMod_Profiles
+    local name = (P and P.GetActiveProfileName and P.GetActiveProfileName()) or "Default"
+    profileBtn:SetText(T("Profil : ", "Profile: ") .. name)
+    local LC = TomoMod_Lifecycle
+    local pending = LC and LC.PendingReloadCount and LC.PendingReloadCount() or 0
+    if reloadBtn then reloadBtn:SetActive((pending or 0) > 0) end
+end
+
+-- =====================================================================
 -- CREATE
 -- =====================================================================
+local function ModeSwitch(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetSize(150, 28)
+    Theme.Panel(f, TC.control, TC.border)
+    local simple = Theme.Button(f, T("Simple", "Simple"), "ghost", 73, 24, function() K.SetExpert(false) end)
+    simple:SetPoint("LEFT", 2, 0)
+    local expert = Theme.Button(f, T("Expert", "Expert"), "ghost", 73, 24, function() K.SetExpert(true) end)
+    expert:SetPoint("RIGHT", -2, 0)
+    Theme.AttachTooltip(simple, T("Mode simple", "Simple mode"),
+        T("Les réglages essentiels, en mots simples. Idéal pour commencer.", "The essential settings, in plain words. The place to start."), "ANCHOR_BOTTOM")
+    Theme.AttachTooltip(expert, T("Mode expert", "Expert mode"),
+        T("Tous les réglages, y compris les modules avancés et les diagnostics.", "Every setting, including the advanced modules and diagnostics."), "ANCHOR_BOTTOM")
+    f.SetOn = function(_, on)
+        simple:SetActive(not on)
+        expert:SetActive(on and true or false)
+    end
+    f:SetOn(K.Expert())
+    return f
+end
+
 local function CreateWindow()
     if frame then return end
     local db = GuiDB()
@@ -874,18 +876,17 @@ local function CreateWindow()
         if db.collapsed[k] == nil then db.collapsed[k] = v end
     end
 
-    frame = CreateFrame("Frame", "TomoModConfigFrame", UIParent, "BackdropTemplate")
+    frame = CreateFrame("Frame", "TomoModConfigFrame", UIParent)
     frame:SetSize(math.max(MIN_W, math.min(db.w or DEF_W, MAX_W)), math.max(MIN_H, math.min(db.h or DEF_H, MAX_H)))
     frame:SetFrameStrata("FULLSCREEN_DIALOG")
     frame:SetFrameLevel(500)
-    frame:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-    frame:SetBackdropColor(TH.bg[1], TH.bg[2], TH.bg[3], 0.98)
-    frame:SetBackdropBorderColor(TH.border[1], TH.border[2], TH.border[3], 1)
     frame:SetMovable(true)
     frame:SetResizable(true)
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
     frame:SetScale(db.scale or 1)
+    Theme.Panel(frame, TC.bg, TC.borderHi)
+    Theme.Shadow(frame, 22, 0.9)
     frame:Hide()
     TomoMod_Utils.CloseOnEscape(frame)
     FitToScreen()
@@ -899,9 +900,9 @@ local function CreateWindow()
         ghost.alpha = 1
         self:SetAlpha(1)
         self:SetScript("OnUpdate", GhostUpdate)
-        if K.Animated() and TomoMod_Utils.SlideIn then
-            local d = GuiDB().dock
-            TomoMod_Utils.SlideIn(self, d == "left" and -30 or (d == "free" and 0 or 30), d == "free" and -12 or 0, 0.22)
+        if K.Animated() then
+            self:SetAlpha(0)
+            ghost.alpha = 0
         end
         if not current then
             C.SwitchCategory(GuiDB().lastPage or "home")
@@ -909,12 +910,15 @@ local function CreateWindow()
             local def = PAGE_BY_KEY[current]
             if def and def.onShow then pcall(def.onShow) end
         end
+        C.RefreshFooter()
     end)
-    frame:SetScript("OnHide", function(self)
+    frame:SetScript("OnHide", function()
         C.isOpen = false
-        self:SetScript("OnUpdate", nil)
+        frame:SetScript("OnUpdate", nil)
         if W.CloseDropdowns then W.CloseDropdowns() end
         if GameTooltip then GameTooltip:Hide() end
+        local EM = TMF.EditMode
+        if EM and EM.HideMenu and not EM.active then EM.HideMenu() end
         local def = current and PAGE_BY_KEY[current]
         if def and def.onHide then pcall(def.onHide) end
         K.PartyPreview(false)
@@ -925,123 +929,108 @@ local function CreateWindow()
         end
     end)
 
-    -- ---- title bar --------------------------------------------------------
-    local title = CreateFrame("Frame", nil, frame)
-    title:SetPoint("TOPLEFT", 1, -1)
-    title:SetPoint("TOPRIGHT", -1, -1)
-    title:SetHeight(TITLE_H)
-    title:EnableMouse(true)
-    title:RegisterForDrag("LeftButton")
-    title:SetScript("OnDragStart", function() frame:StartMoving() end)
-    title:SetScript("OnDragStop", function()
+    -- ---- header -----------------------------------------------------------
+    local header = CreateFrame("Frame", nil, frame)
+    header:SetPoint("TOPLEFT", 1, -1)
+    header:SetPoint("TOPRIGHT", -1, -1)
+    header:SetHeight(HEADER_H)
+    header:EnableMouse(true)
+    header:RegisterForDrag("LeftButton")
+    header:SetScript("OnDragStart", function() frame:StartMoving() end)
+    header:SetScript("OnDragStop", function()
         frame:StopMovingOrSizing()
         local p, _, rp, x, y = frame:GetPoint(1)
         local d = GuiDB()
         d.dock, d.pos = "free", { p, rp, x, y }
-        if frame._dockBtn then SetLabel(frame._dockBtn, T("Ancrer", "Dock")) end
     end)
-    local tbg = title:CreateTexture(nil, "BACKGROUND")
-    tbg:SetAllPoints()
-    tbg:SetColorTexture(TH.bgDark[1], TH.bgDark[2], TH.bgDark[3], 1)
-    local tline = title:CreateTexture(nil, "ARTWORK")
-    tline:SetHeight(1)
-    tline:SetPoint("BOTTOMLEFT")
-    tline:SetPoint("BOTTOMRIGHT")
-    tline:SetColorTexture(TH.accent[1], TH.accent[2], TH.accent[3], 0.45)
+    Theme.Fill(header, TC.panel, "BACKGROUND", -7)
+    local hline = Theme.Divider(header, false, TC.border)
+    hline:SetPoint("BOTTOMLEFT")
+    hline:SetPoint("BOTTOMRIGHT")
+    local accent = header:CreateTexture(nil, "ARTWORK")
+    accent:SetTexture(Theme.WHITE)
+    accent:SetHeight(2)
+    accent:SetPoint("TOPLEFT")
+    accent:SetPoint("TOPRIGHT")
+    Theme.SetColor(accent, TC.accent, 0.9)
 
-    local logo = title:CreateTexture(nil, "OVERLAY")
-    logo:SetSize(26, 26)
-    logo:SetPoint("LEFT", 10, 0)
-    logo:SetTexture(LOGO)
-    local tt = title:CreateFontString(nil, "OVERLAY")
-    tt:SetFont(FONT_BOLD, 14, "")
-    tt:SetPoint("LEFT", logo, "RIGHT", 8, 0)
-    tt:SetText("|cffffd100Tomo|r|cfff2ebdbMod|r |cffc9a252Forever|r")
+    local logo = header:CreateTexture(nil, "OVERLAY")
+    logo:SetSize(32, 32)
+    logo:SetPoint("LEFT", 14, 0)
+    logo:SetTexture(Theme.LOGO)
+    local title = Theme.Text(header, 15, "semi", TC.text)
+    title:SetPoint("LEFT", logo, "RIGHT", 10, 6)
+    title:SetText("|cffffd100Tomo|r|cfff2ebdbMod|r |cffc9a252Forever|r")
+    local sub = Theme.Text(header, 10, "regular", TC.textFaint)
+    sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
+    -- Only the version: the brand block has the sidebar's width, and a
+    -- longer line ran under the search box.
+    sub:SetText(string.format((L and L["wn_version"]) or "Version %s", tostring(TMF.version)))
 
-    local close = HeaderButton(title, "X", 26, nil, function() frame:Hide() end)
-    close:SetPoint("RIGHT", -8, 0)
+    local close = Theme.IconButton(header, "close", 30, function() frame:Hide() end, T("Fermer", "Close"), T("Échap", "Escape"))
+    close:SetPoint("RIGHT", -10, 0)
 
-    local moveBtn = HeaderButton(title, T("Déplacer", "Move"), 72,
-        T("Déverrouille l'interface pour glisser les cadres. La fenêtre reste ouverte.",
-          "Unlocks the UI so you can drag frames. This window stays open."),
-        function() if TomoMod_Movers and TomoMod_Movers.Toggle then TomoMod_Movers.Toggle() end end)
-    moveBtn:SetPoint("RIGHT", close, "LEFT", -6, 0)
+    local dockBtn = Theme.IconButton(header, "anchor", 30, function()
+        local d = GuiDB()
+        local order = { center = "right", right = "left", left = "center", free = "center" }
+        d.dock = order[d.dock or "center"] or "center"
+        ApplyDock()
+        K.Toast(({ center = T("Fenêtre au centre", "Window centred"), right = T("Fenêtre à droite", "Window on the right"),
+                   left = T("Fenêtre à gauche", "Window on the left") })[d.dock] or "")
+    end, T("Position de la fenêtre", "Window position"),
+        T("Centre, bord droit ou bord gauche : sur un bord, tes cadres restent visibles pendant les réglages.",
+          "Centre, right edge or left edge: on an edge your frames stay visible while you set them up."))
+    dockBtn:SetPoint("RIGHT", close, "LEFT", -2, 0)
 
-    local dockBtn = HeaderButton(title, T("Ancrer", "Dock"), 64,
-        T("Colle la fenêtre au bord droit ou gauche de l'écran pour garder tes cadres visibles.",
-          "Snaps the window to the right or left edge so your frames stay visible."),
-        function(self)
-            local d = GuiDB()
-            d.dock = (d.dock == "right" or d.dock == nil) and "left" or "right"
-            ApplyDock()
-        end)
-    dockBtn:SetPoint("RIGHT", moveBtn, "LEFT", -6, 0)
-    frame._dockBtn = dockBtn
-
-    local ghostBtn = HeaderButton(title, T("Transparence", "See-through"), 92,
+    local ghostBtn = Theme.IconButton(header, "eye", 30, function(self)
+        local d = GuiDB()
+        d.ghost = d.ghost ~= true
+        self:SetActive(d.ghost)
+        K.Toast(d.ghost and T("Transparence : activée", "See-through: on") or T("Transparence : désactivée", "See-through: off"))
+    end, T("Voir à travers", "See-through"),
         T("Activé : la fenêtre s'estompe quand ta souris en sort.\nToujours : elle s'efface quand tu tires un curseur ou maintiens Alt.",
-          "On: the window fades when your mouse leaves it.\nAlways: it fades while you drag a slider or hold Alt."),
-        function(self)
-            local d = GuiDB()
-            d.ghost = (d.ghost == false)
-            self:SetOn(d.ghost ~= false)
-        end)
-    ghostBtn:SetPoint("RIGHT", dockBtn, "LEFT", -6, 0)
-    ghostBtn:SetOn(db.ghost ~= false)
+          "On: the window fades when your mouse leaves it.\nAlways: it fades while you drag a slider or hold Alt."))
+    ghostBtn:SetPoint("RIGHT", dockBtn, "LEFT", -2, 0)
+    ghostBtn:SetActive(db.ghost == true)
 
-    local expertBtn = HeaderButton(title, T("Mode expert", "Expert mode"), 86,
-        T("Affiche tous les réglages avancés. Désactivé : seulement l'essentiel.",
-          "Shows every advanced setting. Off: only the essentials."),
-        function(self)
-            K.SetExpert(not K.Expert())
-            self:SetOn(K.Expert())
-        end)
-    expertBtn:SetPoint("RIGHT", ghostBtn, "LEFT", -6, 0)
-    expertBtn:SetOn(K.Expert())
-    C._expertBtn = expertBtn
+    local editBtn = Theme.Button(header, T("Mode édition", "Edit mode"), "secondary", nil, 30, function()
+        local EM = TMF.EditMode
+        if EM then EM.Toggle() end
+    end)
+    editBtn:SetIcon("move", 14)
+    editBtn:SetPoint("RIGHT", ghostBtn, "LEFT", -10, 0)
+    Theme.AttachTooltip(editBtn, T("Mode édition", "Edit mode"),
+        T("Déplace et aligne chaque élément de l'interface. La fenêtre revient ensuite.\n/tmf edit", "Move and align every element of the interface. This window comes back afterwards.\n/tmf edit"), "ANCHOR_BOTTOM")
 
-    -- ---- sidebar ----------------------------------------------------------
-    local side = CreateFrame("Frame", nil, frame)
-    side:SetPoint("TOPLEFT", 1, -(TITLE_H + 1))
-    side:SetPoint("BOTTOMLEFT", 1, FOOTER_H + 1)
-    side:SetWidth(NAV_W)
-    local sbg = side:CreateTexture(nil, "BACKGROUND")
-    sbg:SetAllPoints()
-    sbg:SetColorTexture(TH.bgMid[1], TH.bgMid[2], TH.bgMid[3], 1)
-    local sline = side:CreateTexture(nil, "ARTWORK")
-    sline:SetWidth(1)
-    sline:SetPoint("TOPRIGHT")
-    sline:SetPoint("BOTTOMRIGHT")
-    sline:SetColorTexture(TH.border[1], TH.border[2], TH.border[3], 1)
+    local mode = ModeSwitch(header)
+    mode:SetPoint("RIGHT", editBtn, "LEFT", -12, 0)
+    C._expertBtn = mode
 
-    local sw = CreateFrame("Frame", nil, side, "BackdropTemplate")
-    sw:SetPoint("TOPLEFT", 8, -8)
-    sw:SetPoint("TOPRIGHT", -8, -8)
-    sw:SetHeight(26)
-    sw:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-    sw:SetBackdropColor(TH.bgDark[1], TH.bgDark[2], TH.bgDark[3], 1)
-    sw:SetBackdropBorderColor(TH.border[1], TH.border[2], TH.border[3], 1)
+    -- search
+    local sw = CreateFrame("Frame", nil, header)
+    sw:SetHeight(30)
+    sw:SetPoint("LEFT", header, "LEFT", NAV_W + 14, 0)
+    sw:SetPoint("RIGHT", mode, "LEFT", -16, 0)
+    -- The brand block never runs under the search box (cut with "..." instead).
+    title:SetPoint("RIGHT", sw, "LEFT", -10, 6)
+    sub:SetPoint("TOPRIGHT", title, "BOTTOMRIGHT", 0, -2)
+    title:SetJustifyH("LEFT")
+    sub:SetJustifyH("LEFT")
+    local _, swEdge = Theme.Panel(sw, TC.control, TC.border)
+    local sIcon = Theme.IconTexture(sw, "search", 13, TC.textFaint)
+    sIcon:SetPoint("LEFT", 10, 0)
     searchBox = CreateFrame("EditBox", nil, sw)
-    searchBox:SetPoint("TOPLEFT", 8, 0)
-    searchBox:SetPoint("BOTTOMRIGHT", -22, 0)
+    searchBox:SetPoint("TOPLEFT", 30, 0)
+    searchBox:SetPoint("BOTTOMRIGHT", -26, 0)
     searchBox:SetAutoFocus(false)
     searchBox:SetFont(FONT, 11, "")
-    searchBox:SetTextColor(TH.text[1], TH.text[2], TH.text[3], 1)
-    local ph = searchBox:CreateFontString(nil, "OVERLAY")
-    ph:SetFont(FONT, 11, "")
+    searchBox:SetTextColor(TC.text[1], TC.text[2], TC.text[3], 1)
+    local ph = Theme.Text(searchBox, 11, "regular", TC.textFaint)
     ph:SetPoint("LEFT", 0, 0)
-    ph:SetTextColor(TH.textFaint[1], TH.textFaint[2], TH.textFaint[3], 1)
     ph:SetText(T("Rechercher un réglage...", "Search a setting..."))
-    local clr = CreateFrame("Button", nil, sw)
-    clr:SetSize(18, 18)
+    local clr = Theme.IconButton(sw, "close", 22, function() searchBox:SetText(""); searchBox:ClearFocus() end)
     clr:SetPoint("RIGHT", -4, 0)
-    local clrT = clr:CreateFontString(nil, "OVERLAY")
-    clrT:SetFont(FONT_BOLD, 11, "")
-    clrT:SetPoint("CENTER")
-    clrT:SetText("x")
-    clrT:SetTextColor(TH.textDim[1], TH.textDim[2], TH.textDim[3], 1)
     clr:Hide()
-    clr:SetScript("OnClick", function() searchBox:SetText(""); searchBox:ClearFocus() end)
     searchBox:SetScript("OnTextChanged", function(self)
         local txt = self:GetText() or ""
         ph:SetShown(txt == "")
@@ -1056,12 +1045,22 @@ local function CreateWindow()
         if first and first:IsShown() and (first.entry or first.pageKey) then first:Click() end
         self:ClearFocus()
     end)
-    searchBox:SetScript("OnEditFocusGained", function() sw:SetBackdropBorderColor(TH.accent[1], TH.accent[2], TH.accent[3], 1) end)
-    searchBox:SetScript("OnEditFocusLost", function() sw:SetBackdropBorderColor(TH.border[1], TH.border[2], TH.border[3], 1) end)
+    searchBox:SetScript("OnEditFocusGained", function() swEdge:SetColor(TC.accent, 1); Theme.SetColor(sIcon, TC.accent) end)
+    searchBox:SetScript("OnEditFocusLost", function() swEdge:SetColor(TC.border, 1); Theme.SetColor(sIcon, TC.textFaint) end)
+
+    -- ---- sidebar ------------------------------------------------------------
+    local side = CreateFrame("Frame", nil, frame)
+    side:SetPoint("TOPLEFT", 1, -(HEADER_H + 1))
+    side:SetPoint("BOTTOMLEFT", 1, FOOTER_H + 1)
+    side:SetWidth(NAV_W)
+    Theme.Fill(side, TC.panel, "BACKGROUND", -7)
+    local sline = Theme.Divider(side, true, TC.border)
+    sline:SetPoint("TOPRIGHT")
+    sline:SetPoint("BOTTOMRIGHT")
 
     local navHost = CreateFrame("Frame", nil, side)
-    navHost:SetPoint("TOPLEFT", 4, -42)
-    navHost:SetPoint("BOTTOMRIGHT", -2, 4)
+    navHost:SetPoint("TOPLEFT", 6, -8)
+    navHost:SetPoint("BOTTOMRIGHT", -2, SIDE_FOOT_H)
     navScroll = W.CreateScrollPanel(navHost)
     navChild = navScroll.child
     for _, def in ipairs(PAGES) do navRows[def.key] = NavRow(navChild, def) end
@@ -1069,38 +1068,56 @@ local function CreateWindow()
         if sec.label then navHeads[sec.key] = NavHead(navChild, sec) end
     end
 
-    -- ---- content ----------------------------------------------------------
+    local sideFoot = CreateFrame("Frame", nil, side)
+    sideFoot:SetPoint("BOTTOMLEFT", 0, 0)
+    sideFoot:SetPoint("BOTTOMRIGHT", -1, 0)
+    sideFoot:SetHeight(SIDE_FOOT_H)
+    local sfLine = Theme.Divider(sideFoot, false, TC.border)
+    sfLine:SetPoint("TOPLEFT")
+    sfLine:SetPoint("TOPRIGHT")
+    local wizard = Theme.Button(sideFoot, T("Assistant d'installation", "Setup wizard"), "ghost", NAV_W - 20, 28, function()
+        TMF.OpenInstaller(true)
+    end)
+    wizard:SetIcon("wand", 13)
+    wizard:SetPoint("TOP", 0, -8)
+    reloadBtn = Theme.Button(sideFoot, T("Recharger l'interface", "Reload the UI"), "ghost", NAV_W - 20, 28, function() ReloadUI() end)
+    reloadBtn:SetIcon("reload", 13)
+    reloadBtn:SetPoint("TOP", wizard, "BOTTOM", 0, -2)
+
+    -- ---- content ------------------------------------------------------------
     content = CreateFrame("Frame", nil, frame)
-    content:SetPoint("TOPLEFT", NAV_W + 2, -(TITLE_H + 1))
+    content:SetPoint("TOPLEFT", NAV_W + 2, -(HEADER_H + 1))
     content:SetPoint("BOTTOMRIGHT", -1, FOOTER_H + 1)
-    local cbg = content:CreateTexture(nil, "BACKGROUND", nil, -8)
-    cbg:SetAllPoints()
-    cbg:SetColorTexture(TH.bg[1] * 0.8, TH.bg[2] * 0.8, TH.bg[3] * 0.8, 1)
 
     -- ---- footer -------------------------------------------------------------
     local foot = CreateFrame("Frame", nil, frame)
     foot:SetPoint("BOTTOMLEFT", 1, 1)
     foot:SetPoint("BOTTOMRIGHT", -1, 1)
     foot:SetHeight(FOOTER_H)
-    local fbg = foot:CreateTexture(nil, "BACKGROUND")
-    fbg:SetAllPoints()
-    fbg:SetColorTexture(TH.bgDark[1], TH.bgDark[2], TH.bgDark[3], 1)
-    crumb = foot:CreateFontString(nil, "OVERLAY")
-    crumb:SetFont(FONT, 10, "")
-    crumb:SetPoint("LEFT", 10, 0)
-    crumb:SetTextColor(TH.textDim[1], TH.textDim[2], TH.textDim[3], 1)
+    Theme.Fill(foot, TC.panel, "BACKGROUND", -7)
+    local fline = Theme.Divider(foot, false, TC.border)
+    fline:SetPoint("TOPLEFT")
+    fline:SetPoint("TOPRIGHT")
+
+    profileBtn = Theme.Button(foot, T("Profil : ", "Profile: "), "ghost", nil, 26, function(self) ProfileMenu(self) end)
+    profileBtn:SetIcon("profile", 13)
+    profileBtn:SetPoint("LEFT", 8, 0)
+    Theme.AttachTooltip(profileBtn, T("Profils", "Profiles"),
+        T("Change de profil, ou ouvre la page des profils.", "Switch profile, or open the profiles page."), "ANCHOR_TOP")
+
     local toastHolder = CreateFrame("Frame", nil, foot)
     toastHolder:SetAllPoints()
-    local toast = toastHolder:CreateFontString(nil, "OVERLAY")
-    toast:SetFont(FONT_BOLD, 10, "")
-    toast:SetPoint("CENTER", 20, 0)
+    local toast = Theme.Text(toastHolder, 10, "semi", TC.accent)
+    toast:SetPoint("CENTER", 0, 0)
     toast:Hide()
     K.SetToastHost(toast)
-    local hint = foot:CreateFontString(nil, "OVERLAY")
-    hint:SetFont(FONT, 10, "")
-    hint:SetPoint("RIGHT", -24, 0)
-    hint:SetTextColor(TH.textFaint[1], TH.textFaint[2], TH.textFaint[3], 1)
+
+    local hint = Theme.Text(foot, 10, "regular", TC.textFaint)
+    hint:SetPoint("RIGHT", -26, 0)
     hint:SetText(T("Alt : voir à travers", "Alt: see through"))
+    crumb = Theme.Text(foot, 10, "regular", TC.textDim)
+    crumb:SetPoint("RIGHT", hint, "LEFT", -18, 0)
+    crumb:SetJustifyH("RIGHT")
 
     local grip = CreateFrame("Button", nil, frame)
     grip:SetSize(16, 16)
@@ -1121,12 +1138,9 @@ local function CreateWindow()
         local d = GuiDB()
         d.w = math.floor((frame:GetWidth() or DEF_W) + 0.5)
         d.h = math.floor((frame:GetHeight() or DEF_H) + 0.5)
-        -- StartSizing re-anchors to TOPLEFT: keep the dock if there was one.
         if d.dock ~= "free" then ApplyDock() end
-        -- Pages lay their rows out once, at the width they were built for:
-        -- wrapped texts got taller in a narrower window and ran into the
-        -- next row. A new width rebuilds the open page and forgets the
-        -- cached ones, which rebuild when next opened.
+        -- Pages lay their rows out at the width they were built for: a new
+        -- width rebuilds the open page and forgets the cached ones.
         local nw = frame:GetWidth() or 0
         if widthAtGrab and math.abs(nw - widthAtGrab) > 2 then
             for k, entry in pairs(built) do
@@ -1146,15 +1160,20 @@ end
 -- =====================================================================
 -- PUBLIC API
 -- =====================================================================
-function C.Toggle()
+local function Ensure()
     if not TomoModForeverDB then
         print("|cffff0000TomoMod|r " .. ((L and L["msg_db_not_init"]) or "DB not initialized"))
-        return
+        return false
     end
     if not frame then
         local PF = TomoMod_Perf
         if PF and PF.Measure then PF.Measure("window", CreateWindow) else CreateWindow() end
     end
+    return true
+end
+
+function C.Toggle()
+    if not Ensure() then return end
     if frame:IsShown() then
         frame:Hide()
     else
@@ -1164,10 +1183,7 @@ function C.Toggle()
 end
 
 function C.Show()
-    if not frame then
-        local PF = TomoMod_Perf
-        if PF and PF.Measure then PF.Measure("window", CreateWindow) else CreateWindow() end
-    end
+    if not Ensure() then return end
     if not frame:IsShown() then
         frame:Show()
         if not current then C.SwitchCategory(GuiDB().lastPage or "home") end
@@ -1180,12 +1196,18 @@ end
 
 function C.OpenCategory(key)
     C.Show()
-    if key then C.SwitchCategory(key) end
+    if key and frame then C.SwitchCategory(key) end
 end
 
 function C.OpenComfortPage(key) C.OpenCategory(key) end
 
--- The Studios are gone; old callers land on the matching page.
+function C.SetSearch(text)
+    if not searchBox then return end
+    searchBox:SetText(text or "")
+end
+C.RunSearch = C.SetSearch
+
+-- The 1.x Studios are gone; old callers land on the matching page.
 local STUDIO_TO_PAGE = {
     astral = "uf_player", group = "party", resourcecast = "resources", cooldown = "spellbars",
 }
@@ -1205,6 +1227,7 @@ function C.ApplyGUIScale()
     if not frame then return end
     frame:SetScale(GuiDB().scale or 1)
     FitToScreen()
+    Theme.RefreshPixels()
 end
 
 function C.ResetGUISize()
@@ -1215,5 +1238,12 @@ function C.ResetGUISize()
         frame:SetSize(DEF_W, DEF_H)
         FitToScreen()
         ApplyDock()
+        Theme.RefreshPixels()
     end
 end
+
+-- Coming back from the edit mode: the footer may show a new profile
+-- state, and a page that drew positions may be stale.
+TMF.Listen("EDITMODE_CLOSED", function()
+    if frame and frame:IsShown() and C.RefreshFooter then C.RefreshFooter() end
+end)

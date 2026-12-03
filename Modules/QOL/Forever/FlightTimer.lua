@@ -674,6 +674,7 @@ function FT.Initialize()
 
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "flightTimer",   -- 2.0 edit mode: native element of the same id
             label    = T("Temps de vol", "Flight timer"),
             unlock   = function() FT.Preview(true); if bar and bar.SetLocked then bar:SetLocked(false) end end,
             lock     = function() if bar and bar.SetLocked then bar:SetLocked(true) end; FT.Preview(false) end,

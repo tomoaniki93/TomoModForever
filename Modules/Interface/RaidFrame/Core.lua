@@ -1652,6 +1652,7 @@ function RF.Initialize()
     -- Register with the unified mover system (/tmf layout)
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "raid",   -- 2.0 edit mode: native element of the same id
             label    = (TomoMod_L and TomoMod_L["mover_raidframes"]) or "Raid Frames",
             unlock   = function()
                 if RF.IsLocked() then RF.ToggleLock() end

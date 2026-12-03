@@ -24,7 +24,8 @@
 -- With this look the TMF frames of the player, target, target of target
 -- and pet are switched off (UF.ApplyAnimationVisibility, UnitFrame.lua),
 -- and so are the TMF cast bars of the player, target and pet
--- (CB.CreateCastbar, Castbar.lua). Focus and boss frames keep the TMF look.
+-- (CB.CreateCastbar, Castbar.lua) and the centered resource bars
+-- (ResourceBars.lua, 2.0). Focus and boss frames keep the TMF look.
 -- If the Braise addon itself is loaded, this look stands down: two halos
 -- would sit on top of each other.
 --
@@ -58,6 +59,7 @@ B.defaults = {
     pet          = true,   -- inner arcs for the pet
     tot          = true,   -- target of target, above the target's name
     auraPlayer   = true,   -- your buffs and debuffs, left of the halo
+    auraPlayerMode = "all", -- "all": buffs and debuffs, "debuffs": debuffs only
     auraTarget   = true,   -- the target's buffs and debuffs, right of the halo
     cast         = true,   -- cast arcs (player, target)
     combo        = true,   -- combo point pips
@@ -447,6 +449,12 @@ function B.Sync()
     local UF = TomoMod_UnitFrames
     if UF and UF.ApplyAnimationVisibility then UF.ApplyAnimationVisibility() end
     SyncCastbars(want)
+    -- The halo shows the resources: the centered bars stand down with this
+    -- look and come back without it (ResourceBars reads B.IsWanted).
+    if lastWanted ~= nil and lastWanted ~= want then
+        local RB = TomoMod_ResourceBars
+        if RB and RB.ApplySettings then pcall(RB.ApplySettings) end
+    end
     lastWanted = want
 end
 
@@ -543,6 +551,7 @@ end)
 -- ---------------------------------------------------------------------
 if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
     TomoMod_Movers.RegisterEntry({
+        id       = "animHUD",   -- 2.0 edit mode: native element of the same id
         label    = T("HUD Animation", "Animation HUD"),
         unlock   = function()
             if B.active and not B.IsMoving() and B.Halo then B.Halo:ToggleMover() end

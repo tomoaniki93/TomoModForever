@@ -1,17 +1,16 @@
 ## Interface: 16001
 ## 
 ## Title: |cffFFD100Tomo|r|cffF2EBDBMod|r |cffC9A252Forever|r
-## Notes: Streamlined TomoMod UI replacement for WoW: Forever.
-## Notes-frFR: Remplacement d'interface TomoMod allégé pour WoW : Forever.
+## Notes: A complete, animated interface for WoW: Forever, with an edit mode, a setup wizard and simple / expert settings.
+## Notes-frFR: Une interface complète et animée pour WoW : Forever, avec mode édition, assistant et réglages simple / expert.
 ## Category: |cffC9A252HUD|r
 ## 
 ## SavedVariables: TomoModForeverDB, TomoModForeverCompanionDB, TomoModForeverDamageMeterDB, TomoModForeverFlightDB, TomoModForeverMailDB, TomoModForeverAltsDB, TomoModForeverAHDB
 ## OptionalDeps: Blizzard_DamageMeter, Overlord
 ## SavedVariablesPerCharacter: TomoModForeverCharDB
-## X-Curse-Project-ID: 1784267
 ## X-oUF: TomoMod_oUF
 ## Author: TomoAniki
-## Version: 1.4.5
+## Version: 2.0.0
 ## IconTexture: Interface\AddOns\TomoModForever\Assets\Textures\Logo64.tga
 
 ## =====================

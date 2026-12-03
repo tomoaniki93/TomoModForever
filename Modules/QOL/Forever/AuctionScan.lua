@@ -206,6 +206,44 @@ local function ReadBatch()
 end
 
 local ev = CreateFrame("Frame")
+local WAIT_MAX = 120      -- seconds to wait for the list before giving up
+local OnTimeout
+
+local function NumReplicate()
+    local ok, n = pcall(C_AuctionHouse.GetNumReplicateItems)
+    return ok and tonumber(n) or 0
+end
+
+-- The list is there: read it (once, from the event or from the poll).
+local function BeginRead()
+    if not scan or scan.reading then return end
+    scan.reading = true
+    if scan.ticker then scan.ticker:Cancel(); scan.ticker = nil end
+    ev:UnregisterEvent("REPLICATE_ITEM_LIST_UPDATE")
+    scan.total = NumReplicate()
+    if OnProgress then OnProgress(0.2) end
+    ReadBatch()
+end
+
+-- REPLICATE_ITEM_LIST_UPDATE does not always come: the list is also
+-- watched every second, read once its size holds still, and the wait
+-- ends after WAIT_MAX seconds.
+local function Poll()
+    if not scan or scan.reading then return end
+    local n = NumReplicate()
+    local waited = GetTime() - scan.started
+    if n > 0 and n ~= scan.before and n == scan.lastN then
+        BeginRead()
+        return
+    end
+    scan.lastN = n
+    if waited > WAIT_MAX then
+        if OnTimeout then OnTimeout() end
+        return
+    end
+    -- Creep from 10 % towards 19 % so the wait shows.
+    if OnProgress then OnProgress(0.1 + 0.09 * math.min(1, waited / WAIT_MAX)) end
+end
 
 -- Everything about the auction house is expert mode only (1.4.4).
 local function Expert()
@@ -226,18 +264,31 @@ function AS.Start()
     if not ok then return false, wait end
     if not (C_AuctionHouse and C_AuctionHouse.ReplicateItems) then return false end
     scan = { total = 0, index = 0, pending = {}, result = {}, started = GetTime() }
+    -- A list left from an earlier request must not pass for the new one.
+    scan.before = NumReplicate()
     House(true).cooldown = time()
     ev:RegisterEvent("REPLICATE_ITEM_LIST_UPDATE")
     C_AuctionHouse.ReplicateItems()
+    scan.ticker = C_Timer.NewTicker(1, Poll)
     if OnProgress then OnProgress(0.1) end
     return true
 end
 
-local function Abort()
-    if not scan then return end
+local function Stop()
+    if not scan then return false end
+    if scan.ticker then scan.ticker:Cancel() end
     scan = nil
     ev:UnregisterEvent("REPLICATE_ITEM_LIST_UPDATE")
-    if OnFail then OnFail() end
+    return true
+end
+
+local function Abort()
+    if Stop() and OnFail then OnFail() end
+end
+
+OnTimeout = function()
+    if not Stop() then return end
+    if OnFail then OnFail(true) end
 end
 
 function AS.Scanning() return scan ~= nil end
@@ -526,7 +577,7 @@ OnDone = function(n)
     print("|cffffd100TomoModForever|r " .. string.format(T("Scan terminé : %s objets.", "Scan done: %s items."), Grouped(n)))
 end
 
-OnFail = function()
+OnFail = function(timeout)
     if panel then
         panel.shineAnim:Stop()
         panel.shine:SetAlpha(0)
@@ -534,7 +585,13 @@ OnFail = function()
         SetProgress(h and h.scan and 1 or 0)
         Status()
     end
-    print("|cffffd100TomoModForever|r " .. T("Scan interrompu : l'hôtel des ventes a été fermé.", "Scan stopped: the auction house was closed."))
+    if timeout then
+        print("|cffffd100TomoModForever|r " .. T(
+            "Scan interrompu : le serveur n'a pas envoyé la liste (un scan complet a sans doute déjà été demandé il y a moins de 15 minutes, par TMF ou un autre addon). Réessaie à la fin du délai.",
+            "Scan stopped: the server did not send the list (a full scan was likely already asked for less than 15 minutes ago, by TMF or another addon). Try again once the wait is over."))
+    else
+        print("|cffffd100TomoModForever|r " .. T("Scan interrompu : l'hôtel des ventes a été fermé.", "Scan stopped: the auction house was closed."))
+    end
 end
 
 -- ---------------------------------------------------------------------
@@ -542,11 +599,7 @@ end
 -- ---------------------------------------------------------------------
 ev:SetScript("OnEvent", function(_, event)
     if event == "REPLICATE_ITEM_LIST_UPDATE" then
-        ev:UnregisterEvent("REPLICATE_ITEM_LIST_UPDATE")
-        if not scan then return end
-        scan.total = C_AuctionHouse.GetNumReplicateItems() or 0
-        if OnProgress then OnProgress(0.2) end
-        ReadBatch()
+        BeginRead()
     elseif event == "AUCTION_HOUSE_SHOW" then
         C_Timer.After(0, ShowPanel)
     elseif event == "AUCTION_HOUSE_CLOSED" then

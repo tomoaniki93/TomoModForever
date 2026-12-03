@@ -88,14 +88,17 @@ end
 
 local L = TomoMod_L
 
--- Palette
-local A  = { TomoMod_Utils.BRAND[1], TomoMod_Utils.BRAND[2], TomoMod_Utils.BRAND[3] }   -- antique gold accent
-local AD = { TomoMod_Utils.BRAND_DARK[1], TomoMod_Utils.BRAND_DARK[2], TomoMod_Utils.BRAND_DARK[3] }   -- teal dark
-local BG = { 0.086, 0.071, 0.055,  0.98 }
-local BG2= { 0.10,  0.10,  0.13,  1    }
-local BD = { 0.380, 0.290, 0.170,  1    }
-local TX = { 0.949, 0.922, 0.859,  1    }
-local DM = { 0.66,  0.62,  0.54,  1    }
+-- Palette: the 2.0 design system (Core/Theme.lua).
+local Theme = TomoMod_Theme
+local TC = Theme.C
+local W = TomoMod_Widgets
+local T = TomoModForever.T
+local A  = TC.accent
+local AD = TC.accentLo
+local BG2= TC.control
+local BD = TC.border
+local TX = TC.text
+local DM = TC.textDim
 
 -- Dimensions & chrome
 local PANEL_W   = 820
@@ -137,93 +140,47 @@ end
 -- WIDGET HELPERS (légers, propres au look installeur)
 -- ============================================================
 local function Sec(parent, text, y)
-    local strip = parent:CreateTexture(nil, "BACKGROUND")
-    strip:SetHeight(24)
-    strip:SetPoint("TOPLEFT",  8, y)
-    strip:SetPoint("TOPRIGHT", -8, y)
-    strip:SetColorTexture(A[1]*0.10, A[2]*0.10, A[3]*0.10, 1)
-    local bar = parent:CreateTexture(nil, "ARTWORK")
-    bar:SetWidth(3); bar:SetHeight(24)
-    bar:SetPoint("TOPLEFT", 8, y)
-    bar:SetColorTexture(A[1], A[2], A[3], 1)
     local lbl = parent:CreateFontString(nil, "OVERLAY")
-    lbl:SetFont(FONT_BOLD, 11, "")
-    lbl:SetPoint("LEFT", strip, "LEFT", 6, 0)
+    lbl:SetFont(FONT_BOLD, 10, "")
+    lbl:SetPoint("TOPLEFT", 16, y - 6)
     lbl:SetTextColor(A[1], A[2], A[3], 1)
-    lbl:SetText(text)
+    lbl:SetText(string.upper(text or ""))
+    local line = parent:CreateTexture(nil, "ARTWORK")
+    line:SetTexture(WHITE)
+    line:SetHeight(Theme.Px(parent))
+    line:SetPoint("LEFT", lbl, "RIGHT", 10, 0)
+    line:SetPoint("RIGHT", parent, "RIGHT", -16, 0)
+    line:SetColorTexture(BD[1], BD[2], BD[3], 1)
     return y - 30
 end
 
 local function Info(parent, text, y)
     local lbl = parent:CreateFontString(nil, "OVERLAY")
-    lbl:SetFont(FONT, 10, "")
-    lbl:SetPoint("TOPLEFT",  12, y)
-    lbl:SetPoint("TOPRIGHT", -12, y)
+    lbl:SetFont(FONT, 11, "")
+    lbl:SetPoint("TOPLEFT",  16, y)
+    lbl:SetPoint("TOPRIGHT", -16, y)
     lbl:SetJustifyH("LEFT")
-    lbl:SetSpacing(2)
+    lbl:SetSpacing(3)
     lbl:SetTextColor(DM[1], DM[2], DM[3], 1)
     lbl:SetText(text)
     local rawH = lbl:GetStringHeight()
-    local h    = tonumber(tostring(rawH)) or 12
-    return y - (math.ceil(h / 12) * 14 + 8)
+    local h    = tonumber(tostring(rawH)) or 14
+    return y - (math.ceil(h / 14) * 17 + 8)
 end
 
+-- A switch, the same control as in the settings window.
 local function Cb(parent, text, val, y, cb)
-    local f = CreateFrame("Button", nil, parent)
-    f:SetSize(CONTENT_W - 28, 24); f:SetPoint("TOPLEFT", 14, y)
-    local box = CreateFrame("Frame", nil, f, "BackdropTemplate")
-    box:SetSize(14, 14); box:SetPoint("LEFT")
-    box:SetBackdrop({ bgFile=WHITE, edgeFile=WHITE, edgeSize=1 })
-    box:SetBackdropColor(BG2[1], BG2[2], BG2[3], 1)
-    box:SetBackdropBorderColor(BD[1], BD[2], BD[3], 1)
-    local tick = box:CreateTexture(nil, "OVERLAY")
-    tick:SetPoint("TOPLEFT", 2, -2); tick:SetPoint("BOTTOMRIGHT", -2, 2)
-    tick:SetColorTexture(A[1], A[2], A[3], 1)
-    local lbl = f:CreateFontString(nil, "OVERLAY")
-    lbl:SetFont(FONT, 11, ""); lbl:SetPoint("LEFT", box, "RIGHT", 8, 0)
-    lbl:SetTextColor(TX[1], TX[2], TX[3], 1); lbl:SetText(text)
-    local state = val
-    local function Upd()
-        if state then
-            tick:Show()
-            box:SetBackdropBorderColor(A[1], A[2], A[3], 0.80)
-            box:SetBackdropColor(A[1]*0.12, A[2]*0.12, A[3]*0.12, 1)
-        else
-            tick:Hide()
-            box:SetBackdropBorderColor(BD[1], BD[2], BD[3], 1)
-            box:SetBackdropColor(BG2[1], BG2[2], BG2[3], 1)
-        end
-    end
-    Upd()
-    f:SetScript("OnEnter", function() lbl:SetTextColor(1, 1, 1, 1) end)
-    f:SetScript("OnLeave", function() lbl:SetTextColor(TX[1], TX[2], TX[3], 1) end)
-    f:SetScript("OnClick", function()
-        state = not state; Upd()
-        if cb then cb(state) end
-    end)
-    return f, y - 27
+    local f, ny = W.CreateCheckbox(parent, text, val and true or false, y, cb)
+    return f, ny - 1
 end
 
 local function BigBtn(parent, text, y, clickCb, accent, width)
-    local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    btn:SetSize(width or 260, 38); btn:SetPoint("TOP", 0, y)
-    btn:SetBackdrop({ bgFile=WHITE, edgeFile=WHITE, edgeSize=1 })
-    if accent then
-        btn:SetBackdropColor(AD[1], AD[2], AD[3], 0.9); btn:SetBackdropBorderColor(A[1], A[2], A[3], 0.75)
-    else
-        btn:SetBackdropColor(BG2[1], BG2[2], BG2[3], 1); btn:SetBackdropBorderColor(BD[1], BD[2], BD[3], 1)
-    end
-    local lbl = btn:CreateFontString(nil, "OVERLAY")
-    lbl:SetFont(FONT_BOLD, 13, ""); lbl:SetPoint("CENTER"); lbl:SetText(text)
-    lbl:SetTextColor(accent and 1 or TX[1], accent and 1 or TX[2], accent and 1 or TX[3], 1)
-    btn:SetScript("OnEnter", function()
-        btn:SetBackdropColor(A[1], A[2], A[3], 1); lbl:SetTextColor(0.063, 0.052, 0.040, 1)
+    local btn = Theme.Button(parent, text, accent and "primary" or "secondary", width or 260, 38, function()
+        if clickCb then clickCb() end
     end)
-    btn:SetScript("OnLeave", function()
-        if accent then btn:SetBackdropColor(AD[1], AD[2], AD[3], 0.9); lbl:SetTextColor(1, 1, 1, 1)
-        else btn:SetBackdropColor(BG2[1], BG2[2], BG2[3], 1); lbl:SetTextColor(TX[1], TX[2], TX[3], 1) end
-    end)
-    btn:SetScript("OnClick", function() if clickCb then clickCb() end end)
+    Theme.SetFont(btn._label, 13, "semi")
+    btn:SetText(text)
+    btn:SetPoint("TOP", 0, y)
     return btn
 end
 
@@ -689,21 +646,23 @@ local function ApplyColour(mode)
 end
 
 local function LookCard(parent, w, h)
-    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    local b = CreateFrame("Button", nil, parent)
     b:SetSize(w, h)
-    b:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+    local fill, edge = Theme.Panel(b, TC.surface, TC.border)
     function b:SetSelected(sel)
         self._selected = sel
         if sel then
-            self:SetBackdropColor(A[1] * 0.18, A[2] * 0.18, A[3] * 0.18, 1)
-            self:SetBackdropBorderColor(1, 0.82, 0, 0.95)
+            Theme.SetColor(fill, TC.accent, 0.14)
+            edge:SetColor(TC.accentHi, 1)
+            edge:SetThickness(2)
         else
-            self:SetBackdropColor(0.085, 0.072, 0.056, 1)
-            self:SetBackdropBorderColor(BD[1], BD[2], BD[3], 1)
+            Theme.SetColor(fill, TC.surface)
+            edge:SetColor(TC.border, 1)
+            edge:SetThickness(1)
         end
     end
     b:SetScript("OnEnter", function(self)
-        if not self._selected then self:SetBackdropBorderColor(A[1], A[2], A[3], 0.9) end
+        if not self._selected then edge:SetColor(TC.borderHi, 1); Theme.SetColor(fill, TC.hover) end
     end)
     b:SetScript("OnLeave", function(self) self:SetSelected(self._selected) end)
     return b
@@ -822,7 +781,9 @@ pages.recap = {
         desc:SetFont(FONT, 11, ""); desc:SetPoint("TOPLEFT", 50, -152); desc:SetPoint("TOPRIGHT", -50, -152)
         desc:SetJustifyH("LEFT"); desc:SetSpacing(4); desc:SetWordWrap(true)
         desc:SetTextColor(TX[1], TX[2], TX[3], 0.82)
-        desc:SetText(L["ins_recap_desc"])
+        desc:SetText(L["ins_recap_desc"] .. "\n\n" .. T(
+            "Après le rechargement, |cffffd100/tmf edit|r (ou le bouton Mode édition des réglages) place et aligne chaque élément à la souris.",
+            "After the reload, |cffffd100/tmf edit|r (or the Edit mode button in the settings) places and aligns every element with the mouse."))
 
         BigBtn(c, L["ins_done_reload"], -240, function()
             if TomoModForeverDB and TomoModForeverDB.installer then TomoModForeverDB.installer.completed = true end
@@ -920,24 +881,26 @@ end
 -- ============================================================
 -- CHROME UPDATE (dots, counter, step title, nav buttons)
 -- ============================================================
+-- [2.0] A segmented progress bar: one segment per step, gold up to the
+-- current one.
 function INS._LayoutDots()
     local n = #flow
-    local DOT_SIZE, DOT_GAP = 9, 8
-    local totalW = n * DOT_SIZE + (n - 1) * DOT_GAP
-    local startX = (PANEL_W - totalW) / 2
+    local GAP, MARGIN = 6, 24
+    local segW = math.floor((PANEL_W - MARGIN * 2 - GAP * (n - 1)) / n)
     for i = 1, MAX_DOTS do
         local dot = stepDots[i]
         if not dot then break end
         if i <= n then
             dot:Show()
             dot:ClearAllPoints()
-            dot:SetPoint("LEFT", dot:GetParent(), "LEFT", startX + (i-1)*(DOT_SIZE+DOT_GAP), 0)
+            dot:SetSize(segW, i == currentIndex and 4 or 3)
+            dot:SetPoint("LEFT", dot:GetParent(), "LEFT", MARGIN + (i - 1) * (segW + GAP), 0)
             if i == currentIndex then
-                dot:SetColorTexture(A[1], A[2], A[3], 1); dot:SetSize(11, 11)
+                dot:SetColorTexture(TC.accentHi[1], TC.accentHi[2], TC.accentHi[3], 1)
             elseif i < currentIndex then
-                dot:SetColorTexture(AD[1], AD[2], AD[3], 0.85); dot:SetSize(9, 9)
+                dot:SetColorTexture(A[1], A[2], A[3], 0.85)
             else
-                dot:SetColorTexture(BD[1], BD[2], BD[3], 1); dot:SetSize(9, 9)
+                dot:SetColorTexture(BD[1], BD[2], BD[3], 1)
             end
         else
             dot:Hide()
@@ -974,11 +937,8 @@ local function UpdateChrome()
     nextBtn:SetShown(not isRecap)
     skipBtn:SetShown(not isRecap)
     if not isRecap then
-        local nextTxt = nextBtn:GetFontString()
-        if nextTxt then
-            local nextKey = flow[currentIndex + 1]
-            nextTxt:SetText(nextKey == "recap" and L["ins_btn_finish"] or L["ins_btn_next"])
-        end
+        local nextKey = flow[currentIndex + 1]
+        nextBtn:SetText(nextKey == "recap" and L["ins_btn_finish"] or L["ins_btn_next"])
     end
 end
 
@@ -1032,66 +992,56 @@ local function BuildFrame()
     dimTex:SetAllPoints(); dimTex:SetColorTexture(0, 0, 0, 0.60)
     dimmer:Hide()
 
-    frame = CreateFrame("Frame", "TomoModInstallerFrame", UIParent, "BackdropTemplate")
+    frame = CreateFrame("Frame", "TomoModInstallerFrame", UIParent)
     frame:SetSize(PANEL_W, PANEL_H)
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:SetFrameLevel(150)
-    frame:SetBackdrop({ bgFile=WHITE, edgeFile=WHITE, edgeSize=2 })
-    frame:SetBackdropColor(BG[1], BG[2], BG[3], BG[4])
-    frame:SetBackdropBorderColor(A[1], A[2], A[3], 0.40)
+    Theme.Panel(frame, TC.bg, TC.borderHi)
+    Theme.Shadow(frame, 22, 0.9)
     frame:SetMovable(true); frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     frame:Hide()
-    -- [fix] Escape captured by the window itself. Going through
-    -- UISpecialFrames routes it via ToggleGameMenu, whose protected
-    -- ClearTarget/SpellStopCasting calls are then refused once anything
-    -- has tainted the path -- and the player can no longer quit.
+    -- Escape is captured by the window itself (never UISpecialFrames: see
+    -- TomoMod_Utils.CloseOnEscape for the taint story).
     TomoMod_Utils.CloseOnEscape(_G["TomoModInstallerFrame"])
 
     -- ── HEADER ─────────────────────────────────────────────
     local hBar = CreateFrame("Frame", nil, frame)
-    hBar:SetPoint("TOPLEFT"); hBar:SetPoint("TOPRIGHT"); hBar:SetHeight(HEADER_H)
-    local hBg = hBar:CreateTexture(nil, "BACKGROUND")
-    hBg:SetAllPoints(); hBg:SetColorTexture(0.062, 0.051, 0.040, 1)
-    local hLine = frame:CreateTexture(nil, "ARTWORK")
-    hLine:SetHeight(1); hLine:SetPoint("TOPLEFT", 0, -HEADER_H); hLine:SetPoint("TOPRIGHT", 0, -HEADER_H)
-    hLine:SetColorTexture(A[1], A[2], A[3], 0.22)
+    hBar:SetPoint("TOPLEFT", 1, -1); hBar:SetPoint("TOPRIGHT", -1, -1); hBar:SetHeight(HEADER_H)
+    Theme.Fill(hBar, TC.panel, "BACKGROUND", -7)
+    local hAccent = hBar:CreateTexture(nil, "ARTWORK")
+    hAccent:SetTexture(WHITE); hAccent:SetHeight(2)
+    hAccent:SetPoint("TOPLEFT"); hAccent:SetPoint("TOPRIGHT")
+    hAccent:SetColorTexture(A[1], A[2], A[3], 0.9)
 
     local hLogo = hBar:CreateTexture(nil, "OVERLAY")
-    hLogo:SetSize(24, 24); hLogo:SetPoint("LEFT", 14, 0)
-    hLogo:SetTexture(LOGO_TEX); hLogo:SetVertexColor(A[1], A[2], A[3], 1)
+    hLogo:SetSize(30, 30); hLogo:SetPoint("LEFT", 14, 0)
+    hLogo:SetTexture(Theme.LOGO)
     local hTitle = hBar:CreateFontString(nil, "OVERLAY")
-    hTitle:SetFont(FONT_BOLD, 14, ""); hTitle:SetPoint("LEFT", hLogo, "RIGHT", 8, 1)
+    hTitle:SetFont(FONT_BOLD, 14, ""); hTitle:SetPoint("LEFT", hLogo, "RIGHT", 10, 0)
+    hTitle:SetTextColor(TX[1], TX[2], TX[3], 1)
     hTitle:SetText(L["ins_header_title"])
 
-    stepLabel = hBar:CreateFontString(nil, "OVERLAY")
-    stepLabel:SetFont(FONT, 10, ""); stepLabel:SetPoint("RIGHT", -42, 0)
-    stepLabel:SetTextColor(DM[1], DM[2], DM[3], 1)
-
-    -- Bouton fermer (= skip)
-    local closeBtn = CreateFrame("Button", nil, hBar)
-    closeBtn:SetSize(28, 28); closeBtn:SetPoint("RIGHT", -8, 0)
-    local closeTxt = closeBtn:CreateFontString(nil, "OVERLAY")
-    closeTxt:SetFont(FONT_BOLD, 20, ""); closeTxt:SetPoint("CENTER", 0, 1); closeTxt:SetText("×")
-    closeTxt:SetTextColor(0.36, 0.36, 0.40, 1)
-    closeBtn:SetScript("OnEnter", function() closeTxt:SetTextColor(0.90, 0.28, 0.28, 1) end)
-    closeBtn:SetScript("OnLeave", function() closeTxt:SetTextColor(0.36, 0.36, 0.40, 1) end)
-    closeBtn:SetScript("OnClick", function()
+    local closeBtn = Theme.IconButton(hBar, "close", 30, function()
         if TomoModForeverDB and TomoModForeverDB.installer then TomoModForeverDB.installer.completed = true end
         INS.Hide()
-    end)
+    end, L["ins_btn_skip"])
+    closeBtn:SetPoint("RIGHT", -10, 0)
 
-    -- ── DOTS ───────────────────────────────────────────────
+    stepLabel = hBar:CreateFontString(nil, "OVERLAY")
+    stepLabel:SetFont(FONT_BOLD, 10, ""); stepLabel:SetPoint("RIGHT", closeBtn, "LEFT", -12, 0)
+    stepLabel:SetTextColor(DM[1], DM[2], DM[3], 1)
+
+    -- ── PROGRESS ───────────────────────────────────────────
     local dotHost = CreateFrame("Frame", nil, frame)
     dotHost:SetPoint("TOPLEFT", 0, -HEADER_H); dotHost:SetPoint("TOPRIGHT", 0, -HEADER_H); dotHost:SetHeight(DOTS_H)
-    local dotBg = dotHost:CreateTexture(nil, "BACKGROUND")
-    dotBg:SetAllPoints(); dotBg:SetColorTexture(0.086, 0.071, 0.055, 1)
     for i = 1, MAX_DOTS do
         local dot = dotHost:CreateTexture(nil, "OVERLAY")
-        dot:SetSize(9, 9)
+        dot:SetTexture(WHITE)
+        dot:SetSize(9, 3)
         dot:SetPoint("LEFT", dotHost, "LEFT", 0, 0)
         dot:SetColorTexture(BD[1], BD[2], BD[3], 1)
         dot:Hide()
@@ -1102,21 +1052,20 @@ local function BuildFrame()
     local stFrame = CreateFrame("Frame", nil, frame)
     stFrame:SetPoint("TOPLEFT", 0, -(HEADER_H + DOTS_H)); stFrame:SetPoint("TOPRIGHT", 0, -(HEADER_H + DOTS_H))
     stFrame:SetHeight(TITLE_H)
-    local stBg = stFrame:CreateTexture(nil, "BACKGROUND")
-    stBg:SetAllPoints(); stBg:SetColorTexture(0.063, 0.053, 0.041, 1)
 
     local stepIcon = stFrame:CreateTexture(nil, "OVERLAY")
-    stepIcon:SetSize(22, 22); stepIcon:SetPoint("LEFT", 16, 0)
+    stepIcon:SetSize(20, 20); stepIcon:SetPoint("LEFT", 24, 0)
     frame._stepIcon = stepIcon
     local stepTitleLbl = stFrame:CreateFontString(nil, "OVERLAY")
-    stepTitleLbl:SetFont(FONT_BOLD, 13, ""); stepTitleLbl:SetPoint("LEFT", stepIcon, "RIGHT", 10, 0)
-    stepTitleLbl:SetTextColor(0.949, 0.922, 0.859, 1)
+    stepTitleLbl:SetFont(FONT_BOLD, 17, ""); stepTitleLbl:SetPoint("LEFT", stepIcon, "RIGHT", 10, 0)
+    stepTitleLbl:SetTextColor(TX[1], TX[2], TX[3], 1)
     frame._stepTitle = stepTitleLbl
 
     local stLine = frame:CreateTexture(nil, "ARTWORK")
-    stLine:SetHeight(1)
-    stLine:SetPoint("TOPLEFT", 0, -(HEADER_H + DOTS_H + TITLE_H)); stLine:SetPoint("TOPRIGHT", 0, -(HEADER_H + DOTS_H + TITLE_H))
-    stLine:SetColorTexture(A[1], A[2], A[3], 0.15)
+    stLine:SetTexture(WHITE)
+    stLine:SetHeight(Theme.Px(frame))
+    stLine:SetPoint("TOPLEFT", 16, -(HEADER_H + DOTS_H + TITLE_H)); stLine:SetPoint("TOPRIGHT", -16, -(HEADER_H + DOTS_H + TITLE_H))
+    stLine:SetColorTexture(BD[1], BD[2], BD[3], 1)
 
     -- ── CONTENT HOST ───────────────────────────────────────
     contentHost = CreateFrame("Frame", nil, frame)
@@ -1126,46 +1075,25 @@ local function BuildFrame()
 
     -- ── NAV BAR ────────────────────────────────────────────
     local navBar = CreateFrame("Frame", nil, frame)
-    navBar:SetPoint("BOTTOMLEFT"); navBar:SetPoint("BOTTOMRIGHT"); navBar:SetHeight(NAV_H)
-    local navBg = navBar:CreateTexture(nil, "BACKGROUND")
-    navBg:SetAllPoints(); navBg:SetColorTexture(0.062, 0.051, 0.040, 1)
+    navBar:SetPoint("BOTTOMLEFT", 1, 1); navBar:SetPoint("BOTTOMRIGHT", -1, 1); navBar:SetHeight(NAV_H)
+    Theme.Fill(navBar, TC.panel, "BACKGROUND", -7)
     local navLine = navBar:CreateTexture(nil, "ARTWORK")
-    navLine:SetHeight(1); navLine:SetPoint("TOPLEFT"); navLine:SetPoint("TOPRIGHT")
+    navLine:SetTexture(WHITE)
+    navLine:SetHeight(Theme.Px(navBar)); navLine:SetPoint("TOPLEFT"); navLine:SetPoint("TOPRIGHT")
     navLine:SetColorTexture(BD[1], BD[2], BD[3], 1)
 
-    prevBtn = CreateFrame("Button", nil, navBar, "BackdropTemplate")
-    prevBtn:SetSize(140, 32); prevBtn:SetPoint("LEFT", 16, 0)
-    prevBtn:SetBackdrop({ bgFile=WHITE, edgeFile=WHITE, edgeSize=1 })
-    prevBtn:SetBackdropColor(BG2[1], BG2[2], BG2[3], 1); prevBtn:SetBackdropBorderColor(BD[1], BD[2], BD[3], 1)
-    local prevTxt = prevBtn:CreateFontString(nil, "OVERLAY")
-    prevTxt:SetFont(FONT, 12, ""); prevTxt:SetPoint("CENTER"); prevTxt:SetText(L["ins_btn_prev"])
-    prevTxt:SetTextColor(TX[1], TX[2], TX[3], 1)
-    prevBtn:SetScript("OnEnter", function() prevBtn:SetBackdropBorderColor(A[1], A[2], A[3], 0.6); prevTxt:SetTextColor(A[1], A[2], A[3], 1) end)
-    prevBtn:SetScript("OnLeave", function() prevBtn:SetBackdropBorderColor(BD[1], BD[2], BD[3], 1); prevTxt:SetTextColor(TX[1], TX[2], TX[3], 1) end)
-    prevBtn:SetScript("OnClick", function() INS.Prev() end)
+    prevBtn = Theme.Button(navBar, L["ins_btn_prev"], "secondary", 140, 34, function() INS.Prev() end)
+    prevBtn:SetIcon("chev_left", 11)
+    prevBtn:SetPoint("LEFT", 16, 0)
 
-    nextBtn = CreateFrame("Button", nil, navBar, "BackdropTemplate")
-    nextBtn:SetSize(160, 32); nextBtn:SetPoint("RIGHT", -16, 0)
-    nextBtn:SetBackdrop({ bgFile=WHITE, edgeFile=WHITE, edgeSize=1 })
-    nextBtn:SetBackdropColor(AD[1], AD[2], AD[3], 0.85); nextBtn:SetBackdropBorderColor(A[1], A[2], A[3], 0.7)
-    local nextTxt = nextBtn:CreateFontString(nil, "OVERLAY")
-    nextTxt:SetFont(FONT_BOLD, 12, ""); nextTxt:SetPoint("CENTER"); nextTxt:SetText(L["ins_btn_next"])
-    nextTxt:SetTextColor(1, 1, 1, 1)
-    nextBtn:SetScript("OnEnter", function() nextBtn:SetBackdropColor(A[1], A[2], A[3], 1); nextTxt:SetTextColor(0.063, 0.052, 0.040, 1) end)
-    nextBtn:SetScript("OnLeave", function() nextBtn:SetBackdropColor(AD[1], AD[2], AD[3], 0.85); nextTxt:SetTextColor(1, 1, 1, 1) end)
-    nextBtn:SetScript("OnClick", function() INS.Next() end)
+    nextBtn = Theme.Button(navBar, L["ins_btn_next"], "primary", 170, 34, function() INS.Next() end)
+    nextBtn:SetPoint("RIGHT", -16, 0)
 
-    skipBtn = CreateFrame("Button", nil, navBar)
-    skipBtn:SetSize(120, 20); skipBtn:SetPoint("CENTER")
-    local skipTxt = skipBtn:CreateFontString(nil, "OVERLAY")
-    skipTxt:SetFont(FONT, 10, ""); skipTxt:SetPoint("CENTER")
-    skipTxt:SetTextColor(DM[1], DM[2], DM[3], 1); skipTxt:SetText(L["ins_btn_skip"])
-    skipBtn:SetScript("OnEnter", function() skipTxt:SetTextColor(TX[1], TX[2], TX[3], 1) end)
-    skipBtn:SetScript("OnLeave", function() skipTxt:SetTextColor(DM[1], DM[2], DM[3], 1) end)
-    skipBtn:SetScript("OnClick", function()
+    skipBtn = Theme.Button(navBar, L["ins_btn_skip"], "ghost", 150, 26, function()
         if TomoModForeverDB and TomoModForeverDB.installer then TomoModForeverDB.installer.completed = true end
         INS.Hide()
     end)
+    skipBtn:SetPoint("CENTER")
 end
 
 -- ============================================================

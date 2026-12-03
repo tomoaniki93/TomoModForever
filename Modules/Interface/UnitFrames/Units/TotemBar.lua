@@ -285,6 +285,7 @@ function TB.Initialize()
 
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "totemBar",   -- 2.0 edit mode: native element of the same id
             label = (TomoMod_L and TomoMod_L["mover_totems"]) or "Totems",
             unlock = function() SetUnlocked(true) end,
             lock = function() SetUnlocked(false) end,

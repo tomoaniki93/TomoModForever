@@ -1,15 +1,12 @@
--- =====================================
--- Widgets.lua — Config UI Widgets v2.7.0
--- Redesigned visual style to match new GUI:
---   • SectionHeader  : bg strip + left accent bar + bold title
---   • Card           : grouped container with framed border  [NEW]
---   • Checkbox       : pill-style with animated tick
---   • Slider         : filled-track with value badge
---   • Button         : solid accent with invert-on-hover
---   • Dropdown       : cleaner arrow + item highlight
---   • TwoColumnRow   : side-by-side widget layout           [NEW]
---   • ScrollPanel    : slim thumb, auto-hide
--- =====================================
+-- =====================================================================
+-- Widgets.lua -- the controls of the settings window (TomoModForever 2.0)
+-- ---------------------------------------------------------------------
+-- Same API as 1.x (every page keeps working), drawn with the 2.0 design
+-- system (Core/Theme.lua): flat surfaces, pixel borders, one gold accent.
+--   Checkbox   a switch          Slider     thin track, round knob, value
+--   Dropdown   menu with check   Segmented  one control, the choice lit
+--   Card       titled surface    Button     primary / secondary / danger
+-- =====================================================================
 
 TomoMod_Widgets = {}
 local W = TomoMod_Widgets
@@ -17,39 +14,35 @@ local W = TomoMod_Widgets
 -- =====================================================================
 -- THEME
 -- =====================================================================
+local TC = TomoMod_Theme.C
+local Theme = TomoMod_Theme
+-- 1.x names, 2.0 colours: every page reads these.
 W.Theme = {
-    bg           = { 0.075, 0.063, 0.050, 0.97 },
-    bgLight      = { 0.125, 0.104, 0.079, 1    },
-    bgMid        = { 0.098, 0.082, 0.063, 1    },
-    bgDark       = { 0.050, 0.042, 0.033, 1    },
-    -- Frames (encadrements): antique gold.
-    accent       = { TomoMod_Utils.BRAND[1], TomoMod_Utils.BRAND[2], TomoMod_Utils.BRAND[3], 1    },  -- #C9A252
-    accentDark   = { TomoMod_Utils.BRAND_DARK[1], TomoMod_Utils.BRAND_DARK[2], TomoMod_Utils.BRAND_DARK[3], 1    },
-    accentHover  = { TomoMod_Utils.BRAND_HOVER[1], TomoMod_Utils.BRAND_HOVER[2], TomoMod_Utils.BRAND_HOVER[3], 1 },
-    accentBg     = { TomoMod_Utils.BRAND[1], TomoMod_Utils.BRAND[2], TomoMod_Utils.BRAND[3], 0.12 },  -- very transparent gold bg
-    -- Borders and ornaments: aged bronze.
-    border       = { 0.380, 0.290, 0.170, 1    },
-    borderLight  = { TomoMod_Utils.BRONZE[1], TomoMod_Utils.BRONZE[2], TomoMod_Utils.BRONZE[3], 1 },
-    -- Text: off-white.
-    text         = { TomoMod_Utils.TEXT[1], TomoMod_Utils.TEXT[2], TomoMod_Utils.TEXT[3], 1 },
-    -- Secondary text (info lines, inactive tabs, sub-labels): warm grey,
-    -- ~6.8:1 on the card background at 10px.
-    textDim      = { 0.70,  0.66,  0.58,  1    },
-    -- Tertiary text (hints, placeholders, paths): still >= 6:1.
-    textFaint    = { 0.63,  0.59,  0.52,  1    },
-    -- Titles: golden yellow.
-    textHeader   = { TomoMod_Utils.TITLE_GOLD[1], TomoMod_Utils.TITLE_GOLD[2], TomoMod_Utils.TITLE_GOLD[3], 1 },
-    red          = { 0.88,  0.22,  0.22,  1    },
-    yellow       = { 0.96,  0.80,  0.10,  1    },
-    white        = { TomoMod_Utils.TEXT[1], TomoMod_Utils.TEXT[2], TomoMod_Utils.TEXT[3], 1 },
-    separator    = { 0.380, 0.290, 0.170, 0.7  },
-    cardBg       = { 0.094, 0.078, 0.060, 1    },
-    cardBorder   = { 0.420, 0.322, 0.190, 1    },
+    bg           = TC.bg,
+    bgLight      = TC.control,
+    bgMid        = TC.panel,
+    bgDark       = TC.panel,
+    accent       = TC.accent,
+    accentDark   = TC.accentLo,
+    accentHover  = TC.accentHi,
+    accentBg     = { TC.accent[1], TC.accent[2], TC.accent[3], 0.12 },
+    border       = TC.border,
+    borderLight  = TC.borderHi,
+    text         = TC.text,
+    textDim      = TC.textDim,
+    textFaint    = TC.textFaint,
+    textHeader   = TC.accentHi,
+    red          = TC.bad,
+    yellow       = TC.warn,
+    white        = TC.text,
+    separator    = TC.border,
+    cardBg       = TC.surface,
+    cardBorder   = TC.border,
 }
 
 local T = W.Theme
-local FONT      = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
-local FONT_BOLD = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-SemiBold.ttf"
+local FONT      = Theme.FONT
+local FONT_BOLD = Theme.FONT_SEMI
 
 local function SC(tex, colorTable)
     local a = colorTable[4] or 1
@@ -157,10 +150,6 @@ local function Accent(parent)
     local design = FindDesign(parent)
     local c = design.accent or T.accent
     return c[1] or T.accent[1], c[2] or T.accent[2], c[3] or T.accent[3]
-end
-
-local function SoftColor(r, g, b, factor, alpha)
-    return { r * factor, g * factor, b * factor, alpha or 1 }
 end
 
 -- =====================================================================
@@ -819,10 +808,10 @@ end
 function W.CreateScrollPanel(parent)
     -- [a11y] 5px of dark grey on a dark panel is invisible even when shown.
     -- Wider and lighter, so the control can be found without a mouse wheel.
-    local SCROLLBAR_W   = 11
-    local SCROLLBAR_PAD = 20
-    local TRACK_PAD_V   = 8
-    local THUMB_MIN_H   = 24
+    local SCROLLBAR_W   = 6
+    local SCROLLBAR_PAD = 16
+    local TRACK_PAD_V   = 6
+    local THUMB_MIN_H   = 28
 
     local container = CreateFrame("Frame", nil, parent)
     container:SetAllPoints()
@@ -832,7 +821,7 @@ function W.CreateScrollPanel(parent)
     track:SetWidth(SCROLLBAR_W)
     track:SetPoint("TOPRIGHT",    -4, -TRACK_PAD_V)
     track:SetPoint("BOTTOMRIGHT", -4,  TRACK_PAD_V)
-    track:SetColorTexture(0.380, 0.290, 0.170, 0.95)
+    track:SetColorTexture(TC.control[1], TC.control[2], TC.control[3], 1)
 
     -- A hairline on the inner edge is what actually makes the track readable
     -- against a dark panel.
@@ -840,7 +829,7 @@ function W.CreateScrollPanel(parent)
     trackEdge:SetWidth(1)
     trackEdge:SetPoint("TOPRIGHT",    -4 - SCROLLBAR_W, -TRACK_PAD_V)
     trackEdge:SetPoint("BOTTOMRIGHT", -4 - SCROLLBAR_W,  TRACK_PAD_V)
-    trackEdge:SetColorTexture(0, 0, 0, 0.6)
+    trackEdge:SetColorTexture(0, 0, 0, 0)
 
     -- [a11y] Keep the visual bar slim, but give it a generous invisible hit
     -- surface so the panel stays usable without a working mouse wheel.
@@ -858,7 +847,7 @@ function W.CreateScrollPanel(parent)
     thumbFrame:SetHitRectInsets(-7, -4, -3, -3)
     local thumb = thumbFrame:CreateTexture(nil, "OVERLAY")
     thumb:SetAllPoints()
-    SC(thumb, T.accent)
+    SC(thumb, T.borderLight)
 
     local scroll = CreateFrame("ScrollFrame", nil, container)
     scroll:SetPoint("TOPLEFT",     0,              0)
@@ -957,8 +946,8 @@ function W.CreateScrollPanel(parent)
         end)
     end)
     thumbFrame:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
-    thumbFrame:SetScript("OnEnter", function() SC(thumb, T.accentHover) end)
-    thumbFrame:SetScript("OnLeave", function() SC(thumb, T.accent) end)
+    thumbFrame:SetScript("OnEnter", function() SC(thumb, T.accent) end)
+    thumbFrame:SetScript("OnLeave", function() SC(thumb, T.borderLight) end)
 
     scroll:SetScript("OnSizeChanged", function(self, w, h)
         child:SetWidth(math.max(w, 10)); UpdateThumb()
@@ -1230,45 +1219,34 @@ end
 -- SECTION HEADER  — bg strip + left accent bar + bold title
 -- =====================================================================
 function W.CreateSectionHeader(parent, text, yOffset, roles)
-    local STRIP_H = 28
+    local H = 26
     local r, g, b = Accent(parent)
 
-    local strip = parent:CreateTexture(nil, "BACKGROUND")
-    strip:SetHeight(STRIP_H)
-    strip:SetPoint("TOPLEFT",  8,  yOffset)
-    strip:SetPoint("TOPRIGHT", -8, yOffset)
-    strip:SetColorTexture(0.045 + r * 0.035, 0.045 + g * 0.030, 0.060 + b * 0.035, 1)
-
-    local bar = parent:CreateTexture(nil, "ARTWORK")
-    bar:SetWidth(3)
-    bar:SetHeight(STRIP_H)
-    bar:SetPoint("TOPLEFT", 8, yOffset)
-    bar:SetColorTexture(r, g, b, 1)
-
-    local topLine = parent:CreateTexture(nil, "ARTWORK")
-    topLine:SetHeight(1)
-    topLine:SetPoint("TOPLEFT", 8, yOffset)
-    topLine:SetPoint("TOPRIGHT", -8, yOffset)
-    topLine:SetColorTexture(r, g, b, 0.52)
-
     local lbl = parent:CreateFontString(nil, "OVERLAY")
-    lbl:SetFont(FONT_BOLD, 12, "")
-    lbl:SetPoint("LEFT", bar, "RIGHT", 7, 0)
+    lbl:SetFont(FONT_BOLD, 10, "")
+    lbl:SetPoint("TOPLEFT", 16, yOffset - 8)
     lbl:SetTextColor(r, g, b, 1)
-    lbl:SetText(text)
+    lbl:SetText(string.upper(text or ""))
+    lbl:SetShadowOffset(1, -1)
+    lbl:SetShadowColor(0, 0, 0, 0.6)
 
-    -- [Lot A] Role tagging: the header regions are siblings on `parent`,
-    -- not children of a container, so they are dimmed as an explicit list.
+    local line = parent:CreateTexture(nil, "ARTWORK")
+    line:SetTexture(Theme.WHITE)
+    line:SetHeight(Theme.Px(parent))
+    line:SetPoint("LEFT", lbl, "RIGHT", 10, 0)
+    line:SetPoint("RIGHT", parent, "RIGHT", -16, 0)
+    line:SetColorTexture(TC.border[1], TC.border[2], TC.border[3], 1)
+
     local parsedRoles = ParseRoles(roles)
     if parsedRoles then
-        local badges = CreateRoleBadges(parent, parsedRoles, strip, -6, -7)
-        RegisterRoleSection(parsedRoles, badges, { strip, bar, topLine, lbl })
+        local badges = CreateRoleBadges(parent, parsedRoles, lbl, 0, 0)
+        RegisterRoleSection(parsedRoles, badges, { line, lbl })
     end
 
     if W._SetBuildSection then W._SetBuildSection(text) end
     if W._RegisterSearchEntry then W._RegisterSearchEntry(text, lbl, "section") end
 
-    return lbl, yOffset - STRIP_H - 8
+    return lbl, yOffset - H - 4
 end
 
 -- =====================================================================
@@ -1281,93 +1259,72 @@ end
 function W.CreateCard(parent, title, yOffset, roles)
     local r, g, b = Accent(parent)
     local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    card:SetPoint("TOPLEFT",  8,  yOffset)
-    card:SetPoint("TOPRIGHT", -8, yOffset)
-    card:SetHeight(40) -- will be adjusted by FinalizeCard
+    card:SetPoint("TOPLEFT",  12, yOffset)
+    card:SetPoint("TOPRIGHT", -12, yOffset)
+    card:SetHeight(40) -- adjusted by FinalizeCard
+    card._muiDesign = FindDesign(parent)
     if W._SetBuildSection then W._SetBuildSection(title) end
     if W._RegisterSearchEntry then W._RegisterSearchEntry(title, card, "section") end
-    card:SetBackdrop({
-        bgFile   = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
-    card._muiDesign = FindDesign(parent)
-    card:SetBackdropColor(0.052, 0.050, 0.070, 0.98)
-    card:SetBackdropBorderColor(r, g, b, 0.28)
-
-    -- Left accent thin stripe
-    local accentBar = card:CreateTexture(nil, "ARTWORK")
-    accentBar:SetWidth(3)
-    accentBar:SetPoint("TOPLEFT",    0, -1)
-    accentBar:SetPoint("BOTTOMLEFT", 0,  1)
-    accentBar:SetColorTexture(r, g, b, 0.92)
-
-    local glow = card:CreateTexture(nil, "BACKGROUND", nil, -1)
-    glow:SetPoint("TOPLEFT", 1, -1)
-    glow:SetPoint("BOTTOMRIGHT", -1, 1)
-    if glow.SetGradientAlpha then
-        glow:SetGradientAlpha("HORIZONTAL", r, g, b, 0.12, 0, 0, 0, 0)
-    else
-        glow:SetColorTexture(r, g, b, 0.06)
-    end
+    Theme.Panel(card, TC.surface, TC.border)
 
     local titleLbl
     local innerStartY
     if title and title ~= "" then
-        -- Title area
-        local titleBg = card:CreateTexture(nil, "BACKGROUND")
-        titleBg:SetHeight(24)
-        titleBg:SetPoint("TOPLEFT",  1, -1)
-        titleBg:SetPoint("TOPRIGHT", -1, -1)
-        titleBg:SetColorTexture(0.040 + r * 0.035, 0.038 + g * 0.030, 0.055 + b * 0.035, 1)
+        local mark = card:CreateTexture(nil, "ARTWORK")
+        mark:SetTexture(Theme.WHITE)
+        mark:SetSize(3, 12)
+        mark:SetPoint("TOPLEFT", 14, -13)
+        mark:SetColorTexture(r, g, b, 1)
 
         titleLbl = card:CreateFontString(nil, "OVERLAY")
-        titleLbl:SetFont(FONT_BOLD, 11, "")
-        titleLbl:SetPoint("TOPLEFT", 10, -6)
+        titleLbl:SetFont(FONT_BOLD, 12, "")
+        titleLbl:SetPoint("LEFT", mark, "RIGHT", 8, 0)
+        titleLbl:SetPoint("RIGHT", card, "RIGHT", -70, 0)
+        titleLbl:SetJustifyH("LEFT")
+        titleLbl:SetWordWrap(false)
         titleLbl:SetText(title)
-        titleLbl:SetTextColor(r, g, b, 1)
+        titleLbl:SetTextColor(TC.text[1], TC.text[2], TC.text[3], 1)
+        titleLbl:SetShadowOffset(1, -1)
+        titleLbl:SetShadowColor(0, 0, 0, 0.6)
         card.title = titleLbl
 
-        local titleSep = card:CreateTexture(nil, "ARTWORK")
-        titleSep:SetHeight(1)
-        titleSep:SetPoint("TOPLEFT",  1, -24)
-        titleSep:SetPoint("TOPRIGHT", -1, -24)
-        titleSep:SetColorTexture(r, g, b, 0.24)
+        local sep = card:CreateTexture(nil, "ARTWORK")
+        sep:SetTexture(Theme.WHITE)
+        sep:SetHeight(Theme.Px(card))
+        sep:SetPoint("TOPLEFT", 12, -36)
+        sep:SetPoint("TOPRIGHT", -12, -36)
+        sep:SetColorTexture(TC.border[1], TC.border[2], TC.border[3], 0.8)
+        card.titleSep = sep
 
-        innerStartY = -30
+        innerStartY = -42
     else
-        innerStartY = -8
+        innerStartY = -10
     end
 
-    -- Inner frame — children anchor to this
     local inner = CreateFrame("Frame", nil, card)
-    inner:SetPoint("TOPLEFT",  6,   innerStartY)
-    inner:SetPoint("TOPRIGHT", -6,  innerStartY)
+    inner:SetPoint("TOPLEFT",  4,  innerStartY)
+    inner:SetPoint("TOPRIGHT", -4, innerStartY)
     inner:SetHeight(1)
     card.inner        = inner
     card.innerStartY  = innerStartY
     card._startOffset = yOffset
 
-    -- [Lot A] Role tagging. The card is a real frame, so dimming it
-    -- carries every option inside it — that is the whole point of
-    -- preferring cards over bare section headers for role-bound blocks.
     local parsedRoles = ParseRoles(roles)
     if parsedRoles then
         card._roles = parsedRoles
-        CreateRoleBadges(card, parsedRoles, card, -8, titleLbl and -6 or -8)
+        CreateRoleBadges(card, parsedRoles, card, -10, titleLbl and -10 or -8)
         RegisterRoleSection(parsedRoles, card, nil)
     end
 
-    return card, -4  -- -4 = first child y inside inner
+    return card, -4
 end
 
 function W.FinalizeCard(card, lastY)
-    local contentH = math.abs(lastY) + 8
+    local contentH = math.abs(lastY) + 6
     card.inner:SetHeight(contentH)
-    local titleH = card.title and 24 or 0
     local totalH = math.abs(card.innerStartY) + contentH + 8
     card:SetHeight(totalH)
-    return card._startOffset - totalH - 6  -- returns new Y for next item after card
+    return card._startOffset - totalH - 10
 end
 
 -- =====================================================================
@@ -1375,26 +1332,26 @@ end
 -- =====================================================================
 function W.CreateSubLabel(parent, text, yOffset)
     local lbl = parent:CreateFontString(nil, "OVERLAY")
-    lbl:SetFont(FONT, 11, "")
-    lbl:SetPoint("TOPLEFT", 16, yOffset)
+    lbl:SetFont(FONT_BOLD, 10, "")
+    lbl:SetPoint("TOPLEFT", 16, yOffset - 2)
+    lbl:SetPoint("RIGHT", parent, "RIGHT", -16, 0)
+    lbl:SetJustifyH("LEFT")
     SC(lbl, T.textDim)
     lbl:SetText(text)
-    -- Sub-labels title a group of options ("— Auto Summon —"): indexing
-    -- them lets a search for the group name land on its options.
     if W._RegisterSearchEntry then W._RegisterSearchEntry(text, lbl, "group") end
-    return lbl, yOffset - 18
+    return lbl, yOffset - 20
 end
 
 -- =====================================================================
 -- SEPARATOR
 -- =====================================================================
 function W.CreateSeparator(parent, yOffset)
-    local r, g, b = Accent(parent)
     local sep = parent:CreateTexture(nil, "ARTWORK")
-    sep:SetHeight(1)
-    sep:SetPoint("TOPLEFT",  16, yOffset - 4)
-    sep:SetPoint("TOPRIGHT", -16, yOffset - 4)
-    sep:SetColorTexture(r, g, b, 0.18)
+    sep:SetTexture(Theme.WHITE)
+    sep:SetHeight(Theme.Px(parent))
+    sep:SetPoint("TOPLEFT",  16, yOffset - 5)
+    sep:SetPoint("TOPRIGHT", -16, yOffset - 5)
+    sep:SetColorTexture(TC.border[1], TC.border[2], TC.border[3], 0.9)
     return sep, yOffset - 14
 end
 
@@ -1402,39 +1359,37 @@ end
 -- INFO TEXT  — with subtle ℹ badge
 -- =====================================================================
 function W.CreateInfoText(parent, text, yOffset)
-    local r, g, b = Accent(parent)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetPoint("TOPLEFT",  16, yOffset)
     frame:SetPoint("TOPRIGHT", -16, yOffset)
 
-    local dot = frame:CreateTexture(nil, "ARTWORK")
-    dot:SetSize(4, 4)
-    dot:SetPoint("TOPLEFT", 0, -5)
-    dot:SetColorTexture(r, g, b, 0.82)
+    local icon = frame:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(12, 12)
+    icon:SetPoint("TOPLEFT", 0, -1)
+    icon:SetTexture(Theme.Icon("info"))
+    icon:SetVertexColor(TC.textFaint[1], TC.textFaint[2], TC.textFaint[3], 1)
 
     local lbl = frame:CreateFontString(nil, "OVERLAY")
     lbl:SetFont(FONT, 11, "")
-    lbl:SetPoint("TOPLEFT",  8, 0)
+    lbl:SetPoint("TOPLEFT",  18, 0)
     lbl:SetPoint("TOPRIGHT", 0, 0)
     lbl:SetJustifyH("LEFT")
+    lbl:SetSpacing(2)
     SC(lbl, T.textDim)
     lbl:SetText(text)
 
-    -- 11px Poppins measures ~13 units per line.
+    -- 11px Poppins measures ~15 units per line with the spacing.
     local rawH = lbl:GetStringHeight()
     local h    = rawH or 0
-    if h < 1 then h = 13 end
-    local lines = math.max(1, math.ceil(h / 13))
+    if h < 1 then h = 15 end
+    local lines = math.max(1, math.ceil(h / 15))
     -- The wrap width is not always resolved yet when a page is built (the
     -- label then reports a single line). Estimate from the text's full width
     -- against the width the row will get, and keep the larger answer.
     local w = lbl:GetWidth() or 0
-    if w < 40 then w = ((parent.GetWidth and parent:GetWidth()) or 0) - 40 end
+    if w < 40 then w = ((parent.GetWidth and parent:GetWidth()) or 0) - 50 end
     local full = lbl.GetUnboundedStringWidth and lbl:GetUnboundedStringWidth()
     if w >= 40 and type(full) == "number" and full > 0 then
-        -- [1.4.3] 1.08 was too tight: French text with long words loses
-        -- more than that to wrapping, and a 4-line paragraph got 3 lines,
-        -- overlapping the next row (DoT finish page).
         lines = math.max(lines, math.ceil(full * 1.18 / w))
     end
     frame:SetHeight(lines * 15 + 4)
@@ -1447,35 +1402,35 @@ end
 function W.CreateCheckbox(parent, text, checked, yOffset, callback)
     local r, g, b = Accent(parent)
     local frame = CreateFrame("Frame", nil, parent)
-    frame:SetHeight(26)
+    frame:SetHeight(28)
     frame:SetPoint("TOPLEFT",  16, yOffset)
     frame:SetPoint("TOPRIGHT", -4, yOffset)
 
-    -- The clickable box (16×16 square, slightly rounded via backdrop)
-    local box = CreateFrame("Button", nil, frame, "BackdropTemplate")
-    box:SetSize(16, 16)
+    -- Switch: a pill track (two round ends and a body) and a round knob.
+    local TW, TH_, KN = 30, 16, 12
+    local box = CreateFrame("Button", nil, frame)
+    box:SetSize(TW, TH_)
     box:SetPoint("LEFT", 0, 0)
-    box:SetBackdrop({
-        bgFile   = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
-    box:SetBackdropColor(T.bgLight[1], T.bgLight[2], T.bgLight[3], 1)
-    box:SetBackdropBorderColor(T.border[1], T.border[2], T.border[3], 1)
+    local DOT = Theme.Icon("dot")
+    local function Piece(layer)
+        local t = box:CreateTexture(nil, layer)
+        t:SetTexture(DOT)
+        return t
+    end
+    local capL, capR = Piece("BACKGROUND"), Piece("BACKGROUND")
+    capL:SetSize(TH_, TH_); capL:SetPoint("LEFT", 0, 0)
+    capR:SetSize(TH_, TH_); capR:SetPoint("RIGHT", 0, 0)
+    local body = box:CreateTexture(nil, "BACKGROUND")
+    body:SetTexture(Theme.WHITE)
+    body:SetPoint("TOPLEFT", TH_ / 2, 0)
+    body:SetPoint("BOTTOMRIGHT", -TH_ / 2, 0)
+    local knob = Piece("OVERLAY")
+    knob:SetSize(KN, KN)
     box.bg = box
 
-    -- Tick — a simple accent-colored fill inside
-    local tick = box:CreateTexture(nil, "OVERLAY")
-    tick:SetPoint("TOPLEFT",     2, -2)
-    tick:SetPoint("BOTTOMRIGHT", -2,  2)
-    tick:SetColorTexture(r, g, b, 1)
-
-    -- Label
     local lbl = frame:CreateFontString(nil, "OVERLAY")
     lbl:SetFont(FONT, 11, "")
-    lbl:SetPoint("LEFT", box, "RIGHT", 8, 0)
-    -- Bounded on the right: in a narrow window a long label wraps onto a
-    -- second line instead of running into the next column or off the card.
+    lbl:SetPoint("LEFT", box, "RIGHT", 10, 0)
     lbl:SetPoint("RIGHT", frame, "RIGHT", -2, 0)
     lbl:SetJustifyH("LEFT")
     lbl:SetWordWrap(true)
@@ -1483,51 +1438,70 @@ function W.CreateCheckbox(parent, text, checked, yOffset, callback)
     SC(lbl, T.text)
     lbl:SetText(text)
 
-    local isChecked = checked
+    local isChecked = checked and true or false
+    local over = false
+    local pos = isChecked and 1 or 0
 
-    local function UpdateVisual()
+    local function Paint()
+        local tr, tg, tb, ta
         if isChecked then
-            tick:Show()
-            box:SetBackdropColor(r * 0.12, g * 0.12, b * 0.12, 0.24)
-            box:SetBackdropBorderColor(r, g, b, 0.80)
+            tr, tg, tb, ta = r, g, b, 1
+        elseif over then
+            tr, tg, tb, ta = TC.borderHi[1], TC.borderHi[2], TC.borderHi[3], 1
         else
-            tick:Hide()
-            box:SetBackdropColor(T.bgLight[1], T.bgLight[2], T.bgLight[3], 1)
-            box:SetBackdropBorderColor(T.border[1], T.border[2], T.border[3], 1)
+            tr, tg, tb, ta = TC.border[1], TC.border[2], TC.border[3], 1
         end
+        capL:SetVertexColor(tr, tg, tb, ta)
+        capR:SetVertexColor(tr, tg, tb, ta)
+        body:SetVertexColor(tr, tg, tb, ta)
+        if isChecked then
+            knob:SetVertexColor(TC.onAccent[1], TC.onAccent[2], TC.onAccent[3], 1)
+        else
+            knob:SetVertexColor(TC.textDim[1], TC.textDim[2], TC.textDim[3], 1)
+        end
+        knob:ClearAllPoints()
+        knob:SetPoint("CENTER", box, "LEFT", 8 + pos * (TW - 16), 0)
     end
-    UpdateVisual()
+
+    local function UpdateVisual(animate)
+        local target = isChecked and 1 or 0
+        if animate then
+            local from = pos
+            Theme.Tween(knob, 0.12, function(e) pos = from + (target - from) * e; Paint() end)
+        else
+            pos = target
+        end
+        Paint()
+    end
+    UpdateVisual(false)
 
     local function Toggle()
         isChecked = not isChecked
-        UpdateVisual()
+        UpdateVisual(true)
+        if PlaySound and SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON then
+            PlaySound(isChecked and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)
+        end
         if callback then callback(isChecked) end
     end
 
     box:SetScript("OnClick", Toggle)
-    -- Also allow clicking on the label
     frame:EnableMouse(true)
     frame:SetScript("OnMouseUp", function(_, btn)
         if btn == "LeftButton" then Toggle() end
     end)
-    box:SetScript("OnEnter", function()
-        box:SetBackdropBorderColor(T.borderLight[1], T.borderLight[2], T.borderLight[3], 1)
-    end)
-    box:SetScript("OnLeave", function()
-        if isChecked then
-            box:SetBackdropBorderColor(r, g, b, 0.80)
-        else
-            box:SetBackdropBorderColor(T.border[1], T.border[2], T.border[3], 1)
-        end
-    end)
+    local function Over(v) over = v; Paint() end
+    box:SetScript("OnEnter", function() Over(true) end)
+    box:SetScript("OnLeave", function() Over(false) end)
+    frame:SetScript("OnEnter", function() Over(true) end)
+    frame:SetScript("OnLeave", function() Over(false) end)
 
-    frame.SetChecked = function(_, val) isChecked = val; UpdateVisual() end
+    frame.SetChecked = function(_, val) isChecked = val and true or false; UpdateVisual(false) end
     frame.GetChecked = function() return isChecked end
     frame._tmLabel, frame._tmHover = text, box
 
     if W._RegisterSearchEntry then W._RegisterSearchEntry(text, frame, "option") end
 
-    return frame, yOffset - 28
+    return frame, yOffset - 30
 end
 
 -- =====================================================================
@@ -1536,12 +1510,12 @@ end
 function W.CreateSlider(parent, text, value, minVal, maxVal, step, yOffset, callback, formatStr, defaultVal)
     formatStr = formatStr or "%.0f"
     local resetVal = (defaultVal ~= nil) and defaultVal or value
-    local TRACK_H = 6
-    local THUMB_W = 11
-    local THUMB_H = 18
+    local TRACK_H = 4
+    local THUMB_W = 14
+    local THUMB_H = 14
 
     local frame = CreateFrame("Frame", nil, parent)
-    frame:SetHeight(52)
+    frame:SetHeight(50)
     frame:SetPoint("TOPLEFT",  16, yOffset)
     frame:SetPoint("TOPRIGHT", -16, yOffset)
 
@@ -1552,47 +1526,43 @@ function W.CreateSlider(parent, text, value, minVal, maxVal, step, yOffset, call
     SC(lbl, T.text)
     lbl:SetText(text)
 
-    -- Value badge (top-right)
+    -- Value box (top-right): right-click to type, Ctrl+click to reset.
     local valBox = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    valBox:SetSize(54, 18)
-    valBox:SetPoint("TOPRIGHT", 0, 0)
-    -- The label stops before the badge (one line, cut with "...").
-    lbl:SetPoint("TOPRIGHT", valBox, "TOPLEFT", -6, 0)
+    valBox:SetSize(52, 20)
+    valBox:SetPoint("TOPRIGHT", 0, 1)
+    -- The label stops before the box (one line, cut with "...").
+    lbl:SetPoint("TOPRIGHT", valBox, "TOPLEFT", -8, 0)
     lbl:SetJustifyH("LEFT")
     lbl:SetWordWrap(false)
-    valBox:SetBackdrop({
-        bgFile   = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
-    valBox:SetBackdropColor(T.accentBg[1], T.accentBg[2], T.accentBg[3], T.accentBg[4])
-    valBox:SetBackdropBorderColor(T.accentDark[1], T.accentDark[2], T.accentDark[3], 0.5)
+    Theme.Panel(valBox, TC.control, TC.border)
 
     local valTxt = valBox:CreateFontString(nil, "OVERLAY")
     valTxt:SetFont(FONT_BOLD, 10, "")
     valTxt:SetPoint("CENTER")
-    SC(valTxt, T.accent)
+    SC(valTxt, T.accentHover)
 
     -- Track background
     local trackBg = frame:CreateTexture(nil, "BACKGROUND")
+    trackBg:SetTexture(Theme.WHITE)
     trackBg:SetHeight(TRACK_H)
-    trackBg:SetPoint("TOPLEFT",  0, -22)
-    trackBg:SetPoint("TOPRIGHT", 0, -22)
-    trackBg:SetColorTexture(T.bgLight[1], T.bgLight[2], T.bgLight[3], 1)
+    trackBg:SetPoint("TOPLEFT",  0, -30)
+    trackBg:SetPoint("TOPRIGHT", 0, -30)
+    trackBg:SetColorTexture(TC.border[1], TC.border[2], TC.border[3], 1)
 
     -- Track fill (left side filled with accent)
     local trackFill = frame:CreateTexture(nil, "ARTWORK")
+    trackFill:SetTexture(Theme.WHITE)
     trackFill:SetHeight(TRACK_H)
     trackFill:SetPoint("LEFT", trackBg, "LEFT")
-    SC(trackFill, T.accentDark)
+    SC(trackFill, T.accent)
 
     -- Global name needed for WoW slider widget
     local sliderName = "TomoWidgetSlider_" .. tostring(math.random(1000000))
     local slider = CreateFrame("Slider", sliderName, frame, "BackdropTemplate")
     slider:SetOrientation("HORIZONTAL")
     slider:SetHeight(THUMB_H + 8)
-    slider:SetPoint("TOPLEFT",  -2, -17)
-    slider:SetPoint("TOPRIGHT",  2, -17)
+    slider:SetPoint("TOPLEFT",  -2, -21)
+    slider:SetPoint("TOPRIGHT",  2, -21)
     slider:SetMinMaxValues(minVal, maxVal)
     slider:SetValueStep(step)
     slider:SetObeyStepOnDrag(true)
@@ -1601,11 +1571,14 @@ function W.CreateSlider(parent, text, value, minVal, maxVal, step, yOffset, call
     slider:SetBackdropColor(0, 0, 0, 0)
     slider:SetBackdropBorderColor(0, 0, 0, 0)
 
-    -- Custom thumb texture
-    slider:SetThumbTexture("Interface\\Buttons\\WHITE8x8")
-    local thumb = slider:GetThumbTexture()
+    -- Round knob
+    -- Our own texture object: GetThumbTexture() after a path is not
+    -- guaranteed to hand one back on every client.
+    local thumb = slider:CreateTexture(nil, "OVERLAY")
+    thumb:SetTexture(Theme.Icon("dot"))
     thumb:SetSize(THUMB_W, THUMB_H)
-    SC(thumb, T.accent)
+    thumb:SetVertexColor(TC.text[1], TC.text[2], TC.text[3], 1)
+    slider:SetThumbTexture(thumb)
 
     local function UpdateFill(v)
         local range = maxVal - minVal
@@ -1628,8 +1601,8 @@ function W.CreateSlider(parent, text, value, minVal, maxVal, step, yOffset, call
         UpdateVal(v)
         if callback then callback(v) end
     end)
-    slider:SetScript("OnEnter", function() SC(thumb, T.accentHover) end)
-    slider:SetScript("OnLeave", function() SC(thumb, T.accent) end)
+    slider:SetScript("OnEnter", function() thumb:SetVertexColor(TC.accentHi[1], TC.accentHi[2], TC.accentHi[3], 1) end)
+    slider:SetScript("OnLeave", function() thumb:SetVertexColor(TC.text[1], TC.text[2], TC.text[3], 1) end)
     slider:SetScript("OnSizeChanged", function() UpdateFill(slider:GetValue()) end)
 
     frame.slider   = slider
@@ -1647,8 +1620,8 @@ function W.CreateSlider(parent, text, value, minVal, maxVal, step, yOffset, call
         valBox:EnableMouse(on)
         if on then
             SC(lbl, T.text)
-            SC(valTxt, T.accent)
-            trackFill:SetVertexColor(T.accentDark[1], T.accentDark[2], T.accentDark[3], 1)
+            SC(valTxt, T.accentHover)
+            trackFill:SetVertexColor(1, 1, 1, 1)
             frame:SetAlpha(1)
         else
             SC(lbl, T.textDim)
@@ -1744,37 +1717,27 @@ function W.CreateDropdown(parent, text, options, selected, yOffset, callback)
     lbl:SetText(text)
 
     local btn = CreateFrame("Button", nil, frame, "BackdropTemplate")
-    btn:SetHeight(24)
+    btn:SetHeight(26)
     btn:SetPoint("TOPLEFT",  0, -18)
     btn:SetPoint("TOPRIGHT", 0, -18)
-    btn:SetBackdrop({
-        bgFile   = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
-    btn:SetBackdropColor(T.bgLight[1], T.bgLight[2], T.bgLight[3], 1)
-    btn:SetBackdropBorderColor(r, g, b, 0.34)
+    local _, btnEdge = Theme.Panel(btn, TC.control, TC.border)
+    -- 1.x callers recolour the border through the backdrop API.
+    btn.SetBackdropBorderColor = function(_, cr, cg, cb, ca) btnEdge:SetColor({ cr, cg, cb }, ca) end
+    btn.SetBackdropColor = function(_, cr, cg, cb, ca) btn._tmfFill:SetColorTexture(cr, cg, cb, ca or 1) end
 
     local btnTxt = btn:CreateFontString(nil, "OVERLAY")
     btnTxt:SetFont(FONT, 11, "")
-    btnTxt:SetPoint("LEFT", 8, 0)
-    btnTxt:SetPoint("RIGHT", -22, 0)
+    btnTxt:SetPoint("LEFT", 10, 0)
+    btnTxt:SetPoint("RIGHT", -24, 0)
+    btnTxt:SetJustifyH("LEFT")
+    btnTxt:SetWordWrap(false)
     SC(btnTxt, T.text)
 
-    -- Arrow: drawn chevron (two rotated strokes) -- texture-independent,
-    -- the old Interface\\Buttons\\Arrow-Down-Down renders as a grey box in 12.x
-    local arrowL = btn:CreateTexture(nil, "OVERLAY")
-    arrowL:SetSize(8, 2)
-    arrowL:SetPoint("RIGHT", -13, 0)
-    arrowL:SetRotation(-0.6)
-    local arrowR = btn:CreateTexture(nil, "OVERLAY")
-    arrowR:SetSize(8, 2)
-    arrowR:SetPoint("RIGHT", -7, 0)
-    arrowR:SetRotation(0.6)
-    arrowL:SetColorTexture(1, 1, 1, 1)
-    arrowR:SetColorTexture(1, 1, 1, 1)
-    SC(arrowL, T.textDim)
-    SC(arrowR, T.textDim)
+    local arrow = btn:CreateTexture(nil, "OVERLAY")
+    arrow:SetSize(10, 10)
+    arrow:SetPoint("RIGHT", -9, 0)
+    arrow:SetTexture(Theme.Icon("chev_down"))
+    arrow:SetVertexColor(TC.textDim[1], TC.textDim[2], TC.textDim[3], 1)
 
     local function GetDisplayText(val)
         for _, opt in ipairs(options) do
@@ -1789,53 +1752,68 @@ function W.CreateDropdown(parent, text, options, selected, yOffset, callback)
     menu:EnableMouse(true)
     menu:SetPoint("TOPLEFT",  btn, "BOTTOMLEFT",  0, -2)
     menu:SetPoint("TOPRIGHT", btn, "BOTTOMRIGHT", 0, -2)
-    menu:SetHeight(#options * 22 + 6)
-    menu:SetBackdrop({
-        bgFile   = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
-    menu:SetBackdropColor(T.bgMid[1], T.bgMid[2], T.bgMid[3], 1)
-    menu:SetBackdropBorderColor(r, g, b, 0.45)
+    menu:SetHeight(#options * 24 + 8)
+    Theme.Panel(menu, TC.panel, TC.borderHi, 0.98)
+    Theme.Shadow(menu, 10, 0.7)
     menu:SetFrameStrata("TOOLTIP")
     menu:SetFrameLevel(9000)
     menu:SetToplevel(true)
     if menu.SetClampedToScreen then menu:SetClampedToScreen(true) end
     menu:Hide()
 
+    local items = {}
+    local function PaintItems()
+        for _, it in ipairs(items) do
+            local on = it.value == selected
+            it.check:SetShown(on)
+            if on then SC(it.txt, T.accentHover) else SC(it.txt, T.text) end
+        end
+    end
     for i, opt in ipairs(options) do
         local item = CreateFrame("Button", nil, menu)
-        item:SetHeight(22)
-        item:SetPoint("TOPLEFT",  3, -(i - 1) * 22 - 3)
-        item:SetPoint("TOPRIGHT", -3, -(i - 1) * 22 - 3)
+        item:SetHeight(24)
+        item:SetPoint("TOPLEFT",  4, -(i - 1) * 24 - 4)
+        item:SetPoint("TOPRIGHT", -4, -(i - 1) * 24 - 4)
 
         local itemBg = item:CreateTexture(nil, "BACKGROUND")
         itemBg:SetAllPoints()
         itemBg:SetColorTexture(0, 0, 0, 0)
 
+        local check = item:CreateTexture(nil, "OVERLAY")
+        check:SetSize(11, 11)
+        check:SetPoint("LEFT", 8, 0)
+        check:SetTexture(Theme.Icon("check"))
+        check:SetVertexColor(TC.accentHi[1], TC.accentHi[2], TC.accentHi[3], 1)
+
         local itemTxt = item:CreateFontString(nil, "OVERLAY")
         itemTxt:SetFont(FONT, 11, "")
-        itemTxt:SetPoint("LEFT", 8, 0)
+        itemTxt:SetPoint("LEFT", 26, 0)
+        itemTxt:SetPoint("RIGHT", -6, 0)
+        itemTxt:SetJustifyH("LEFT")
+        itemTxt:SetWordWrap(false)
         SC(itemTxt, T.text)
         itemTxt:SetText(opt.text)
+        items[#items + 1] = { value = opt.value, txt = itemTxt, check = check }
 
-        item:SetScript("OnEnter", function() itemBg:SetColorTexture(r, g, b, 0.16) end)
+        item:SetScript("OnEnter", function() itemBg:SetColorTexture(TC.hover[1], TC.hover[2], TC.hover[3], 1) end)
         item:SetScript("OnLeave", function() itemBg:SetColorTexture(0, 0, 0, 0) end)
         item:SetScript("OnClick", function()
             selected = opt.value
             btnTxt:SetText(opt.text)
+            PaintItems()
             menu:Hide()
             if W._openDropdown == menu then W._openDropdown = nil end
-            btn:SetBackdropBorderColor(r, g, b, 0.34)
+            btn:SetBackdropBorderColor(TC.border[1], TC.border[2], TC.border[3], 1)
             if callback then callback(opt.value) end
         end)
     end
+    PaintItems()
 
     btn:SetScript("OnClick", function()
         if menu:IsShown() then
             menu:Hide()
             if W._openDropdown == menu then W._openDropdown = nil end
-            btn:SetBackdropBorderColor(r, g, b, 0.34)
+            btn:SetBackdropBorderColor(TC.border[1], TC.border[2], TC.border[3], 1)
         else
             W.CloseDropdowns()
             W._openDropdown = menu
@@ -1844,21 +1822,22 @@ function W.CreateDropdown(parent, text, options, selected, yOffset, callback)
             menu:SetPoint("TOPRIGHT", btn, "BOTTOMRIGHT", 0, -2)
             menu:SetFrameStrata("TOOLTIP")
             menu:SetFrameLevel(9000)
+            PaintItems()
             menu:Show()
-            btn:SetBackdropBorderColor(r, g, b, 0.70)
+            btn:SetBackdropBorderColor(r, g, b, 1)
         end
     end)
     btn:SetScript("OnEnter", function()
-        btn:SetBackdropBorderColor(T.borderLight[1], T.borderLight[2], T.borderLight[3], 1)
+        if not menu:IsShown() then btn:SetBackdropBorderColor(TC.borderHi[1], TC.borderHi[2], TC.borderHi[3], 1) end
     end)
     btn:SetScript("OnLeave", function()
         if not menu:IsShown() then
-            btn:SetBackdropBorderColor(r, g, b, 0.34)
+            btn:SetBackdropBorderColor(TC.border[1], TC.border[2], TC.border[3], 1)
         end
     end)
 
     frame.SetValue = function(_, val)
-        selected = val; btnTxt:SetText(GetDisplayText(val))
+        selected = val; btnTxt:SetText(GetDisplayText(val)); PaintItems()
     end
     frame._tmLabel, frame._tmHover = text, btn
     frame:SetScript("OnHide", function()
@@ -1876,9 +1855,9 @@ end
 function W.CreateSegmentedControl(parent, text, options, selected, yOffset, callback, columns)
     local r, g, b = Accent(parent)
     local cols = math.max(1, columns or math.min(#options, 3))
-    local gap = 8
-    local rowH = 30
-    local labelH = text and text ~= "" and 18 or 0
+    local gap = 4
+    local rowH = 28
+    local labelH = text and text ~= "" and 20 or 0
     local rows = math.max(1, math.ceil(#options / cols))
     local frameH = labelH + rows * rowH + (rows - 1) * gap + 4
 
@@ -1913,15 +1892,17 @@ function W.CreateSegmentedControl(parent, text, options, selected, yOffset, call
         for _, data in ipairs(buttons) do
             local active = data.value == selected
             if active then
-                data.btn:SetBackdropColor(r * 0.18, g * 0.18, b * 0.18, 0.96)
-                data.btn:SetBackdropBorderColor(r, g, b, 0.92)
-                data.line:SetColorTexture(r, g, b, 1)
-                data.label:SetTextColor(1, 1, 1, 1)
+                data.fill:SetColorTexture(r, g, b, 0.20)
+                data.edge:SetColor({ r, g, b }, 1)
+                data.label:SetTextColor(TC.accentHi[1], TC.accentHi[2], TC.accentHi[3], 1)
+            elseif data.over then
+                data.fill:SetColorTexture(TC.hover[1], TC.hover[2], TC.hover[3], 1)
+                data.edge:SetColor(TC.borderHi, 1)
+                data.label:SetTextColor(TC.text[1], TC.text[2], TC.text[3], 1)
             else
-                data.btn:SetBackdropColor(T.bgLight[1], T.bgLight[2], T.bgLight[3], 0.86)
-                data.btn:SetBackdropBorderColor(r, g, b, 0.28)
-                data.line:SetColorTexture(r, g, b, 0.25)
-                data.label:SetTextColor(T.textDim[1], T.textDim[2], T.textDim[3], 1)
+                data.fill:SetColorTexture(TC.control[1], TC.control[2], TC.control[3], 1)
+                data.edge:SetColor(TC.border, 1)
+                data.label:SetTextColor(TC.textDim[1], TC.textDim[2], TC.textDim[3], 1)
             end
         end
     end
@@ -1929,32 +1910,23 @@ function W.CreateSegmentedControl(parent, text, options, selected, yOffset, call
     for i, opt in ipairs(options) do
         local row = math.floor((i - 1) / cols)
         local col = (i - 1) % cols
-        local btn = CreateFrame("Button", nil, frame, "BackdropTemplate")
+        local btn = CreateFrame("Button", nil, frame)
         btn:SetHeight(rowH)
-        btn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-
-        local line = btn:CreateTexture(nil, "ARTWORK")
-        line:SetHeight(2)
-        line:SetPoint("TOPLEFT", 1, -1)
-        line:SetPoint("TOPRIGHT", -1, -1)
+        local fill, edge = Theme.Panel(btn, TC.control, TC.border)
 
         local label = btn:CreateFontString(nil, "OVERLAY")
         label:SetFont(FONT_BOLD, 10, "")
-        label:SetPoint("LEFT", 8, 0)
-        label:SetPoint("RIGHT", -8, 0)
+        label:SetPoint("LEFT", 6, 0)
+        label:SetPoint("RIGHT", -6, 0)
         label:SetJustifyH("CENTER")
+        label:SetWordWrap(false)
         label:SetText(opt.text or tostring(opt.value or ""))
 
-        local data = { btn = btn, line = line, label = label, value = opt.value, row = row, col = col }
+        local data = { btn = btn, fill = fill, edge = edge, label = label, value = opt.value, row = row, col = col }
         buttons[#buttons + 1] = data
 
-        btn:SetScript("OnEnter", function()
-            if selected ~= opt.value then
-                btn:SetBackdropBorderColor(r, g, b, 0.60)
-                label:SetTextColor(T.text[1], T.text[2], T.text[3], 1)
-            end
-        end)
-        btn:SetScript("OnLeave", Refresh)
+        btn:SetScript("OnEnter", function() data.over = true; Refresh() end)
+        btn:SetScript("OnLeave", function() data.over = false; Refresh() end)
         btn:SetScript("OnClick", function()
             selected = opt.value
             Refresh()
@@ -1985,10 +1957,7 @@ end
 local function TooltipEnter(self)
     local owner = self._tmTipOwner or self
     if not owner._tmTip then return end
-    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
-    GameTooltip:SetText(owner._tmTipTitle or owner._tmLabel or "", 1, 1, 1, 1, true)
-    GameTooltip:AddLine(owner._tmTip, 0.78, 0.80, 0.85, true)
-    GameTooltip:Show()
+    Theme.Tooltip(owner, owner._tmTipTitle or owner._tmLabel or "", owner._tmTip, "ANCHOR_RIGHT")
 end
 local function TooltipLeave()
     GameTooltip:Hide()
@@ -2013,72 +1982,21 @@ end
 -- BUTTON  — accent fill, invert on hover
 -- =====================================================================
 function W.CreateButton(parent, text, width, yOffset, callback)
-    local r, g, b = Accent(parent)
-    local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    btn:SetSize(width or 160, 28)
+    local btn = Theme.Button(parent, text, "secondary", width or 160, 28, function()
+        if callback then callback() end
+    end, "BackdropTemplate")
     btn:SetPoint("TOPLEFT", 16, yOffset)
-    btn:SetBackdrop({
-        bgFile   = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
-    btn:SetBackdropColor(r * 0.20, g * 0.16, b * 0.22, 0.90)
-    btn:SetBackdropBorderColor(r, g, b, 0.60)
-
-    local line = btn:CreateTexture(nil, "ARTWORK")
-    line:SetHeight(2)
-    line:SetPoint("TOPLEFT", 1, -1)
-    line:SetPoint("TOPRIGHT", -1, -1)
-    line:SetColorTexture(r, g, b, 0.85)
-    btn._accentLine = line
-
-    local lbl = btn:CreateFontString(nil, "OVERLAY")
-    lbl:SetFont(FONT_BOLD, 11, "")
-    lbl:SetPoint("CENTER")
-    lbl:SetText(text)
-    lbl:SetTextColor(1, 1, 1, 1)
-
-    btn:SetScript("OnEnter", function()
-        btn:SetBackdropColor(r, g, b, 1)
-        btn:SetBackdropBorderColor(r, g, b, 1)
-        lbl:SetTextColor(0.075, 0.063, 0.050, 1)
-    end)
-    btn:SetScript("OnLeave", function()
-        btn:SetBackdropColor(r * 0.20, g * 0.16, b * 0.22, 0.90)
-        btn:SetBackdropBorderColor(r, g, b, 0.60)
-        lbl:SetTextColor(1, 1, 1, 1)
-    end)
-    btn:SetScript("OnClick", function() if callback then callback() end end)
-
-    btn.label = lbl
-    btn.SetText = function(self, t) lbl:SetText(t) end
+    btn.label = btn._label
     btn._tmLabel = text
-
     if W._RegisterSearchEntry then W._RegisterSearchEntry(text, btn, "option") end
-
     return btn, yOffset - 36
 end
 
 -- Destructive actions (resets) must not look like every other button: same
--- geometry, red outline and fill on hover, so a misclick target stands out.
-local DANGER = { 0.88, 0.30, 0.28 }
+-- geometry, red outline, so a misclick target stands out.
 function W.CreateDangerButton(parent, text, width, yOffset, callback)
     local btn, ny = W.CreateButton(parent, text, width, yOffset, callback)
-    local r, g, b = DANGER[1], DANGER[2], DANGER[3]
-    btn:SetBackdropColor(r * 0.16, g * 0.10, b * 0.10, 0.92)
-    btn:SetBackdropBorderColor(r, g, b, 0.70)
-    btn:SetScript("OnEnter", function()
-        btn:SetBackdropColor(r, g, b, 1)
-        btn:SetBackdropBorderColor(r, g, b, 1)
-        btn.label:SetTextColor(1, 1, 1, 1)
-    end)
-    btn:SetScript("OnLeave", function()
-        btn:SetBackdropColor(r * 0.16, g * 0.10, b * 0.10, 0.92)
-        btn:SetBackdropBorderColor(r, g, b, 0.70)
-        btn.label:SetTextColor(1, 0.86, 0.84, 1)
-    end)
-    btn.label:SetTextColor(1, 0.86, 0.84, 1)
-    if btn._accentLine then btn._accentLine:SetColorTexture(r, g, b, 0.9) end
+    btn:SetKind("danger")
     return btn, ny
 end
 
@@ -2165,15 +2083,11 @@ function W.CreateColorPicker(parent, text, color, yOffset, callback, lifecycle)
     lbl:SetText(text)
 
     local swatch = CreateFrame("Button", nil, frame, "BackdropTemplate")
-    swatch:SetSize(26, 18)
+    swatch:SetSize(34, 20)
     swatch:SetPoint("RIGHT", 0, 0)
-    swatch:SetBackdrop({
-        bgFile   = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
-    swatch:SetBackdropColor(color.r, color.g, color.b, 1)
-    swatch:SetBackdropBorderColor(T.border[1], T.border[2], T.border[3], 1)
+    local _, swatchEdge = Theme.Panel(swatch, { color.r, color.g, color.b, 1 }, TC.borderHi)
+    swatch.SetBackdropColor = function(_, cr, cg, cb) swatch._tmfFill:SetColorTexture(cr, cg, cb, 1) end
+    swatch.SetBackdropBorderColor = function(_, cr, cg, cb, ca) swatchEdge:SetColor({ cr, cg, cb }, ca) end
 
     local rgbTxt = frame:CreateFontString(nil, "OVERLAY")
     rgbTxt:SetFont(FONT, 9, "")
@@ -2182,7 +2096,7 @@ function W.CreateColorPicker(parent, text, color, yOffset, callback, lifecycle)
 
     local function UpdateDisplay(r, g, b)
         swatch:SetBackdropColor(r, g, b, 1)
-        rgbTxt:SetText(string.format("%d/%d/%d", r*255, g*255, b*255))
+        rgbTxt:SetText(string.format("#%02X%02X%02X", math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5)))
     end
     UpdateDisplay(color.r, color.g, color.b)
 
@@ -2698,13 +2612,14 @@ function W.CreateTabPanel(parent, tabs, initialTab, onSwitch)
 
     local tabBarBg = tabBar:CreateTexture(nil, "BACKGROUND")
     tabBarBg:SetAllPoints()
-    tabBarBg:SetColorTexture(0.063, 0.053, 0.041, 1)
+    tabBarBg:SetColorTexture(TC.panel[1], TC.panel[2], TC.panel[3], 1)
 
     local tabBarBtm = tabBar:CreateTexture(nil, "ARTWORK")
-    tabBarBtm:SetHeight(1)
+    tabBarBtm:SetTexture(Theme.WHITE)
+    tabBarBtm:SetHeight(Theme.Px(tabBar))
     tabBarBtm:SetPoint("BOTTOMLEFT")
     tabBarBtm:SetPoint("BOTTOMRIGHT")
-    tabBarBtm:SetColorTexture(r, g, b, 0.28)
+    tabBarBtm:SetColorTexture(TC.border[1], TC.border[2], TC.border[3], 1)
 
     -- Content
     local content = CreateFrame("Frame", nil, wrapper)
@@ -2737,8 +2652,8 @@ function W.CreateTabPanel(parent, tabs, initialTab, onSwitch)
         for k, btn in pairs(tabButtons) do
             if k == key then
                 btn.indicator:Show()
-                btn.bg:SetColorTexture(r, g, b, 0.13)
-                btn.lbl:SetTextColor(r, g, b, 1)
+                btn.bg:SetColorTexture(r, g, b, 0.08)
+                btn.lbl:SetTextColor(TC.accentHi[1], TC.accentHi[2], TC.accentHi[3], 1)
             else
                 btn.indicator:Hide()
                 btn.bg:SetColorTexture(0, 0, 0, 0)
@@ -2774,7 +2689,6 @@ function W.CreateTabPanel(parent, tabs, initialTab, onSwitch)
         if W.ApplyRoleFilter then W.ApplyRoleFilter() end
     end
 
-    local tabsInRow1 = math.min(totalTabs, TABS_PER_ROW)
     for i, tab in ipairs(tabs) do
         local row  = math.floor((i - 1) / TABS_PER_ROW)
         local col  = (i - 1) % TABS_PER_ROW
@@ -2799,7 +2713,7 @@ function W.CreateTabPanel(parent, tabs, initialTab, onSwitch)
         btn.indicator = ind
 
         local lbl = btn:CreateFontString(nil, "OVERLAY")
-        lbl:SetFont(FONT, 11, "")
+        lbl:SetFont(FONT_BOLD, 11, "")
         lbl:SetPoint("CENTER", 0, 1)
         SC(lbl, T.textDim)
         lbl:SetText(tab.label)
@@ -3032,7 +2946,6 @@ end
 -- buttons = { { text, width, cb }, ... }
 -- =====================================================================
 function W.CreateButtonRow(parent, buttons, yOffset)
-    local r, g, blue = Accent(parent)
     local GAP   = 10
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetHeight(32)
@@ -3046,32 +2959,11 @@ function W.CreateButtonRow(parent, buttons, yOffset)
     local x = 0
     for _, def in ipairs(buttons) do
         local w = def.width or 140
-        local btn = CreateFrame("Button", nil, frame, "BackdropTemplate")
-        btn:SetSize(w, 28)
-        btn:SetPoint("LEFT", x, 0)
-        btn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-
-        btn:SetBackdropColor(r * 0.20, g * 0.16, blue * 0.22, 0.9)
-        btn:SetBackdropBorderColor(r, g, blue, 0.60)
-
-        local lbl = btn:CreateFontString(nil, "OVERLAY")
-        lbl:SetFont("Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-SemiBold.ttf", 11, "")
-        lbl:SetPoint("CENTER")
-        lbl:SetText(def.text)
-        lbl:SetTextColor(1, 1, 1, 1)
-
-        btn:SetScript("OnEnter", function()
-            btn:SetBackdropColor(r, g, blue, 1)
-            lbl:SetTextColor(0.075, 0.063, 0.050, 1)
-        end)
-        btn:SetScript("OnLeave", function()
-            btn:SetBackdropColor(r * 0.20, g * 0.16, blue * 0.22, 0.9)
-            lbl:SetTextColor(1, 1, 1, 1)
-        end)
-        btn:SetScript("OnClick", function()
+        local btn = Theme.Button(frame, def.text, def.kind or "secondary", w, 28, function()
             local fn = def.cb or def.callback
             if fn then fn() end
-        end)
+        end, "BackdropTemplate")
+        btn:SetPoint("LEFT", x, 0)
 
         x = x + w + GAP
     end

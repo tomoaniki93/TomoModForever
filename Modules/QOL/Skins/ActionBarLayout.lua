@@ -956,6 +956,7 @@ function AB.Initialize()
     local M = TomoMod_Movers
     if M and M.RegisterEntry then
         M.RegisterEntry({
+            id       = "actionBars",   -- 2.0 edit mode: native element of the same id
             label    = T("Barres d'action", "Action bars"),
             unlock   = function() AB.SetUnlocked(true) end,
             lock     = function() AB.SetUnlocked(false) end,

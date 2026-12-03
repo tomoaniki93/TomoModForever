@@ -680,6 +680,7 @@ function TR.Initialize()
 
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "trainerReminder",   -- 2.0 edit mode: native element of the same id
             label    = T("Maître de classe", "Class trainer"),
             unlock   = function() TR.Preview(true); if panel and panel.SetLocked then panel:SetLocked(false) end end,
             lock     = function() if panel and panel.SetLocked then panel:SetLocked(true) end; TR.Preview(false) end,

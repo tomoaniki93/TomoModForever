@@ -794,6 +794,13 @@ function P:Card(title, opts)
     end
     local card, cy = W.CreateCard(self.c, title, self.y)
     if opts.tip then Tip(card, opts.tip) end
+    -- [2.0] Advanced groups say so in expert mode: the player knows what
+    -- the simple mode leaves out.
+    if opts.adv and title and title ~= "" then
+        local Theme = TomoMod_Theme
+        local badge = Theme.Badge(card, T("Expert", "Expert"), Theme.C.info)
+        badge:SetPoint("TOPRIGHT", card, "TOPRIGHT", -12, -11)
+    end
     self.cards = self.cards or {}
     self.cards[#self.cards + 1] = card
     local b = NewBuilder(card.inner, cy)
@@ -805,72 +812,71 @@ function P:Card(title, opts)
     return b
 end
 
--- Big friendly header: title, one line of help and a "show me" button
--- that pulses the real frame on screen.
+-- Page header: title, one line of help and a "Show me" button that
+-- pulses the real frame on screen. [2.0] Drawn on the page itself (no
+-- box), with a hairline underneath, like every 2.0 page title.
 function P:Hero(title, text, locate, locateLabel)
+    local Theme = TomoMod_Theme
+    local TC = Theme.C
     local c = self.c
-    local f = CreateFrame("Frame", nil, c, "BackdropTemplate")
-    f:SetPoint("TOPLEFT", 8, self.y)
-    f:SetPoint("TOPRIGHT", -8, self.y)
-    f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-    f:SetBackdropColor(TH.accent[1] * 0.10, TH.accent[2] * 0.09, TH.accent[3] * 0.07, 0.95)
-    f:SetBackdropBorderColor(TH.accent[1], TH.accent[2], TH.accent[3], 0.35)
+    local f = CreateFrame("Frame", nil, c)
+    f:SetPoint("TOPLEFT", 12, self.y - 2)
+    f:SetPoint("TOPRIGHT", -12, self.y - 2)
 
     local h = f:CreateFontString(nil, "OVERLAY")
-    h:SetFont(FONT_BOLD, 15, "")
-    h:SetPoint("TOPLEFT", 12, -10)
-    h:SetTextColor(TH.textHeader[1], TH.textHeader[2], TH.textHeader[3], 1)
+    h:SetFont(Theme.FONT_SEMI, 19, "")
+    h:SetPoint("TOPLEFT", 4, -6)
+    h:SetPoint("RIGHT", f, "RIGHT", locate and -140 or -8, 0)
+    h:SetJustifyH("LEFT")
+    h:SetWordWrap(false)
+    h:SetTextColor(TC.text[1], TC.text[2], TC.text[3], 1)
+    h:SetShadowOffset(1, -1)
+    h:SetShadowColor(0, 0, 0, 0.6)
     h:SetText(title)
 
     local d = f:CreateFontString(nil, "OVERLAY")
     d:SetFont(FONT, 11, "")
-    d:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -4)
-    d:SetPoint("RIGHT", f, "RIGHT", locate and -132 or -12, 0)
+    d:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
+    d:SetPoint("RIGHT", f, "RIGHT", locate and -140 or -8, 0)
     d:SetJustifyH("LEFT")
-    d:SetTextColor(TH.textDim[1], TH.textDim[2], TH.textDim[3], 1)
+    d:SetSpacing(2)
+    d:SetTextColor(TC.textDim[1], TC.textDim[2], TC.textDim[3], 1)
     d:SetText(text or "")
 
     if locate then
-        local btn = CreateFrame("Button", nil, f, "BackdropTemplate")
-        btn:SetSize(112, 26)
-        btn:SetPoint("TOPRIGHT", -10, -10)
-        btn:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-        btn:SetBackdropColor(0.16, 0.12, 0.05, 1)
-        btn:SetBackdropBorderColor(1, 0.82, 0, 0.8)
-        local bt = btn:CreateFontString(nil, "OVERLAY")
-        bt:SetFont(FONT_BOLD, 11, "")
-        bt:SetPoint("CENTER")
-        bt:SetTextColor(1, 0.82, 0, 1)
-        bt:SetText(T("Montre-moi", "Show me"))
-        -- [1.3.7] Soft golden hover.
-        local hl = btn:CreateTexture(nil, "ARTWORK")
-        hl:SetPoint("TOPLEFT", 1, -1); hl:SetPoint("BOTTOMRIGHT", -1, 1)
-        hl:SetColorTexture(1, 0.82, 0.25, 0.16)
-        local hv = K.HoverFade(hl, 1, 0.14)
-        btn:SetScript("OnEnter", function() hv:Set(true) end)
-        btn:SetScript("OnLeave", function() hv:Set(false) end)
-        btn:SetScript("OnClick", function() K.Locate(locate, locateLabel or title) end)
+        local btn = Theme.Button(f, T("Montre-moi", "Show me"), "secondary", nil, 28, function()
+            K.Locate(locate, locateLabel or title)
+        end)
+        btn:SetIcon("target", 13)
+        btn:SetPoint("TOPRIGHT", -2, -4)
         W.SetTooltip(btn, T("Fait clignoter l'élément réel à l'écran.", "Pulses the real element on screen."))
     end
 
-    -- [1.4.3] The wrap width is not resolved yet when the page is built:
-    -- GetStringHeight then counts one line per paragraph and a three-line
-    -- text overflowed the box. Estimate from the full text width against
-    -- the width the line will get, as W.CreateInfoText does.
-    local dh = d:GetStringHeight() or 13
-    if dh < 1 then dh = 13 end
-    local lines = math.max(1, math.ceil(dh / 13))
-    local avail = ((c.GetWidth and c:GetWidth()) or 0) - 16 - 12 - (locate and 132 or 12)
+    -- The wrap width is not resolved yet when the page is built:
+    -- GetStringHeight then counts one line per paragraph. Estimate from the
+    -- full text width against the width the line will get.
+    local dh = d:GetStringHeight() or 15
+    if dh < 1 then dh = 15 end
+    local lines = math.max(1, math.ceil(dh / 15))
+    local avail = ((c.GetWidth and c:GetWidth()) or 0) - 24 - 12 - (locate and 140 or 8)
     local full = d.GetUnboundedStringWidth and d:GetUnboundedStringWidth()
     if avail >= 60 and type(full) == "number" and full > 0 then
         lines = math.max(lines, math.ceil(full * 1.18 / avail))
     end
-    dh = math.max(dh, lines * 13)
-    local height = math.max(54, 30 + dh + 12)
+    dh = math.max(dh, lines * 15)
+    local height = math.max(52, 38 + dh + 12)
     f:SetHeight(height)
+
+    local line = f:CreateTexture(nil, "ARTWORK")
+    line:SetTexture(Theme.WHITE)
+    line:SetHeight(Theme.Px(f))
+    line:SetPoint("BOTTOMLEFT", 0, 0)
+    line:SetPoint("BOTTOMRIGHT", 0, 0)
+    line:SetColorTexture(TC.border[1], TC.border[2], TC.border[3], 1)
+
     self.cards = self.cards or {}
     self.cards[#self.cards + 1] = f
-    self.y = self.y - height - 10
+    self.y = self.y - height - 14
     return f
 end
 
@@ -882,9 +888,10 @@ function K.AdvancedNotice(parent, y, hidden)
     local _, ny = W.CreateInfoText(card.inner, string.format(T(
         "%d groupe(s) de réglages avancés sont masqués pour garder la page simple.",
         "%d advanced setting group(s) are hidden to keep this page simple."), hidden), cy)
-    local _, ny2 = W.CreateButton(card.inner, T("Afficher les réglages avancés", "Show advanced settings"), 240, ny, function()
+    local btn, ny2 = W.CreateButton(card.inner, T("Passer en mode expert", "Switch to expert mode"), 220, ny, function()
         K.SetExpert(true)
     end)
+    if btn.SetKind then btn:SetKind("primary") end
     return W.FinalizeCard(card, ny2)
 end
 
@@ -924,7 +931,7 @@ end
 -- build(page) fills the page; returns the scroll container the shell shows.
 function K.Page(parent, build)
     local scroll = W.CreateScrollPanel(parent)
-    local page = setmetatable({ c = scroll.child, y = -10, hidden = 0, scroll = scroll }, P)
+    local page = setmetatable({ c = scroll.child, y = -14, hidden = 0, scroll = scroll }, P)
     local ok, err = pcall(build, page)
     if not ok then
         local h = geterrorhandler and geterrorhandler()

@@ -33,7 +33,8 @@ local SPECS = {
     { key = "pDebuff", unit = "player", filter = "HARMFUL", size = 30, max = 10, perRow = 5,
       side = -1, x = -250, y = 112, option = "auraPlayer", fr = "Tes débuffs", en = "Your debuffs" },
     { key = "pBuff",   unit = "player", filter = "HELPFUL", size = 26, max = 12, perRow = 6,
-      side = -1, x = -250, y = 46,  option = "auraPlayer", fr = "Tes buffs", en = "Your buffs" },
+      side = -1, x = -250, y = 46,  option = "auraPlayer", fr = "Tes buffs", en = "Your buffs",
+      mode = "auraPlayerMode" },   -- "debuffs": your debuffs only (2.0)
     { key = "tDebuff", unit = "target", filter = "HARMFUL", size = 30, max = 10, perRow = 5,
       side = 1,  x = 250,  y = 112, option = "auraTarget", fr = "Débuffs de la cible", en = "Target debuffs" },
     { key = "tBuff",   unit = "target", filter = "HELPFUL", size = 26, max = 12, perRow = 6,
@@ -143,10 +144,19 @@ local function Resize(block)
     AC.Relayout(block.container, { size = size, max = spec.max, rowWidth = spec.perRow * step })
 end
 
+--- Is this block wanted? A buff block with a "mode" setting is left out
+--- when that setting reads "debuffs".
+local function Wanted(spec)
+    local db = B.db
+    if not (B.active and db and db[spec.option]) then return false end
+    if spec.mode and db[spec.mode] == "debuffs" then return false end
+    return true
+end
+
 local function Apply()
     for _, block in ipairs(blocks) do
         Resize(block)
-        local on = (B.active and B.db[block.spec.option]) and true or false
+        local on = Wanted(block.spec)
         if block.on ~= on then
             block.on = on
             block.host:SetShown(on)

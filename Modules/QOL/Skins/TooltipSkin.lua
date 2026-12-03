@@ -481,6 +481,7 @@ end
 local function RegisterWithMovers()
     if not TomoMod_Movers or not TomoMod_Movers.RegisterEntry then return end
     TomoMod_Movers.RegisterEntry({
+        id       = "tooltip",   -- 2.0 edit mode: native element of the same id
         label    = (TomoMod_L and TomoMod_L["mover_tooltip_anchor"]) or "Tooltip Anchor",
         unlock   = function() TS.SetLocked(false) end,
         lock     = function() TS.SetLocked(true) end,

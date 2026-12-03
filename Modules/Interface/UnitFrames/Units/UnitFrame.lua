@@ -1104,7 +1104,9 @@ function UF.IsLocked()
     return isLocked
 end
 
-function UF.ToggleLock()
+-- `silent`: the 2.0 edit mode unlocks the frames as a preview and says
+-- so itself; the chat lines below are for /tmf uf.
+function UF.ToggleLock(silent)
     -- [TWW] Cadres d'unité protégés : Show / UnitWatch / SetPoint sont bloqués
     -- en combat. On refuse tout (dé)verrouillage tant que le combat est actif
     -- (le mode placement passe normalement par Movers, qui garde déjà l'entrée).
@@ -1173,10 +1175,12 @@ function UF.ToggleLock()
         end
     end
 
-    if isLocked then
-        print("|cffffd100TomoModForever UF:|r " .. TomoMod_L["msg_uf_locked"])
-    else
-        print("|cffffd100TomoModForever UF:|r " .. TomoMod_L["msg_uf_unlocked"])
+    if not silent then
+        if isLocked then
+            print("|cffffd100TomoModForever UF:|r " .. TomoMod_L["msg_uf_locked"])
+        else
+            print("|cffffd100TomoModForever UF:|r " .. TomoMod_L["msg_uf_unlocked"])
+        end
     end
 
     -- Sync BossFrames

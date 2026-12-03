@@ -38,5 +38,7 @@
     <Script file="Locale_144.lua" />
     <Script file="Locale_145.lua" />
     <Script file="Locale_GUI.lua" />
+    <!-- 2.0: settings window, edit mode, wizard (adds to the Locale_GUI tables). -->
+    <Script file="Locale_200.lua" />
     <Script file="Locale_Compat.lua" />
 </Ui>

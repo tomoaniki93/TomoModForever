@@ -817,6 +817,7 @@ function CF.Initialize()
 
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "campfire",   -- 2.0 edit mode: native element of the same id
             label    = T("Campement", "Camp"),
             unlock   = function() CF.Preview(true); if hud and hud.SetLocked then hud:SetLocked(false) end end,
             lock     = function() if hud and hud.SetLocked then hud:SetLocked(true) end; CF.Preview(false) end,

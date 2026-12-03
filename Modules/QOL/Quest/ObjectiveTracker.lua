@@ -2041,6 +2041,7 @@ end
 local function RegisterWithMovers()
     if not TomoMod_Movers or not TomoMod_Movers.RegisterEntry then return end
     TomoMod_Movers.RegisterEntry({
+        id       = "objectiveTracker",   -- 2.0 edit mode: native element of the same id
         label    = T("mover_objectivetracker", "Quest tracker"),
         unlock   = function() OT.SetLocked(false) end,
         lock     = function() OT.SetLocked(true) end,

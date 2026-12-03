@@ -473,6 +473,7 @@ function RT.Initialize()
     -- Register with the unified mover system (/tmf layout)
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "battleRez",   -- 2.0 edit mode: native element of the same id
             label    = (TomoMod_L and TomoMod_L["mover_battlerez"]) or "Battle Rez",
             unlock   = function() if RT.IsLocked() then RT.SetLocked(false) end end,
             lock     = function() if not RT.IsLocked() then RT.SetLocked(true) end end,

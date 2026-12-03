@@ -283,6 +283,7 @@ function TB.Initialize()
     local M = TomoMod_Movers
     if M and M.RegisterEntry then
         M.RegisterEntry({
+            id       = "threatBar",   -- 2.0 edit mode: native element of the same id
             label    = T("Barre de menace", "Threat bar"),
             unlock   = Unlock,
             lock     = Lock,

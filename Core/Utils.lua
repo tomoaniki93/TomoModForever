@@ -39,10 +39,13 @@ U.BRAND_DARK  = { 0.545, 0.420, 0.247 }     -- aged bronze for borders / pressed
 -- Mover overlay palette. Kept apart from BRAND because these are surfaces,
 -- not accents: the overlay has to hide what sits under it, so its colours are
 -- opaque where BRAND is used at low alpha almost everywhere else.
-U.MOVER_GRAD_TOP = { 0.788, 0.635, 0.322 }  -- antique gold, top of the gradient
-U.MOVER_GRAD_BOT = { 0.949, 0.922, 0.859 }  -- off-white, bottom
-U.MOVER_TEXT     = { 1.000, 0.820, 0.000 }  -- title gold
-U.MOVER_BORDER   = { 0.545, 0.420, 0.247 }  -- bronze
+-- [2.0] The edit mode draws its own movers (Core/EditMode). The few 1.x
+-- overlays still shown (TMF action bars) take the same look: a light gold
+-- wash, a gold border and an off-white label.
+U.MOVER_GRAD_TOP = { 0.788, 0.635, 0.322 }  -- antique gold
+U.MOVER_GRAD_BOT = { 0.788, 0.635, 0.322 }
+U.MOVER_TEXT     = { 0.949, 0.922, 0.859 }  -- off-white
+U.MOVER_BORDER   = { 0.788, 0.635, 0.322 }  -- antique gold
 
 -- Surfaces: warm near-black with a parchment-brown cast, so the bronze and
 -- gold read as metal on leather rather than on blue steel.
@@ -639,6 +642,21 @@ function U.RegisterMoverLayer(overlay, owner, preserveOverlayStrata)
     overlay._tmMoverLayerPreserveOverlayStrata = preserveOverlayStrata and true or nil
 end
 
+--- [2.0] Calls fn(overlay) for every 1.x drag overlay a module registered,
+--- so the edit mode can keep them out of sight behind its own movers.
+function U.ForEachMoverOverlay(fn)
+    local seen = {}
+    for overlay in pairs(styledMoverOverlays) do
+        if not seen[overlay] then seen[overlay] = true; pcall(fn, overlay) end
+    end
+    for frame in pairs(moverLayerFrames) do
+        if frame._tmMoverLayerOwner and not seen[frame] then
+            seen[frame] = true
+            pcall(fn, frame)
+        end
+    end
+end
+
 function U.SetMoverLayerMode(enabled)
     moverLayerActive = enabled and true or false
     for frame in pairs(moverLayerFrames) do
@@ -739,14 +757,14 @@ function U.StyleMoverLabel(text, size)
 
     local textC = U.MOVER_TEXT or U.BRAND
     text:SetFont(
-        "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf",
-        size or 11,
-        "OUTLINE"
+        "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-SemiBold.ttf",
+        math.max(9, (size or 11) - 1),
+        ""
     )
     text:SetTextColor(textC[1], textC[2], textC[3], 1)
     if text.SetShadowColor then
-        text:SetShadowColor(0, 0, 0, 0)
-        text:SetShadowOffset(0, 0)
+        text:SetShadowColor(0, 0, 0, 0.8)
+        text:SetShadowOffset(1, -1)
     end
     return text
 end
@@ -754,7 +772,7 @@ end
 function U.StyleMoverOverlay(overlay, labelText)
     if not overlay or not overlay.CreateTexture then return nil end
 
-    local top, bot = U.MOVER_GRAD_TOP, U.MOVER_GRAD_BOT
+    local top = U.MOVER_GRAD_TOP
     local edgeC = U.MOVER_BORDER
 
     local grad = overlay._tmMoverGrad
@@ -766,15 +784,7 @@ function U.StyleMoverOverlay(overlay, labelText)
     grad:SetTexture("Interface\\Buttons\\WHITE8X8")
     -- SetGradient took loose numbers before the CreateColor signature landed;
     -- the pcall keeps the overlay drawn rather than blank if a client differs.
-    local okGrad = false
-    if CreateColor then
-        okGrad = pcall(grad.SetGradient, grad, "VERTICAL",
-            CreateColor(bot[1], bot[2], bot[3], 0.94),
-            CreateColor(top[1], top[2], top[3], 0.94))
-    end
-    if not okGrad then
-        grad:SetColorTexture(top[1], top[2], top[3], 0.94)
-    end
+    grad:SetColorTexture(top[1], top[2], top[3], 0.20)
 
     local edge = overlay._tmMoverEdge
     if not edge then
@@ -832,6 +842,11 @@ end
 
 function U.SetupDraggable(frame, savePositionCallback, labelText)
     if not frame then return end
+    -- [2.0] The edit mode moves the frame itself, then lets the module
+    -- save the way it always did (unit frames tied to another frame,
+    -- action bars that attach to each other...).
+    frame._tmfSave = savePositionCallback
+    frame._tmfLabel = labelText
     frame.isLocked = true
     frame:SetMovable(true)
     frame:SetClampedToScreen(true)

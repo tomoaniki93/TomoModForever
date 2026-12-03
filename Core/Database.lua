@@ -15,6 +15,11 @@ TomoMod_Defaults = {
     -- defaut a fusionner -- juste la table racine.
     forgeAssets = {},
 
+    -- [2.0] Edit mode preferences (grid, snapping, pinned anchors...).
+    -- Values left out fall back to TomoModForever.EditMode.DEFAULTS, so a
+    -- default changed in a later version reaches every profile.
+    editMode = {},
+
     -- =====================
     -- QOL MODULES (preserved from v1.x)
     -- =====================
@@ -1310,6 +1315,7 @@ TomoMod_Defaults = {
         animation = {
             target = true, pet = true, tot = true,
             auraPlayer = true, auraTarget = true,
+            auraPlayerMode = "all",   -- [2.0] "debuffs": your debuffs only
             cast = true, combo = true, click = true, texts = true,
             ring = true, embers = true, classEmbers = true,
             threat = true, tankMode = false,
@@ -2415,6 +2421,25 @@ local function TomoMod_RunMigrations()
         done.otItemSideAuto142 = true
         local ot = TomoModForeverDB.objectiveTracker
         if type(ot) == "table" and ot.itemSide == "left" then ot.itemSide = "auto" end
+    end
+
+    -- 2.0: one edit mode replaces Movers.lua and the LayoutV41 precision
+    -- layer. Their few preferences move over once; positions are untouched
+    -- (every module keeps its own record, read the same way as in 1.x).
+    if not done.v200EditMode then
+        done.v200EditMode = true
+        local em = TomoModForeverDB.editMode
+        if type(em) ~= "table" then em = {}; TomoModForeverDB.editMode = em end
+        local old = TomoModForeverDB._layoutV41
+        if type(old) == "table" then
+            if old.pixelPerfect ~= nil and em.pixelSnap == nil then em.pixelSnap = old.pixelPerfect and true or false end
+            if old.gridSnap ~= nil and em.snapGrid == nil then em.snapGrid = old.gridSnap and true or false end
+        end
+        TomoModForeverDB._layoutV41 = nil
+        -- A 1.x player already went through the old installer: the 2.0
+        -- one is offered from the welcome window instead of opening alone.
+        local ins = TomoModForeverDB.installer
+        if type(ins) == "table" and ins.completed then ins.seenV2 = false end
     end
 end
 

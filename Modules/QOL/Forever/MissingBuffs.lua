@@ -413,6 +413,7 @@ function MB.Initialize()
 
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "missingBuffs",   -- 2.0 edit mode: native element of the same id
             label    = T("Buffs manquants", "Missing buffs"),
             unlock   = function() MB._preview = true; container:SetLocked(false); MB.Update() end,
             lock     = function() container:SetLocked(true); MB._preview = false; MB.Update() end,

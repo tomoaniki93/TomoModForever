@@ -1,11 +1,15 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/..\FrameXML\UI.xsd">
     <!-- Core, in load order. -->
-    <!-- Per-module timing for /tmf perf (1.4.3): first, so every TMF frame -->
-    <!-- made while the files load is known by its module. -->
+    <!-- Per-module timing for /tmf perf: first, so every TMF frame made -->
+    <!-- while the files load is known by its module. -->
     <Script file="Perf.lua" />
+    <!-- 2.0 namespace (TomoModForever): events, combat gate, settings paths. -->
+    <Script file="TMF.lua" />
     <Script file="Utils.lua" />
-    <!-- WoW: Forever look shared by the chat, minimap, info panel and meter (1.3.9) -->
+    <!-- 2.0 design system: palette, fonts, icons, pixel-perfect borders. -->
+    <Script file="Theme.lua" />
+    <!-- WoW: Forever look shared by the chat, minimap, info panel and meter. -->
     <Script file="ForeverChrome.lua" />
     <!-- Client flavour gate. Loads before Database.lua because it patches the -->
     <!-- defaults, and before every module because each blocked module file -->
@@ -21,15 +25,13 @@
     <Script file="Forge\ForgeSchema.lua" />
     <Script file="Database.lua" />
     <!-- Module inventory: the engine, then the manifests that populate it. -->
-    <!-- Both must load after Database.lua - the manifests are validated -->
-    <!-- against TomoMod_Defaults - and before Profiles.lua, which will read -->
-    <!-- the inventory for selective import. -->
+    <!-- Both after Database.lua (the manifests are validated against the -->
+    <!-- defaults) and before Profiles.lua (selective import reads them). -->
     <Script file="ModuleRegistry.lua" />
     <Script file="ModuleManifest.lua" />
     <Script file="ModuleLifecycle.lua" />
     <Script file="ModuleReloadUI.lua" />
     <Script file="LayoutEngine.lua" />
-    <Script file="LayoutV41.lua" />
     <Script file="ResolutionPresets.lua" />
     <Script file="ProfileSafety.lua" />
     <Script file="LayoutShare.lua" />
@@ -37,9 +39,17 @@
     <Script file="ContextProfiles.lua" />
     <Script file="SelectiveImport.lua" />
     <Script file="WhatsNew.lua" />
+    <!-- 2.0 edit mode: one mover system for the whole interface. -->
+    <Script file="EditMode\EditMode.lua" />
+    <Script file="EditMode\Snap.lua" />
+    <Script file="EditMode\Movers.lua" />
+    <Script file="EditMode\Toolbar.lua" />
+    <Script file="EditMode\Compat.lua" />
+    <Script file="EditMode\Catalog.lua" />
+    <Script file="Slash.lua" />
     <Script file="Init.lua" />
-    <!-- Config UI: moved to the TomoModForever_Options sub-addon (LoadOnDemand). -->
-    <!-- OptionsLoader pulls it in on first use. -->
+    <!-- The settings window is the TomoModForever_Options sub-addon -->
+    <!-- (LoadOnDemand). OptionsLoader pulls it in on first use. -->
     <Script file="OptionsLoader.lua" />
     <!-- TUI compatibility layer (must load before any ported TUI module) -->
     <Include file="TuiCompat\TuiCompat.xml" />

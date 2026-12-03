@@ -526,6 +526,7 @@ function BA.Initialize()
 
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "bagAlert",   -- 2.0 edit mode: native element of the same id
             label    = T("Place dans les sacs", "Bag space"),
             unlock   = function() BA.Preview(true); if banner and banner.SetLocked then banner:SetLocked(false) end end,
             lock     = function() if banner and banner.SetLocked then banner:SetLocked(true) end; BA.Preview(false) end,

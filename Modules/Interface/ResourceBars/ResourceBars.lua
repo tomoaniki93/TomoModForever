@@ -1763,6 +1763,15 @@ end
 -- =====================================
 -- BUILD/REBUILD CLASS POWER DISPLAY
 -- =====================================
+-- [2.0] With the Animation look (AnimHUD) the halo already shows health,
+-- power and combo points: the centered bars stand down. The setting is
+-- left alone, so they come back with the TMF or Forever look.
+local function HaloShowsResources()
+    local AH = TomoMod_AnimHUD
+    return (AH and AH.IsWanted and AH.IsWanted()) and true or false
+end
+function RB.StandsDown() return HaloShowsResources() end
+
 local function BuildResourceDisplay()
     local s = GetSettings()
     if not s or not s.enabled then return end
@@ -1805,6 +1814,12 @@ local function BuildResourceDisplay()
     if primaryPowerBar then primaryPowerBar:Hide(); primaryPowerBar = nil end
     if healthBar then healthBar:Hide(); healthBar = nil end
     wipe(smoothFrames)
+
+    if HaloShowsResources() then
+        RB._primaryPowerCentered = false
+        if container then container:Hide() end
+        return
+    end
 
     -- Container
     if not container then

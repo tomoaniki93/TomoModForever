@@ -164,7 +164,6 @@
     <Include file="RareAlert\RareData.lua" />
     <Include file="RareAlert\RareAlert.lua" />
 
-    <!-- Modules: Movers (Layout System — doit être en dernier) -->
-    <Include file="Movers\Movers.lua" />
+    <!-- The 2.0 edit mode lives in Core/EditMode (Movers.lua is gone). -->
 
 </Ui>

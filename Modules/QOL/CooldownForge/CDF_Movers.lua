@@ -155,6 +155,7 @@ local function registerMover()
     if CDF._moverRegistered then return end
     if not (TomoMod_Movers and TomoMod_Movers.RegisterEntry) then return end
     TomoMod_Movers.RegisterEntry({
+        id       = "cdf",   -- 2.0 edit mode: native element of the same id
         label    = "Cooldown Bars",
         unlock   = function() if CDF.IsLocked() then CDF.ToggleLock() end end,
         lock     = function() if not CDF.IsLocked() then CDF.ToggleLock() end end,

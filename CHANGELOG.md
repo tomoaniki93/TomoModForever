@@ -1,5 +1,60 @@
 ## ####################################
 
+## CHANGELOG 2.0.0
+
+2.0 rebuilds what you touch to set TMF up: the core, the settings window, the edit mode, the setup wizard and the welcome window. The modules themselves (frames, groups, plates, chat, bags, codex, bestiary, games...) are unchanged and plug into the new core. 1.x settings, profiles and positions carry over automatically.
+
+#### Core
+
+- **New** - `Core/TMF.lua`, the `TomoModForever` namespace shared by the 2.0 files: `T(fr, en)`, `Print` / `Warn`, `SafeCall` (errors reported once, with the module name), events (`On` / `Off`), internal messages (`Listen` / `Fire`), combat gate (`InCombat`, `AfterCombat(key, fn)` runs once when combat ends), settings paths (`Get` / `Set` / `Default` / `Copy`), `OpenOptions(page)`, `ToggleOptions`, `OpenInstaller`.
+- **New** - `Core/Theme.lua` (`TomoMod_Theme`), the design system: one palette (bronze, antique gold, warm greys, state colours), Poppins in three weights, pixel-perfect borders that follow the UI scale, panels, soft shadow, dividers, tooltips, fades, badges, buttons in four kinds (primary, secondary, ghost, danger) and icon buttons. 46 line icons drawn by `Tools/gen_ui_icons.py` (`Assets/Textures/UI/`), so arrows, ticks and crosses no longer depend on font glyphs.
+- **New** - `Core/Slash.lua`: one table drives `/tmf` and generates `/tmf help` (essentials) and `/tmf help all` (every command, by family). Every 1.x command and alias still works. `/tmf testbuff` is gone (it reset the player frame's position).
+- **Changed** - `Core/Init.lua` rewritten: a boot list run module by module through `SafeCall` (one module failing no longer stops the others), one quiet login line (`/tmf` and `/tmf edit`; can be turned off on the home page), the report line once per version.
+- **New** - `Bindings.xml`: key bindings for the settings window and the edit mode.
+
+#### Edit mode
+
+- **New** - `Core/EditMode/` replaces `Modules/QOL/Movers/Movers.lua` and `Core/LayoutV41.lua` (both removed): one edit mode for the whole interface, in the spirit of the unlock modes of the big UI suites. `/tmf edit` (also `layout`, `move`, `unlock`, `/tmfedit`, the button of the settings window, a key binding).
+- **New** - `Catalog.lua`: about forty elements in six families (unit frames, party and raid, combat, interface, adventure, other), each with an adapter that reads and writes the module's own position record, in its 1.x shape. Positions are written first, then the frame is placed from them, so a module that re-anchors itself later lands at the same place.
+- **New** - `Snap.lua`: snapping to the screen edges and centre, to the other elements' edges and centres, and to the grid, with guides; Shift moves freely, Ctrl locks one axis.
+- **New** - `Movers.lua`: labelled boxes over a darkened world, drag, arrow keys (1 px, Shift 10 px, Ctrl one grid step), mouse wheel scale, right-click menu (centre, reset, hide the box, element settings).
+- **New** - `Toolbar.lua`: grid and step, snapping, previews of hidden elements (target, focus, party, bosses, castbars...), filter by family, undo / redo (Ctrl Z / Ctrl Y), reset all, Cancel (puts everything back as it was), Done. The inspector gives the exact position of the selected element and lets you pin the screen corner it keeps its distance to.
+- **New** - `Compat.lua`: `TomoMod_Movers` kept as a shim, so modules that registered 1.x movers appear in the edit mode without change; their old overlays are hidden while it is open.
+- **New** - Combat: the edit mode closes cleanly when a fight starts (previews off, protected frames untouched in lockdown) and reopens when it ends.
+- **Changed** - `Core/Forge/ForgeEdit.lua`: the CooldownForge spell bars are edit mode elements through a bridge, no longer a separate lock.
+- **Changed** - `Core/Database.lua`: migration `v200EditMode` moves the two LayoutV41 preferences (pixel-perfect, grid snapping) into `editMode` and drops `_layoutV41`; positions are not touched.
+
+#### Settings window
+
+- **Changed** - `ConfigUI.lua` rewritten: header with search, Simple / Expert switch, Edit mode button, see-through and docking; sidebar with section icons and folding sections, setup wizard and reload buttons; footer with the active profile (switch from a menu), toasts and where you are. Search reaches every setting of every page (pages are indexed in the background on the first search). The public API (`TomoMod_Config.*`) and the page keys are unchanged; old keys and Studio routes land on their page.
+- **Changed** - `Widgets.lua` and `Kit.lua` redrawn with the design system: pill switches, round slider knobs, segmented controls, chevron dropdowns, cards with an Expert badge for advanced groups, a clearer page header.
+- **New** - `Panels/EditMode.lua`: the edit mode settings (snapping, grid, pixel-perfect positions, world dimming, previews), its keys, layout export and import.
+- **Changed** - `Panels/Home.lua`: big actions (edit mode, wizard, profiles, what's new), the 1.x shortcuts, the frame style as three cards, modules as switches, ready-made setups, animations, quiet login, window size, help.
+- **Changed** - `Installer.lua`: same steps, redrawn (progress bar, switches, buttons, style cards).
+
+#### Animation look
+
+- **Changed** - With the Animation look, the centered resource bars stand down: the halo already shows health, power and combo points (`ResourceBars.lua`, `AnimHUD/Core.lua`). The setting is kept, they come back with the TMF and Forever looks, and their box leaves the edit mode meanwhile.
+- **New** - Frames > Animation HUD: your auras can show buffs and debuffs, or debuffs only (`unitFrames.animation.auraPlayerMode`).
+
+#### Welcome window
+
+- **Changed** - `Core/WhatsNew.lua` redrawn with the design system. A player coming from 1.x is offered the edit mode and the new wizard from it, once (`installer.seenV2`).
+
+#### Auction house
+
+- **Fixed** - `Modules/QOL/Forever/AuctionScan.lua`: the scan no longer stays stuck at 10 %. It used to wait only for `REPLICATE_ITEM_LIST_UPDATE`, which does not come when the server ignores the request (a full scan already asked for less than 15 minutes ago, by TMF or another addon such as Auctionator): the scan then ran until the auction house was closed, with the 15-minute wait already counted.
+- **New** - The list is also watched every second (`C_Timer.NewTicker`): once `GetNumReplicateItems()` is above zero and holds still between two checks, it is read even without the event. A list left from an earlier request (its size noted before asking) does not pass for the new one. Event and poll share one entry point (`BeginRead`), so the list is read once.
+- **New** - While waiting, the bar creeps from 10 % towards 19 %. After two minutes without the list the scan stops, the bar goes back to its last state and the chat says why (the server did not send the list; try again once the wait is over). The 15-minute wait stays counted, since the server most likely refused a request too close to the last one.
+- **New** - The chat lines when a scan stops (timeout, auction house closed) in German, Spanish, Italian and Portuguese (`Locales\Locale_200.lua`); English and French stay inline.
+
+#### Version
+
+- **Changed** - Version 2.0.0 in both TOC files; What's new entry for 2.0.0 (with the auction house scanner fix, `wn_200_auction`) and the 2.0 interface strings in the six languages (`Locales\Locale_200.lua`).
+- **New** - `Tools/wowmock.lua`, `Tools/test_shell.lua`, `Tools/run_test.lua`: a headless run of the addon in a mock client (load, login, edit mode, every settings page in both modes, search, profiles menu, welcome window, wizard, slash commands), run by `Tools/run_tests.py` and the CI.
+
+## ####################################
+
 ## CHANGELOG 1.4.5
 
 #### Bestiary

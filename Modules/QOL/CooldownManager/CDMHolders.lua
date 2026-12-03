@@ -730,6 +730,7 @@ local function RegisterWithMovers()
     moversRegistered = true
     local L = TomoMod_L or {}
     TomoMod_Movers.RegisterEntry({
+        id       = "cdm",   -- 2.0 edit mode: native element of the same id
         label    = L["mover_cdm"] or "Cooldown Manager",
         unlock   = function() if H.IsLocked() then H.SetLocked(false) end end,
         lock     = function() if not H.IsLocked() then H.SetLocked(true) end end,

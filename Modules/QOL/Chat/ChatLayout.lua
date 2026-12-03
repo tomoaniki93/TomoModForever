@@ -203,6 +203,7 @@ function Layout:RegisterMover()
 
     self._moverRegistered = true
     movers.RegisterEntry({
+        id       = "chat",   -- 2.0 edit mode: native element of the same id
         label = (TomoMod_L and TomoMod_L["frame_chat_v4"]) or "Chat V4",
         unlock = function() Layout:SetMoverUnlocked(true) end,
         lock = function() Layout:SetMoverUnlocked(false) end,

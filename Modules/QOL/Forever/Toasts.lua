@@ -943,6 +943,7 @@ function TS.Initialize()
 
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "toasts",   -- 2.0 edit mode: native element of the same id
             label    = T("Notifications", "Notifications"),
             unlock   = function() TS.Preview(true); if anchor and anchor.SetLocked then anchor:SetLocked(false) end end,
             lock     = function() if anchor and anchor.SetLocked then anchor:SetLocked(true) end; TS.Preview(false) end,

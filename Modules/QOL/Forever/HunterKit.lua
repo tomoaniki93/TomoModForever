@@ -309,7 +309,7 @@ local unlocked = false
 
 local function Build()
     if holder then return end
-    holder = CreateFrame("Frame", "TomoMod_HunterKit", UIParent)
+    holder = CreateFrame("Frame", "TomoMod_HunterKitFrame", UIParent)   -- not the module's own global name
     holder:SetSize(SIZE * 2 + 6, SIZE)
     holder:SetMovable(true)
     holder:SetClampedToScreen(true)
@@ -630,6 +630,7 @@ function HK.Initialize()
     end
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "hunterKit",   -- 2.0 edit mode: native element of the same id
             label    = T("Munitions et repas du familier", "Ammo and pet food"),
             unlock   = function() HK.SetLocked(false) end,
             lock     = function() HK.SetLocked(true) end,

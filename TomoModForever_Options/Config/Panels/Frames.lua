@@ -504,6 +504,8 @@ K.RegisterPage({
                      "TMF: the default look. Forever: name strip in the class colour (reaction colour for NPCs), centred health and power, bronze and gold border, level medallion. Applies to the player, target, target of target, pet and focus."))
             c:Info(T("Animation : un halo animé autour du personnage remplace les cadres du joueur, de la cible, de la cible de la cible et du familier, ainsi que leurs barres d'incantation TMF. Le focus et les boss gardent le style TMF. Quand ce style est choisi, la page Cadres > HUD Animation apparaît dans le menu.",
                      "Animation: an animated halo around your character replaces the player, target, target of target and pet frames, and their TMF cast bars. Focus and boss frames keep the TMF look. When this look is chosen, the Frames > Animation HUD page shows in the menu."))
+            c:Info(T("Avec le style Animation, les ressources au centre sont masquées : le halo affiche déjà ta vie, ta puissance et tes points de combo. Elles reviennent avec les styles TMF et Forever.",
+                     "With the Animation look, the centered resources are hidden: the halo already shows your health, power and combo points. They come back with the TMF and Forever looks."))
             -- [1.3.6] Two skins for the Forever look: the game's own art, or
             -- the classic flat strip.
             if TomoModForeverDB.unitFrames.style == "forever" then
@@ -753,6 +755,12 @@ K.RegisterPage({
             c:Toggle(T("Je suis tank (garder l'aggro est bon)", "I am the tank (holding aggro is good)"), A("tankMode"), AnimRefresh)
             c:Toggle(T("Points de combo", "Combo points"), A("combo"), AnimRefresh)
             c:Toggle(T("Tes buffs et débuffs (à gauche du halo)", "Your buffs and debuffs (left of the halo)"), A("auraPlayer"), AnimRefresh)
+            c:Seg(T("Tes auras", "Your auras"), A("auraPlayerMode"), {
+                { text = T("Buffs et débuffs", "Buffs and debuffs"), value = "all" },
+                { text = T("Débuffs seulement", "Debuffs only"),     value = "debuffs" },
+            }, AnimRefresh, 2,
+                T("Débuffs seulement : tes buffs ne s'affichent plus à gauche du halo, seuls les effets néfastes restent.",
+                  "Debuffs only: your buffs no longer show left of the halo, only the harmful effects stay."))
             c:Toggle(T("Buffs et débuffs de la cible (à droite du halo)", "Target buffs and debuffs (right of the halo)"), A("auraTarget"), AnimRefresh)
             c:Done()
 
@@ -881,6 +889,8 @@ K.RegisterPage({
             }, "res")
             c:Toggle(T("Afficher la mana / énergie au centre", "Show mana / energy in the middle"), "resourceBars.primaryPowerCentered", "res",
                 T("Sinon elle reste dans le cadre joueur.", "Otherwise it stays in the player frame."))
+            c:Info(T("Avec le style Animation, les ressources au centre sont masquées : le halo affiche déjà ta vie, ta puissance et tes points de combo. Elles reviennent avec les styles TMF et Forever.",
+                     "With the Animation look, the centered resources are hidden: the halo already shows your health, power and combo points. They come back with the TMF and Forever looks."))
             c:Done()
 
             c = page:Card(T("Taille", "Size"))

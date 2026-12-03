@@ -1209,7 +1209,7 @@ K.RegisterPage({
             page:Hero(T("Champs de bataille", "Battlegrounds"),
                 T("Des barres de temps, seulement en champ de bataille : prise des bases, retour des drapeaux, score final prévu. Hors champ de bataille, rien ne tourne.",
                   "Timer bars, in battlegrounds only: bases being taken, flags coming back, the expected final score. Outside battlegrounds nothing runs."),
-                "TomoMod_BGTimers", T("Champs de bataille", "Battlegrounds"))
+                "TomoMod_BGTimersFrame", T("Champs de bataille", "Battlegrounds"))
 
             local c = page:Card(T("Barres", "Bars"))
             ModuleToggle(c, "bgTimers", T("Minuteurs de champ de bataille", "Battleground timers"))
@@ -1255,7 +1255,7 @@ K.RegisterPage({
             page:Hero(T("Chasseur", "Hunter"),
                 T("Deux petits boutons à côté l'un de l'autre : tes munitions avec leur nombre, et le repas du familier quand il n'est plus heureux. Déplaçables avec le mode disposition de TMF.",
                   "Two small buttons side by side: your ammunition with its count, and your pet's meal when it is no longer happy. Movable with TMF's layout mode."),
-                "TomoMod_HunterKit", T("Chasseur", "Hunter"))
+                "TomoMod_HunterKitFrame", T("Chasseur", "Hunter"))
 
             local c = page:Card(T("Général", "General"))
             ModuleToggle(c, "hunterKit", T("Munitions et repas du familier", "Ammunition and pet meals"))

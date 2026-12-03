@@ -1,11 +1,11 @@
 ## Interface: 16001
 ## Title: |cffFFD100Tomo|r|cffF2EBDBMod|r |cffC9A252Forever|r |cffC9A252Options|r
-## Notes: Configuration panels for TomoModForever. Loaded on demand the first
-## Notes-frFR: Panneaux de configuration de TomoModForever, charges a la demande.
+## Notes: The TomoModForever settings window. Loaded on demand the first time it opens.
+## Notes-frFR: La fenêtre des réglages de TomoModForever, chargée à la première ouverture.
 ## Author: TomoAniki
 ## Category: |cffC9A252HUD|r
 ## IconTexture: Interface\AddOns\TomoModForever\Assets\Textures\Logo64.tga
-## Version: 1.4.5
+## Version: 2.0.0
 ## LoadOnDemand: 1
 ## Dependencies: TomoModForever
 
@@ -29,5 +29,6 @@ Config\Panels\Plates.lua
 Config\Panels\SpellBars.lua
 Config\Panels\ActionBars.lua
 Config\Panels\Forever.lua
+Config\Panels\EditMode.lua
 Config\ConfigUI.lua
 Config\Installer.lua

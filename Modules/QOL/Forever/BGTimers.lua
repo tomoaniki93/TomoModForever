@@ -392,7 +392,7 @@ end
 
 local function Build()
     if anchor then return end
-    anchor = CreateFrame("Frame", "TomoMod_BGTimers", UIParent)
+    anchor = CreateFrame("Frame", "TomoMod_BGTimersFrame", UIParent)   -- not the module's own global name
     anchor:SetMovable(true)
     anchor:SetClampedToScreen(true)
     anchor:RegisterForDrag("LeftButton")
@@ -468,6 +468,7 @@ function BG.Initialize()
     Build()
     if TomoMod_Movers and TomoMod_Movers.RegisterEntry then
         TomoMod_Movers.RegisterEntry({
+            id       = "bgTimers",   -- 2.0 edit mode: native element of the same id
             label    = T("Minuteurs de champ de bataille", "Battleground timers"),
             unlock   = function() BG.SetLocked(false) end,
             lock     = function() BG.SetLocked(true) end,
