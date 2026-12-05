@@ -82,6 +82,7 @@ local BOOT = {
     { "ThreatBar", "TomoMod_ThreatBar" }, { "Toasts", "TomoMod_Toasts" },
     { "TrainerReminder", "TomoMod_TrainerReminder" }, { "SpellRanks", "TomoMod_SpellRanks" },
     { "Bestiary", "TomoMod_Bestiary" }, { "DungeonCodex", "TomoMod_DungeonCodex" },
+    { "LootRoll", "TomoMod_LootRoll" }, { "Restock", "TomoMod_Restock" },
     { "Mail", "TomoMod_Mail" }, { "CVarOptimizer", "TomoMod_CVarOptimizer" },
     { "RareAlert", "TomoMod_RareAlert" }, { "ReputationBar", "TomoMod_ReputationBar" },
     { "CooldownManager", "TomoMod_CooldownManager" },

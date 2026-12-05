@@ -1,5 +1,39 @@
 ## ####################################
 
+## CHANGELOG 2.0.1
+
+Four additions whose ideas come from OneForAll (Smoergi). None of its code or data files are used: everything below is written for TMF, on TMF's own data (DungeonQuestPlaces.lua, DungeonQuestData.lua) and on Wowhead Forever / foreverchanges.pro for the facts.
+
+#### Loot rolls
+
+- **New** - `Modules/QOL/Forever/LootRoll.lua` (`TomoMod_LootRoll`): Need / Greed / Disenchant / Pass bars in the Forever look, stacked under `TomoMod_LootRollAnchor` (edit mode element "Loot rolls", sample bars while it is open). Item in its quality colour, Bind on Pickup in red, item level, time left (red under 5 s), choices the game refuses greyed out with `LOOT_ROLL_INELIGIBLE_REASONn` in the tooltip.
+- **New** - Green upgrade arrow from the quest rewards' check: `DialogueRewards.lua` now exports `R.IsUpgrade` and `R.ItemLevel`.
+- **New** - After a choice the bar stays dimmed with it until `CANCEL_LOOT_ROLL` (or 2 s for an item that needs no confirmation), so a declined Bind on Pickup confirmation can be chosen again.
+- **New** - The game's frames: `UIParent` loses `START_LOOT_ROLL` while the module runs (given back when it is turned off); more than eight rolls at once go to the game's window. Stands down with XLoot or ElvUI.
+- **New** - Settings `lootRoll` (enabled, upgrade, grow, scale, position), page Comfort > Loot rolls, `/tmf rolltest`.
+
+#### Restock at merchants
+
+- **New** - `Modules/QOL/Forever/Restock.lua` (`TomoMod_Restock`): per character list (`TomoModForeverCharDB.restock.items`), panel beside `MerchantFrame` (drop an item from the bags or the merchant, typed count, cross), suggestions of the class reagents and of the hunter's ammo when the merchant sells them.
+- **New** - Buying one purchase at a time (`BuyMerchantItem`), the bags counted again after each one; bundles (arrows by 200) bought one bundle per purchase. Stops on money, stock, bag space (`UI_ERROR_MESSAGE`) or the spending limit; never buys items with an extended cost. Automatic when the merchant opens (after the grey items are sold), or with the panel's button.
+- **New** - Settings `restock` (enabled, auto, panel, suggest, ammoTarget, maxSpend, chat), page Comfort > Restock, `/tmf restock` (`clear` / `vider`).
+
+#### Dungeon quests in a group
+
+- **New** - `PartyQuests.lua` protocol: `1E` / `1D|id|...`, the quests of the current instance already done by the sender (sent with the full list), and quests turned in sent as done in the deltas. `PQ.MemberState(unit, questID)` (ready, log, done, missing, unknown), `PQ.Reported`, `PQ.CanShare`, `PQ.Share`, `PQ.ShareMany` (one every 3 s), `PQ.OnChange`, `PQ.InstanceQuestIds`, `PQ.Units`.
+- **New** - Instance briefing (`DungeonCodex.lua`): in a party, a third line per quest (have it, ready, lack it, already done, unknown, in class colours), a Share button on the quests of your log a member lacks, Share all, "group: n/m with TMF" in the summary. Wider window in a group. Option `dungeonCodex.groupBriefing`.
+
+#### Codex: Keys tab
+
+- **New** - `Modules/QOL/Forever/Attunements.lua` (`TomoMod_Attunements`): Onyxia (Drakefire Amulet, both chains), Upper Blackrock Spire (Seal of Ascension), Scholomance (Skeleton Key, both chains), City of Dalaran (Sewer Key, both chains), Molten Core, Shadowforge Key, Prison Cell Key, Scarlet Key, Crescent Key, Workshop Key, Key to the City. Steps are quests (IDs of `DungeonQuestPlaces.lua`), items or text; states done / log / next / later; owning the key settles everything. `/tmf cles list` prints the progress.
+- **New** - Codex fifth tab "Keys": progress on the list's plate, the steps numbered like the route with giver or turn-in, a waypoint per step, Next step, See the dungeon. `/codex cles`, `DC.OpenKeys(key)`. The window is 40 px wider (`W` 720, `LIST_W` 290) for the tab.
+
+#### Version
+
+- **Changed** - Version 2.0.1 in both TOC files; What's new entry for 2.0.1 and the new strings in six languages (`Locales\Locale_201.lua`).
+
+## ####################################
+
 ## CHANGELOG 2.0.0 - Release
 
 2.0 rebuilds what you touch to set TMF up: the core, the settings window, the edit mode, the setup wizard and the welcome window. The modules themselves (frames, groups, plates, chat, bags, codex, bestiary, games...) are unchanged and plug into the new core. 1.x settings, profiles and positions carry over automatically.

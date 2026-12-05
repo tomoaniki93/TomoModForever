@@ -90,6 +90,9 @@ local function IsUpgrade(link, usable)
     end
     return worst ~= nil and mine > worst
 end
+-- [2.0.1] Shared with the loot roll window (LootRoll.lua).
+R.IsUpgrade = IsUpgrade
+R.ItemLevel = ItemLevel
 
 local function SellValue(link, count)
     if not (link and C_Item and C_Item.GetItemInfo) then return 0 end

@@ -12,6 +12,12 @@
 --   1B              start of a full list: forget what you had from me
 --   1Q|id:s|id:s    quests; s = c (ready), f (failed) or h/n.h/n per objective
 --   1X|id|id        quests no longer in my log
+--   1E              [2.0.1] start of my "done" list for the dungeon we are in
+--   1D|id|id        [2.0.1] quests of that dungeon I have already done
+-- The done list only covers the quests of the instance the sender stands
+-- in (DungeonQuestData.lua): enough for the instance briefing to tell
+-- "has it", "has done it" and "lacks it" apart. A quest turned in goes
+-- out as done as well as gone, so it never reads as "lacks it".
 -- A full list goes out when we join a group, when someone new joins, and in
 -- answer to a hello; afterwards only the quests that changed, at most every
 -- 1.5 seconds, and never in combat (sent right after it). Messages stay
@@ -26,6 +32,9 @@ local MAX_LEN = 240
 local DEBOUNCE = 1.5
 
 local data = {}          -- shortName -> { [questID] = { state = "c"|"f"|nil, objs = { {h, n}, ... } } }
+local done = {}          -- [2.0.1] shortName -> { [questID] = true } (dungeon quests already done)
+local reported = {}      -- [2.0.1] shortName -> true once they sent a done list (1E)
+local listeners = {}     -- [2.0.1] called (debounced) when what we know of the group changes
 local lastSent = {}      -- questID -> encoded state we last announced
 local members = {}       -- shortName -> true (current party)
 local pending, fullPending = false, false
@@ -134,6 +143,37 @@ local function OwnLog()
     return out
 end
 
+-- [2.0.1] Quest IDs of the dungeon we stand in (both factions: the
+-- receiver keeps those of its own), or nil outside one.
+local function InstanceQuestIds()
+    local DC, QD = TomoMod_DungeonCodex, TomoMod_DungeonQuestData
+    if not (DC and DC.InstanceKeys and QD) then return nil end
+    local ok, keys = pcall(DC.InstanceKeys)
+    if not (ok and type(keys) == "table" and #keys > 0) then return nil end
+    local ids, seen = {}, {}
+    for _, key in ipairs(keys) do
+        for _, q in ipairs(QD[key] or {}) do
+            if not seen[q[1]] then seen[q[1]] = true; ids[#ids + 1] = q[1] end
+        end
+    end
+    return #ids > 0 and ids or nil
+end
+PQ.InstanceQuestIds = InstanceQuestIds
+
+local function QuestDone(id)
+    return C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id) or false
+end
+
+local notifyPending = false
+local function Notify()
+    if notifyPending or #listeners == 0 then return end
+    notifyPending = true
+    C_Timer.After(0.3, function()
+        notifyPending = false
+        for _, fn in ipairs(listeners) do pcall(fn) end
+    end)
+end
+
 -- Sends `head` then the entries, packed into messages of MAX_LEN bytes.
 local function SendList(head, entries)
     local msg = head
@@ -155,6 +195,16 @@ local function SendFull()
     Send("1B")
     SendList("1Q", entries)
     lastSent = log
+    -- [2.0.1] what we already did in this dungeon
+    local ids = InstanceQuestIds()
+    if ids then
+        local doneIds = {}
+        for _, id in ipairs(ids) do
+            if QuestDone(id) then doneIds[#doneIds + 1] = tostring(id) end
+        end
+        Send("1E")
+        SendList("1D", doneIds)
+    end
 end
 
 local function SendDelta()
@@ -169,6 +219,12 @@ local function SendDelta()
     end
     SendList("1Q", changed)
     SendList("1X", gone)
+    -- [2.0.1] a quest that left the log because it was turned in is done
+    local turnedIn = {}
+    for _, id in ipairs(gone) do
+        if QuestDone(tonumber(id)) then turnedIn[#turnedIn + 1] = id end
+    end
+    SendList("1D", turnedIn)
     lastSent = log
 end
 
@@ -225,7 +281,14 @@ local function OnMessage(msg, sender, channel)
         for id, s in msg:gmatch("|(%d+):([^|]+)") do t[tonumber(id)] = Parse(s) end
     elseif kind == "1X" then
         for id in msg:gmatch("|(%d+)") do t[tonumber(id)] = nil end
+    elseif kind == "1E" then
+        done[who], reported[who] = {}, true
+    elseif kind == "1D" then
+        local d = done[who] or {}
+        done[who] = d
+        for id in msg:gmatch("|(%d+)") do d[tonumber(id)] = true end
     end
+    Notify()
 end
 
 -- ---------------------------------------------------------------------
@@ -249,6 +312,8 @@ local function ReadMembers()
     end
     for n in pairs(data) do if not now[n] then data[n] = nil end end
     for n in pairs(whisper) do if not now[n] then whisper[n] = nil end end
+    for n in pairs(done) do if not now[n] then done[n] = nil end end
+    for n in pairs(reported) do if not now[n] then reported[n] = nil end end
     local wasAlone = next(members) == nil
     members = now
     return new, wasAlone and next(now) ~= nil
@@ -256,6 +321,7 @@ end
 
 local function OnRoster()
     local someoneNew, joined = ReadMembers()
+    Notify()
     if not (Enabled() and InParty()) then
         lastSent = {}
         return
@@ -351,6 +417,102 @@ end
 function PQ.Knows(unit)
     local n = Short(UnitName(unit))
     return n ~= nil and data[n] ~= nil
+end
+
+-- ---------------------------------------------------------------------
+-- [2.0.1] Dungeon quests in a group (instance briefing)
+-- ---------------------------------------------------------------------
+--- Party units present, in order ("party1".."party4").
+function PQ.Units()
+    local out = {}
+    if not InParty() then return out end
+    for i = 1, 4 do
+        local unit = "party" .. i
+        if UnitExists(unit) then out[#out + 1] = unit end
+    end
+    return out
+end
+
+local function InOurLog(questID)
+    if C_QuestLog and C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(questID) then return true end
+    return C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(questID) or false
+end
+
+--- Where `unit` stands on `questID`:
+---   "ready" (in their log, objectives done), "log" (in their log),
+---   "done" (already turned in), "missing" (neither), or nil when we
+---   cannot tell (no TMF on their side and not a quest of our log).
+function PQ.MemberState(unit, questID)
+    local n = Short(UnitName(unit))
+    if not n then return nil end
+    local t = data[n]
+    local q = t and t[questID]
+    if q then return q.state == "c" and "ready" or "log" end
+    if done[n] and done[n][questID] then return "done" end
+    -- The game knows it for quests of our own log, TMF or not.
+    local api = C_QuestLog and C_QuestLog.IsUnitOnQuest
+    local ok, on = false, nil
+    if api then ok, on = pcall(api, unit, questID) end
+    if ok and on == true then return "log" end
+    if reported[n] then return "missing" end
+    if ok and on == false and InOurLog(questID) then return "missing" end
+    return nil
+end
+
+--- True when `unit` told us about this dungeon (TMF 2.0.1 or later).
+function PQ.Reported(unit)
+    local n = Short(UnitName(unit))
+    return n ~= nil and reported[n] == true
+end
+
+--- Can we share `questID` now (in our log, shareable, in a group)?
+function PQ.CanShare(questID)
+    if not (IsInGroup and IsInGroup()) or not InOurLog(questID) then return false end
+    if C_QuestLog and C_QuestLog.IsPushableQuest then
+        local ok, v = pcall(C_QuestLog.IsPushableQuest, questID)
+        if ok then return v and true or false end
+    end
+    return QuestLogPushQuest ~= nil
+end
+
+--- Shares `questID` with the group (the game's "Share quest").
+function PQ.Share(questID)
+    if not PQ.CanShare(questID) or not QuestLogPushQuest then return false end
+    if C_QuestLog and C_QuestLog.SetSelectedQuest then
+        C_QuestLog.SetSelectedQuest(questID)
+    elseif SelectQuestLogEntry and C_QuestLog and C_QuestLog.GetLogIndexForQuestID then
+        local index = C_QuestLog.GetLogIndexForQuestID(questID)
+        if not index then return false end
+        SelectQuestLogEntry(index)
+    end
+    QuestLogPushQuest()
+    return true
+end
+
+local shareQueue, sharing = {}, false
+--- Shares several quests one after the other: the game shows the other
+--- side one offer at a time, so they go out three seconds apart.
+function PQ.ShareMany(ids)
+    for _, id in ipairs(ids or {}) do shareQueue[#shareQueue + 1] = id end
+    if sharing then return end
+    sharing = true
+    local function Step()
+        local id = table.remove(shareQueue, 1)
+        if not id then sharing = false return end
+        if InCombatLockdown and InCombatLockdown() then
+            table.insert(shareQueue, 1, id)
+            C_Timer.After(2, Step)
+            return
+        end
+        PQ.Share(id)
+        C_Timer.After(3, Step)
+    end
+    Step()
+end
+
+--- fn() runs (debounced) when a member's quests, done list or the group change.
+function PQ.OnChange(fn)
+    if type(fn) == "function" then listeners[#listeners + 1] = fn end
 end
 
 function PQ.ApplySettings()

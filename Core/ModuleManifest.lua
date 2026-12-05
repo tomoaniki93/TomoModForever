@@ -498,6 +498,21 @@ R.Define{
 }
 
 R.Define{
+    key = "lootRoll", label = "mod_lootRoll", group = "qol",
+    enabledPath = "lootRoll.enabled",
+    anchors = { { id = "lootRoll", path = "lootRoll.position", shape = "point_relativePoint", label = "mod_lootRoll" } },
+    global = "TomoMod_LootRoll", applyMode = "gate", apply = "ApplySettings",
+    combatSafe = true,
+}
+
+R.Define{
+    key = "restock", label = "mod_restock", group = "qol",
+    enabledPath = "restock.enabled",
+    global = "TomoMod_Restock", applyMode = "gate", apply = "ApplySettings",
+    combatSafe = true,
+}
+
+R.Define{
     key = "mapReveal", label = "mod_mapReveal", group = "qol",
     toggles = {
         { path = "mapReveal.enabled", label = "mod_mapReveal_enabled" },

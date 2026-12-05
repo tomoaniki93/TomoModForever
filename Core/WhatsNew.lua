@@ -58,6 +58,16 @@ local PANEL_H = 540
 local CHANGELOG
 CHANGELOG = {
     {
+        version = "2.0.1",
+        highlights = {
+            L["wn_201_lootroll"],
+            L["wn_201_restock"],
+            L["wn_201_group"],
+            L["wn_201_keys"],
+            L["wn_201_codex"],
+        },
+    },
+    {
         version = "2.0.0",
         highlights = {
             L["wn_200_edit"],

@@ -371,6 +371,16 @@ Slash.Add({ words = { "anim" }, family = "modules", args = "[test]",
 
 Slash.Add({ words = { "ranks", "rangs" }, family = "modules", desc = T("nouveaux rangs de sorts", "new spell ranks"),
     run = function(rest) Call("TomoMod_SpellRanks", "Slash", rest ~= "" and rest or nil) end })
+-- [2.0.1] loot rolls, restock, keys and attunements
+Slash.Add({ words = { "rolltest", "tirage" }, family = "modules", desc = T("barres de tirage d'exemple", "sample loot roll bars"),
+    run = function() Call("TomoMod_LootRoll", "Test") end })
+Slash.Add({ words = { "restock", "reassort" }, family = "modules", desc = T("liste de réassort (vider : la vide)", "restock list (clear: empties it)"),
+    run = function(rest) Call("TomoMod_Restock", "Slash", rest) end })
+Slash.Add({ words = { "cles", "attune" }, family = "modules", desc = T("clés et harmonisations (onglet du codex ; liste : liste dans le chat)", "keys and attunements (codex tab; list: in the chat)"),
+    run = function(rest)
+        if rest == "liste" or rest == "list" then Call("TomoMod_Attunements", "Report")
+        else Call("TomoMod_DungeonCodex", "OpenKeys", rest ~= "" and rest or nil) end
+    end })
 Slash.Add({ words = { "triage", "tri" }, family = "modules", desc = T("tri des sacs", "bag triage"),
     run = function() Call("TomoMod_Triage", "Debug") end })
 Slash.Add({ words = { "flight", "vol" }, family = "modules", desc = T("temps de vol appris", "learnt flight times"),

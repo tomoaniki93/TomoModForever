@@ -622,6 +622,12 @@ ForeverElement({ key = "hunterKit", order = 80, config = "hunter", label = T("Mu
     end },
     "hunterKit", "hunterKit", "TomoMod_HunterKit")
 
+-- [2.0.1] Loot rolls: two sample bars while the edit mode is open.
+ForeverElement({ key = "lootRoll", order = 35, config = "lootroll", label = T("Tirages de butin", "Loot rolls"),
+    frame = "TomoMod_LootRollAnchor", size = function() return 320, 94 end,
+    default = function() return { point = "TOP", relativePoint = "TOP", x = 0, y = -260 } end },
+    "lootRoll", "lootRoll", "TomoMod_LootRoll")
+
 -- After the module previews, their own tint textures stay hidden.
 for _, key in ipairs({ "bgTimers", "hunterKit", "campfire", "missingBuffs", "toasts", "trainer", "flightTimer", "bagAlert", "transport" }) do
     local def = EM.Get(key)

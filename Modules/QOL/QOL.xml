@@ -102,9 +102,14 @@
     <Include file="Forever\DungeonLootData.lua" />
     <!-- 1.4.5: bestiary, the monsters killed (shown in the codex) -->
     <Include file="Forever\Bestiary.lua" />
+    <!-- 2.0.1: keys and attunements (the codex's Keys tab) -->
+    <Include file="Forever\Attunements.lua" />
     <Include file="Forever\DungeonCodex.lua" />
     <Include file="Forever\DungeonMapData.lua" />
     <Include file="Forever\DungeonMap.lua" />
+    <!-- 2.0.1: loot rolls in the Forever look, restock at merchants -->
+    <Include file="Forever\LootRoll.lua" />
+    <Include file="Forever\Restock.lua" />
 
     <!-- Modules: Mail (TomoMail port) -->
     <Include file="Mail\Mail.xml" />

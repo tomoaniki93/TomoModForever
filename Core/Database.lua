@@ -766,6 +766,28 @@ TomoMod_Defaults = {
         alertCount = true,        -- disposable items in the bag space banner
     },
 
+    -- [2.0.1] Loot rolls in the Forever look (LootRoll.lua): Need / Greed
+    -- bars under one movable anchor, green arrow on upgrades.
+    lootRoll = {
+        enabled  = true,
+        upgrade  = true,          -- green arrow when the item beats what you wear
+        grow     = "down",        -- "down" | "up" from the anchor
+        scale    = 1.0,
+        position = { point = "TOP", relativePoint = "TOP", x = 0, y = -260 },
+    },
+
+    -- [2.0.1] Restock at merchants (Restock.lua). The list itself is per
+    -- character (TomoModForeverCharDB.restock).
+    restock = {
+        enabled    = true,
+        auto       = true,        -- buy what is missing when the merchant opens
+        panel      = true,        -- the list beside the merchant window
+        suggest    = true,        -- offer class reagents and the hunter's ammo
+        ammoTarget = 1000,        -- arrows / bullets offered to a hunter
+        maxSpend   = 0,           -- gold per visit, 0 = no limit
+        chat       = true,        -- one chat line with what was bought
+    },
+
     -- [1.3.6] Global animation level, read by every animated module
     -- (TomoMod_Utils.AnimLevel): "full" | "reduced" | "none".
     animations = {
@@ -1005,13 +1027,14 @@ TomoMod_Defaults = {
     -- Dungeon codex (DungeonCodex.lua + DungeonCodexData.lua).
     dungeonCodex = {
         enabled = true,
-        mode = "mine",            -- mine | all | elite | beast
+        mode = "mine",            -- mine | all | elite | beast | key [2.0.1]
         levelUpHint = true,       -- chat line when a dungeon comes within reach
         loginHint = true,         -- chat line at login about /codex
         lootMine = false,         -- loot tab: only what your class can wear
         lootTooltip = true,       -- "Loot: boss (dungeon)" on item tooltips
         worldMapShortcut = true,  -- [1.4.0] in a mapped dungeon, the world map key opens its map
         instanceBriefing = true,  -- [1.4.2] entering a dungeon: window with its quests (beside the tracker)
+        groupBriefing = true,     -- [2.0.1] in a party: who has, did or lacks each quest; share buttons
         bestiary = true,          -- [1.4.5] count the monsters killed (Bestiary tab, per character)
         bestiaryToasts = true,    -- [1.4.5] notification when a species reaches a rank (10, 50, 100)
         bestiarySort = "kills",   -- [1.4.5] kills | name | level

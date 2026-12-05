@@ -758,6 +758,25 @@ K.RegisterPage({
             end, 200, T("Aussi avec /codex bestiaire.", "Also with /codex bestiary."))
             c:Done()
 
+            -- [2.0.1] Keys tab (Attunements.lua)
+            c = page:Card(T("Clés et harmonisations", "Keys and attunements"))
+            c:Info(T("L'onglet Clés du codex suit les clés et harmonisations de Forever étape par étape pour ta faction : Onyxia, Pic Rochenoire supérieur, Scholomance, Cité de Dalaran, Cœur du Magma, Rochenoire, Monastère écarlate, Hache-Tripes, Gnomeregan, Stratholme. Faites en gris, dans ton journal en vert, la prochaine en or. Un clic sur une étape pose un point de route.",
+                     "The codex's Keys tab follows the keys and attunements of Forever step by step for your faction: Onyxia, Upper Blackrock Spire, Scholomance, City of Dalaran, Molten Core, Blackrock Depths, Scarlet Monastery, Dire Maul, Gnomeregan, Stratholme. Done in grey, in your log in green, the next one in gold. Clicking a step sets a waypoint."))
+            c:Button(T("Ouvrir l'onglet Clés", "Open the Keys tab"), function()
+                local M = TomoMod_DungeonCodex
+                if M and M.OpenKeys then M.OpenKeys() end
+            end, 200, T("Aussi avec /codex cles.", "Also with /codex cles."))
+            c:Done()
+
+            -- [2.0.1] the instance briefing in a group (PartyQuests.lua)
+            c = page:Card(T("Quêtes de donjon en groupe", "Dungeon quests in a group"))
+            c:Toggle(T("Dans la fenêtre des quêtes du donjon, montrer où en est le groupe", "In the dungeon quests window, show where the group stands"), "dungeonCodex.groupBriefing", DCApply,
+                T("En groupe (pas en raid) : pour chaque quête, qui l'a, qui l'a déjà faite et qui ne l'a pas, avec un bouton Partager pour les quêtes de ton journal. Les membres avec TMF 2.0.1 le disent tous ; pour les autres, seulement les quêtes de ton journal.",
+                  "In a party (not a raid): for each quest, who has it, who already did it and who lacks it, with a Share button for the quests of your log. Members running TMF 2.0.1 tell everything; for the others, only the quests of your log."))
+            c:Info(T("Le partage passe par le partage de quête du jeu : chaque membre reçoit l'offre et l'accepte. « Tout partager » envoie les quêtes une par une, toutes les 3 secondes.",
+                     "Sharing uses the game's quest sharing: each member gets the offer and accepts it. \"Share all\" sends the quests one by one, every 3 seconds."))
+            c:Done()
+
             c = page:Card(T("Positions des entrées", "Entrance positions"))
             local db = TomoModForeverDB and TomoModForeverDB.dungeonCodex
             local n = 0
@@ -767,6 +786,92 @@ K.RegisterPage({
             c:Info(T("Pour corriger ou ajouter une entrée : place-toi dessus et tape /codex set <clé> (liste des clés : /codex keys). /codex here donne ta position, /codex missing les entrées manquantes.",
                      "To fix or add an entrance: stand on it and type /codex set <key> (keys: /codex keys). /codex here gives your position, /codex missing the missing ones."))
             c:Info(string.format(T("%d position(s) enregistrée(s) par toi.", "%d position(s) recorded by you."), n))
+            c:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
+-- [2.0.1] Loot rolls (LootRoll.lua)
+-- ---------------------------------------------------------------------
+local function LRApply() Call("TomoMod_LootRoll", "ApplySettings") end
+
+K.RegisterPage({
+    key = "lootroll",
+    section = "comfort",
+    label = T("Tirages de butin", "Loot rolls"),
+    kw = "butin loot tirage roll besoin need cupidite greed desenchanter disenchant passer pass groupe group amelioration upgrade",
+    locate = "TomoMod_LootRollAnchor",
+    onHide = function() if TomoMod_LootRoll and TomoMod_LootRoll.IsPreview and TomoMod_LootRoll.IsPreview() then TomoMod_LootRoll.Preview(false) end end,
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Tirages de butin", "Loot rolls"),
+                T("En groupe, les fenêtres Besoin / Cupidité du jeu deviennent des barres aux couleurs de Forever : l'objet, le temps restant, et une flèche verte quand il serait une amélioration pour toi.",
+                  "In a group, the game's Need / Greed windows become bars in the Forever colours: the item, the time left, and a green arrow when it would be an upgrade for you."),
+                "TomoMod_LootRollAnchor", T("Tirages de butin", "Loot rolls"))
+
+            local c = page:Card(T("Activation", "On / off"))
+            ModuleToggle(c, "lootRoll", T("Remplacer les fenêtres de tirage du jeu", "Replace the game's roll windows"))
+            c:Button(T("Tester l'affichage", "Test the display"), function()
+                local LR = TomoMod_LootRoll
+                if LR and LR.Test then
+                    if LR.IsPreview and LR.IsPreview() then LR.Preview(false) else LR.Test() end
+                end
+            end, 200, T("Deux barres d'exemple pendant 30 secondes. Aussi avec /tmf rolltest.",
+                        "Two sample bars for 30 seconds. Also with /tmf rolltest."))
+            c:Info(T("Se retire quand XLoot ou ElvUI gèrent déjà les tirages.", "Stands down when XLoot or ElvUI already handle the rolls."))
+            c:Done()
+
+            c = page:Card(T("Réglages", "Settings"))
+            c:Toggle(T("Flèche verte sur les améliorations", "Green arrow on upgrades"), "lootRoll.upgrade", LRApply,
+                T("Comme pour les récompenses de quête : l'objet est utilisable par ta classe et son niveau d'objet dépasse celui que tu portes à cet emplacement (ou l'emplacement est vide).",
+                  "As for quest rewards: your class can use the item and its item level beats what you wear in that slot (or the slot is empty)."))
+            c:Seg(T("Empilement", "Stacking"), "lootRoll.grow", {
+                { value = "down", text = T("Vers le bas", "Downwards") },
+                { value = "up", text = T("Vers le haut", "Upwards") },
+            }, LRApply, 2)
+            c:Slider(T("Taille", "Size"), "lootRoll.scale", 0.6, 1.6, 0.05, LRApply, "%.2f")
+            c:Info(T("Pour la placer : mode édition (/tmf edit), élément Tirages de butin.",
+                     "To place it: edit mode (/tmf edit), Loot rolls element."))
+            c:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
+-- [2.0.1] Restock at merchants (Restock.lua)
+-- ---------------------------------------------------------------------
+local function RSApply() Call("TomoMod_Restock", "ApplySettings") end
+
+K.RegisterPage({
+    key = "restock",
+    section = "comfort",
+    label = T("Réassort", "Restock"),
+    kw = "reassort restock marchand merchant vendeur vendor fleches arrows balles bullets munitions ammo composants reagents nourriture food eau water acheter buy",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Réassort", "Restock"),
+                T("Une liste d'objets à toujours garder sur toi, avec combien. Chez un marchand qui les vend, TMF rachète juste ce qui manque : 1 000 flèches voulues, 640 dans les sacs, il en achète 360.",
+                  "A list of items to always keep on you, with how many. At a merchant who sells them, TMF buys just what is missing: 1,000 arrows wanted, 640 in the bags, it buys 360."))
+
+            local c = page:Card(T("Activation", "On / off"))
+            ModuleToggle(c, "restock", T("Activer le réassort", "Enable restocking"))
+            c:Toggle(T("Acheter dès l'ouverture du marchand", "Buy as soon as the merchant opens"), "restock.auto", RSApply,
+                T("Désactivé : seulement avec le bouton du panneau Réassort.", "Off: only with the button of the Restock panel."))
+            c:Toggle(T("Panneau Réassort à côté du marchand", "Restock panel beside the merchant"), "restock.panel", RSApply,
+                T("La liste de ce personnage : glisse un objet dessus pour l'ajouter, tape le nombre voulu, la croix le retire.",
+                  "This character's list: drop an item on it to add it, type the number wanted, the cross removes it."))
+            c:Done()
+
+            c = page:Card(T("Réglages", "Settings"))
+            c:Toggle(T("Proposer les composants de ma classe et mes munitions", "Offer my class reagents and my ammo"), "restock.suggest", RSApply,
+                T("Seulement quand le marchand les vend : poudre des arcanes, bougies, graines, symboles, ankh, poudre éclipsante, flèches ou balles du chasseur...",
+                  "Only when the merchant sells them: arcane powder, candles, seeds, symbols, ankh, flash powder, the hunter's arrows or bullets..."))
+            c:Slider(T("Munitions proposées au chasseur", "Ammo offered to a hunter"), "restock.ammoTarget", 200, 3000, 100, RSApply, "%.0f")
+            c:Slider(T("Dépense maximum par visite (or, 0 = sans limite)", "Most spent per visit (gold, 0 = no limit)"), "restock.maxSpend", 0, 100, 1, RSApply, "%.0f")
+            c:Toggle(T("Une ligne dans le chat avec ce qui a été acheté", "A chat line with what was bought"), "restock.chat", RSApply)
+            c:Info(T("Les objets payés en jetons ou en honneur ne sont jamais achetés. /tmf restock montre la liste dans le chat, /tmf restock vider la vide.",
+                     "Items paid with tokens or honour are never bought. /tmf restock shows the list in the chat, /tmf restock clear empties it."))
             c:Done()
         end)
     end,

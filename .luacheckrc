@@ -128,6 +128,8 @@ globals = {
     "TomoMod_ForeverChrome", "TomoMod_GUIL", "TomoMod_GUIT", "TomoMod_HunterKit", "TomoMod_Kit",
     "TomoMod_MapReveal", "TomoMod_MapRevealData", "TomoMod_Perf", "TomoMod_ThreatBar",
     "TomoMod_TotemBar",
+    -- 2.0.1
+    "TomoMod_Attunements", "TomoMod_LootRoll", "TomoMod_Restock",
     "SLASH_CURVEBALL1", "SLASH_TMFALTS1", "SLASH_TMFDOT1", "SLASH_TMFFEED1", "SLASH_TMFGAME1",
     "SLASH_TMFGAME2", "SLASH_TOMOMOD3", "SLASH_TOMOMODCODEX1", "SLASH_TOMOMODCODEX2",
 }
