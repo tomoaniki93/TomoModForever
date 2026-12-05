@@ -28,6 +28,11 @@ Four additions whose ideas come from OneForAll (Smoergi). None of its code or da
 - **New** - `Modules/QOL/Forever/Attunements.lua` (`TomoMod_Attunements`): Onyxia (Drakefire Amulet, both chains), Upper Blackrock Spire (Seal of Ascension), Scholomance (Skeleton Key, both chains), City of Dalaran (Sewer Key, both chains), Molten Core, Shadowforge Key, Prison Cell Key, Scarlet Key, Crescent Key, Workshop Key, Key to the City. Steps are quests (IDs of `DungeonQuestPlaces.lua`), items or text; states done / log / next / later; owning the key settles everything. `/tmf cles list` prints the progress.
 - **New** - Codex fifth tab "Keys": progress on the list's plate, the steps numbered like the route with giver or turn-in, a waypoint per step, Next step, See the dungeon. `/codex cles`, `DC.OpenKeys(key)`. The window is 40 px wider (`W` 720, `LIST_W` 290) for the tab.
 
+#### Waypoint
+
+- **Fixed** - `Modules/QOL/Waypoint/Waypoint.lua`: TMF no longer calls `C_Navigation.GetDistance()`, which becomes restricted in WoW Forever (a restricted function called from an addon is refused with `ADDON_ACTION_FORBIDDEN`, even inside `pcall`). The distance is now worked out from the map (`NavDistance`): player and destination turned into world yards with `C_Map.GetWorldPosFromMapPos`. Destination, in this order: the portal / entrance on the current map when the path crosses zones (`redirectInfo`), the user waypoint, the super-tracked quest on the current map (`C_QuestLog.GetNextWaypointForMap`, then `GetQuestsOnMap`). Secret values are ignored (`issecretvalue`).
+- **Changed** - No distance is shown when it cannot be worked out from the map (inside an instance, destination on another continent, a quest without a point on the current map); the beacon and the arrow keep working.
+
 #### Version
 
 - **Changed** - Version 2.0.1 in both TOC files; What's new entry for 2.0.1 and the new strings in six languages (`Locales\Locale_201.lua`).

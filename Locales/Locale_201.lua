@@ -11,6 +11,7 @@ TomoMod_RegisterLocale("enUS", {
     ["wn_201_group"] = "New - Dungeon quests in a group: the window that opens when you enter a dungeon now says, for each quest, which members have it, already did it or lack it, with a Share button for the quests of your log, and Share all. Members running TMF 2.0.1 tell everything; for the others, the game tells it for the quests of your log.",
     ["wn_201_keys"] = "New - Keys tab in the codex: Onyxia's amulet, the Seal of Ascension, the Skeleton Key, the Dalaran Sewer Key, Molten Core, the Shadowforge and cell keys, the Scarlet, Crescent and Workshop keys, the Key to the City. Each chain step by step for your faction: done, in your log, the next step, with a waypoint on each and a button to the dungeon. /codex cles opens it.",
     ["wn_201_codex"] = "The codex window is a little wider, to make room for its fifth tab.",
+    ["wn_201_waypoint"] = "Fixed - Waypoint: the distance to your destination no longer relies on a game function that WoW Forever restricts to Blizzard's own interface (it caused an action blocked error). It is now measured on the map; inside an instance or toward another continent no distance is shown, the beacon and the arrow keep working.",
 })
 
 TomoMod_RegisterLocale("frFR", {
@@ -21,6 +22,7 @@ TomoMod_RegisterLocale("frFR", {
     ["wn_201_group"] = "Nouveau - Quêtes de donjon en groupe : la fenêtre qui s'ouvre en entrant dans un donjon dit maintenant, pour chaque quête, quels membres l'ont, l'ont déjà faite ou ne l'ont pas, avec un bouton Partager pour les quêtes de ton journal, et Tout partager. Les membres avec TMF 2.0.1 disent tout ; pour les autres, le jeu le dit pour les quêtes de ton journal.",
     ["wn_201_keys"] = "Nouveau - Onglet Clés dans le codex : l'amulette d'Onyxia, le Sceau d'ascension, la Clé squelette, la Clé des égouts de Dalaran, le Cœur du Magma, les clés d'Ombreforge et des cellules, les clés écarlate, du croissant et d'atelier, la Clé de la ville. Chaque chaîne étape par étape pour ta faction : faite, dans ton journal, la prochaine, avec un point de route sur chacune et un bouton vers le donjon. /codex cles l'ouvre.",
     ["wn_201_codex"] = "La fenêtre du codex est un peu plus large, pour faire de la place à son cinquième onglet.",
+    ["wn_201_waypoint"] = "Corrigé - Point de route : la distance jusqu'à ta destination ne passe plus par une fonction du jeu que WoW Forever réserve à l'interface de Blizzard (elle provoquait une erreur d'action bloquée). Elle est maintenant mesurée sur la carte ; dans une instance ou vers un autre continent, aucune distance n'est affichée, la balise et la flèche continuent de fonctionner.",
 })
 
 TomoMod_RegisterLocale("deDE", {
@@ -31,6 +33,7 @@ TomoMod_RegisterLocale("deDE", {
     ["wn_201_group"] = "Neu - Dungeonquests in der Gruppe: Das Fenster, das sich beim Betreten eines Dungeons öffnet, zeigt jetzt für jede Quest, welche Mitglieder sie haben, schon erledigt haben oder nicht haben, mit einem Knopf Teilen für die Quests deines Logs und Alle teilen. Mitglieder mit TMF 2.0.1 melden alles; für die anderen meldet es das Spiel für die Quests deines Logs.",
     ["wn_201_keys"] = "Neu - Reiter Schlüssel im Kodex: Onyxias Amulett, das Siegel des Aufstiegs, der Skelettschlüssel, der Kanalisationsschlüssel von Dalaran, der Geschmolzene Kern, Schattenschmiede- und Zellenschlüssel, Scharlachroter, Sichel- und Werkstattschlüssel, der Schlüssel zur Stadt. Jede Kette Schritt für Schritt für deine Fraktion: erledigt, im Log, der nächste Schritt, mit Wegpunkt für jeden und einem Knopf zum Dungeon. /codex cles öffnet ihn.",
     ["wn_201_codex"] = "Das Kodexfenster ist etwas breiter, um Platz für seinen fünften Reiter zu machen.",
+    ["wn_201_waypoint"] = "Behoben - Wegpunkt: Die Entfernung zu deinem Ziel nutzt keine Spielfunktion mehr, die WoW Forever der Blizzard-Oberfläche vorbehält (sie verursachte einen Fehler wegen blockierter Aktion). Sie wird jetzt auf der Karte gemessen; in einer Instanz oder zu einem anderen Kontinent wird keine Entfernung angezeigt, Leuchtfeuer und Pfeil funktionieren weiter.",
 })
 
 TomoMod_RegisterLocale("esES", {
@@ -41,6 +44,7 @@ TomoMod_RegisterLocale("esES", {
     ["wn_201_group"] = "Nuevo - Misiones de mazmorra en grupo: la ventana que se abre al entrar en una mazmorra dice ahora, para cada misión, qué miembros la tienen, ya la hicieron o no la tienen, con un botón Compartir para las misiones de tu registro y Compartir todo. Los miembros con TMF 2.0.1 lo cuentan todo; para los demás, el juego lo dice para las misiones de tu registro.",
     ["wn_201_keys"] = "Nuevo - Pestaña Llaves en el códice: el amuleto de Onyxia, el Sello de Ascensión, la Llave esqueleto, la Llave de las cloacas de Dalaran, el Núcleo de Magma, las llaves de Forjatiniebla y de las celdas, las llaves Escarlata, del Creciente y del taller, la Llave de la ciudad. Cada cadena paso a paso para tu facción: hecha, en tu registro, el siguiente paso, con un punto de ruta en cada uno y un botón hacia la mazmorra. /codex cles la abre.",
     ["wn_201_codex"] = "La ventana del códice es un poco más ancha, para dejar sitio a su quinta pestaña.",
+    ["wn_201_waypoint"] = "Corregido - Punto de ruta: la distancia hasta tu destino ya no usa una función del juego que WoW Forever reserva a la interfaz de Blizzard (provocaba un error de acción bloqueada). Ahora se mide en el mapa; dentro de una instancia o hacia otro continente no se muestra ninguna distancia, la baliza y la flecha siguen funcionando.",
 })
 
 TomoMod_RegisterLocale("itIT", {
@@ -51,6 +55,7 @@ TomoMod_RegisterLocale("itIT", {
     ["wn_201_group"] = "Nuovo - Missioni delle spedizioni in gruppo: la finestra che si apre entrando in una spedizione ora dice, per ogni missione, quali membri ce l'hanno, l'hanno già fatta o non ce l'hanno, con un pulsante Condividi per le missioni del tuo registro e Condividi tutto. I membri con TMF 2.0.1 dicono tutto; per gli altri, lo dice il gioco per le missioni del tuo registro.",
     ["wn_201_keys"] = "Nuovo - Scheda Chiavi nel codice: l'amuleto di Onyxia, il Sigillo dell'Ascensione, la Chiave Scheletrica, la Chiave delle fogne di Dalaran, il Nucleo Fuso, le chiavi di Forgiaombra e delle celle, le chiavi Scarlatta, della Mezzaluna e dell'officina, la Chiave della città. Ogni catena passo dopo passo per la tua fazione: fatta, nel registro, il passo successivo, con un punto di rotta su ciascuno e un pulsante verso la spedizione. /codex cles la apre.",
     ["wn_201_codex"] = "La finestra del codice è un po' più larga, per far posto alla sua quinta scheda.",
+    ["wn_201_waypoint"] = "Corretto - Punto di passaggio: la distanza dalla tua destinazione non usa più una funzione del gioco che WoW Forever riserva all'interfaccia di Blizzard (causava un errore di azione bloccata). Ora è misurata sulla mappa; in un'istanza o verso un altro continente non viene mostrata alcuna distanza, il segnale e la freccia continuano a funzionare.",
 })
 
 TomoMod_RegisterLocale("ptBR", {
@@ -61,6 +66,7 @@ TomoMod_RegisterLocale("ptBR", {
     ["wn_201_group"] = "Novo - Missões de masmorra em grupo: a janela que abre ao entrar numa masmorra agora diz, para cada missão, quais membros a têm, já a fizeram ou não a têm, com um botão Compartilhar para as missões do seu registro e Compartilhar tudo. Membros com TMF 2.0.1 contam tudo; para os outros, o jogo conta para as missões do seu registro.",
     ["wn_201_keys"] = "Novo - Aba Chaves no códice: o amuleto de Onyxia, o Selo da Ascensão, a Chave Esqueleto, a Chave dos esgotos de Dalaran, o Núcleo Derretido, as chaves da Forja Sombria e das celas, as chaves Escarlate, do Crescente e da oficina, a Chave da cidade. Cada cadeia passo a passo para a sua facção: feita, no registro, o próximo passo, com um ponto de rota em cada um e um botão para a masmorra. /codex cles a abre.",
     ["wn_201_codex"] = "A janela do códice ficou um pouco mais larga, para caber a sua quinta aba.",
+    ["wn_201_waypoint"] = "Corrigido - Ponto de rota: a distância até o seu destino não usa mais uma função do jogo que o WoW Forever reserva à interface da Blizzard (causava um erro de ação bloqueada). Agora é medida no mapa; dentro de uma instância ou rumo a outro continente nenhuma distância é exibida, o farol e a seta continuam funcionando.",
 })
 
 -- ---------------------------------------------------------------------

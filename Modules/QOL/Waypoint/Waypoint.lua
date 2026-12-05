@@ -172,6 +172,73 @@ local function UpdateRedirectCache()
     redirectInfo.x, redirectInfo.y, redirectInfo.description = rx, ry, rdesc
 end
 
+-- ── Distance to the destination (2.0.1) ──────────────────────────────
+-- C_Navigation.GetDistance() becomes restricted in WoW Forever: a
+-- restricted function called from an addon is refused with
+-- ADDON_ACTION_FORBIDDEN, pcall or not. TMF no longer calls it: the
+-- distance is worked out from the map instead, player and destination
+-- turned into world yards with C_Map.GetWorldPosFromMapPos.
+-- Destination, in this order: the portal / entrance on the current map
+-- when the path crosses zones (redirectInfo), the user waypoint, the
+-- super-tracked quest on the current map. No answer (inside an instance,
+-- another continent, a quest without a point here): no distance shown,
+-- the beacon and the arrow keep working.
+local function Plain(v)
+    if v == nil or (issecretvalue and issecretvalue(v)) then return nil end
+    return v
+end
+
+local function WorldPos(mapID, x, y)
+    if not (mapID and x and y and C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return nil end
+    local ok, cont, pos = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(x, y))
+    if not ok or not pos then return nil end
+    local wx, wy = Plain(pos.x), Plain(pos.y)
+    cont = Plain(cont)
+    if not (cont and wx and wy) then return nil end
+    return cont, wx, wy
+end
+
+-- Destination on `mapID`: x, y (0-1) on that map, or another map's point.
+local function DestinationPoint(mapID)
+    local rx, ry = Plain(redirectInfo.x), Plain(redirectInfo.y)
+    if rx and ry then return mapID, rx, ry end
+    if C_SuperTrack.IsSuperTrackingUserWaypoint and C_SuperTrack.IsSuperTrackingUserWaypoint()
+        and C_Map.GetUserWaypoint then
+        local point = C_Map.GetUserWaypoint()
+        local pos = point and point.position
+        if pos and point.uiMapID then return point.uiMapID, Plain(pos.x), Plain(pos.y) end
+    end
+    local qid = C_SuperTrack.GetSuperTrackedQuestID and Plain(C_SuperTrack.GetSuperTrackedQuestID())
+    if qid and qid > 0 then
+        if C_QuestLog.GetNextWaypointForMap then
+            local ok, x, y = pcall(C_QuestLog.GetNextWaypointForMap, qid, mapID)
+            x, y = ok and Plain(x), ok and Plain(y)
+            if x and y then return mapID, x, y end
+        end
+        if C_QuestLog.GetQuestsOnMap then
+            local ok, quests = pcall(C_QuestLog.GetQuestsOnMap, mapID)
+            for _, q in ipairs(ok and quests or {}) do
+                if q.questID == qid then return mapID, Plain(q.x), Plain(q.y) end
+            end
+        end
+    end
+    return nil
+end
+
+--- Yards from the player to the destination, or nil.
+local function NavDistance()
+    local mapID = C_Map.GetBestMapForUnit and Plain(C_Map.GetBestMapForUnit("player"))
+    if not mapID then return nil end
+    local pos = C_Map.GetPlayerMapPosition(mapID, "player")
+    if not pos then return nil end
+    local pc, px, py = WorldPos(mapID, Plain(pos.x), Plain(pos.y))
+    if not pc then return nil end
+    local dMap, dx, dy = DestinationPoint(mapID)
+    local dc, wx, wy = WorldPos(dMap, dx, dy)
+    if not dc or dc ~= pc then return nil end
+    return math.sqrt((wx - px) ^ 2 + (wy - py) ^ 2)
+end
+
 -- Hide/show Blizzard's navigation frame icon so our custom beacon is visible
 local function HideBlizzardNavFrame()
     if navFrame and navFrameHidden ~= navFrame then
@@ -401,7 +468,7 @@ Ticker:SetScript("OnUpdate", function(_, elapsed)
     tickTimer = 0
 
     local nf = GetNavFrameSafe()
-    local dist = (C_Navigation and C_Navigation.GetDistance) and C_Navigation.GetDistance() or nil
+    local dist = NavDistance()   -- [2.0.1] no C_Navigation.GetDistance (restricted)
 
     if not nf then
         WP.SetMode("HIDDEN")

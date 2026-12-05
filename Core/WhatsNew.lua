@@ -65,6 +65,7 @@ CHANGELOG = {
             L["wn_201_group"],
             L["wn_201_keys"],
             L["wn_201_codex"],
+            L["wn_201_waypoint"],
         },
     },
     {
