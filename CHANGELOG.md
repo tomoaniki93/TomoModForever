@@ -10,6 +10,7 @@ Four additions whose ideas come from OneForAll (Smoergi). None of its code or da
 - **New** - Green upgrade arrow from the quest rewards' check: `DialogueRewards.lua` now exports `R.IsUpgrade` and `R.ItemLevel`.
 - **New** - After a choice the bar stays dimmed with it until `CANCEL_LOOT_ROLL` (or 2 s for an item that needs no confirmation), so a declined Bind on Pickup confirmation can be chosen again.
 - **New** - The game's frames: `UIParent` loses `START_LOOT_ROLL` while the module runs (given back when it is turned off); more than eight rolls at once go to the game's window. Stands down with XLoot or ElvUI.
+- **Fixed** - The game's roll windows are hidden wherever they come from: the named `GroupLootFrame1..n` and the frames held by `GroupLootContainer` (`rollFrames`, its children), hooked on `OnShow`, on `GroupLootFrame_OpenNewFrame`, on `GroupLootContainer_AddFrame` and once more the frame after `START_LOOT_ROLL`. Only a roll beyond the eight bars keeps the game's window.
 - **New** - Settings `lootRoll` (enabled, upgrade, grow, scale, position), page Comfort > Loot rolls, `/tmf rolltest`.
 
 #### Restock at merchants
@@ -17,6 +18,7 @@ Four additions whose ideas come from OneForAll (Smoergi). None of its code or da
 - **New** - `Modules/QOL/Forever/Restock.lua` (`TomoMod_Restock`): per character list (`TomoModForeverCharDB.restock.items`), panel beside `MerchantFrame` (drop an item from the bags or the merchant, typed count, cross), suggestions of the class reagents and of the hunter's ammo when the merchant sells them.
 - **New** - Buying one purchase at a time (`BuyMerchantItem`), the bags counted again after each one; bundles (arrows by 200) bought one bundle per purchase. Stops on money, stock, bag space (`UI_ERROR_MESSAGE`) or the spending limit; never buys items with an extended cost. Automatic when the merchant opens (after the grey items are sold), or with the panel's button.
 - **New** - Settings `restock` (enabled, auto, panel, suggest, ammoTarget, maxSpend, chat), page Comfort > Restock, `/tmf restock` (`clear` / `vider`).
+- **Fixed** - Lua error `Restock.lua:114: bad argument #1 to 'tonumber' (value expected)` at a reagent merchant, while the panel listed suggestions whose item data was not cached yet (seeds, berries never carried). The `Plain(v)` helper returned no value at all instead of `nil` when the value was missing, so `tonumber(Plain(x))` was called without an argument. `Plain` now returns `nil` explicitly, in the five modules that carry it (`Restock.lua`, `LootRoll.lua`, `HunterKit.lua`, `Bestiary.lua`, `DotKill.lua`); a missing stack size falls back to 20.
 
 #### Dungeon quests in a group
 
@@ -32,10 +34,11 @@ Four additions whose ideas come from OneForAll (Smoergi). None of its code or da
 
 - **Fixed** - `Modules/QOL/Waypoint/Waypoint.lua`: TMF no longer calls `C_Navigation.GetDistance()`, which becomes restricted in WoW Forever (a restricted function called from an addon is refused with `ADDON_ACTION_FORBIDDEN`, even inside `pcall`). The distance is now worked out from the map (`NavDistance`): player and destination turned into world yards with `C_Map.GetWorldPosFromMapPos`. Destination, in this order: the portal / entrance on the current map when the path crosses zones (`redirectInfo`), the user waypoint, the super-tracked quest on the current map (`C_QuestLog.GetNextWaypointForMap`, then `GetQuestsOnMap`). Secret values are ignored (`issecretvalue`).
 - **Changed** - No distance is shown when it cannot be worked out from the map (inside an instance, destination on another continent, a quest without a point on the current map); the beacon and the arrow keep working.
+- **Fixed** - `ADDON_ACTION_BLOCKED` on `Button:SetPassThroughButtons()` (world map quest pins) in combat. Opening a quest from the TMF tracker (`QuestMapFrame_OpenToQuestDetails`, closing it with `HideUIPanel(WorldMapFrame)`), its arrow (`C_SuperTrack.SetSuperTrackedQuestID`) and placing or clearing a TMF waypoint (`WP.NewWaypoint`, `WP.ClearWaypoint`, used by the codex, the Keys tab and the map markers) made the game refresh the map's quest pins inside TMF's call. In combat these actions now wait for its end (`TMF.AfterCombat`, one chat line `tmf_after_combat` in six languages); the codex's zone map does not open in combat.
 
 #### Version
 
-- **Changed** - Version 2.0.1 in both TOC files; What's new entry for 2.0.1 and the new strings in six languages (`Locales\Locale_201.lua`).
+- **Changed** - Version 2.0.1 in both TOC files; What's new entry for 2.0.1 (`wn_201_*`, including the fixes `wn_201_rollfix`, `wn_201_combat` and `wn_201_restockfix`) and the new strings in six languages (`Locales\Locale_201.lua`).
 
 ## ####################################
 

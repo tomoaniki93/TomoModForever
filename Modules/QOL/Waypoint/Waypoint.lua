@@ -641,6 +641,17 @@ function WP.NewWaypoint(name, mapID, x, y)
         print("|cffffd100TomoModForever Waypoint:|r " .. L["way_bad_map"])
         return false
     end
+    -- [2.0.1] Super-tracking a point refreshes the world map's quest pins
+    -- inside this call; in combat their SetPassThroughButtons() was blocked
+    -- (ADDON_ACTION_BLOCKED). In combat the point is placed when it ends.
+    if InCombatLockdown and InCombatLockdown() then
+        local TMF = _G.TomoModForever
+        if TMF and TMF.AfterCombat then
+            TMF.AfterCombat("waypoint", function() WP.NewWaypoint(name, mapID, x, y) end)
+        end
+        print("|cffffd100TomoModForever Waypoint:|r " .. ((L and L["tmf_after_combat"]) or "In combat: done as soon as the fight ends."))
+        return true
+    end
     local pos = CreateVector2D(x / 100, y / 100)
     local mapPoint = UiMapPoint.CreateFromVector2D(mapID, pos)
     C_Map.SetUserWaypoint(mapPoint)
@@ -657,6 +668,12 @@ end
         Removes the current waypoint and stops tracking.
 ]]
 function WP.ClearWaypoint()
+    if InCombatLockdown and InCombatLockdown() then
+        local TMF = _G.TomoModForever
+        if TMF and TMF.AfterCombat then TMF.AfterCombat("waypoint", WP.ClearWaypoint) end
+        print("|cffffd100TomoModForever Waypoint:|r " .. ((L and L["tmf_after_combat"]) or "In combat: done as soon as the fight ends."))
+        return
+    end
     if C_Map.HasUserWaypoint() then
         C_Map.ClearUserWaypoint()
     end

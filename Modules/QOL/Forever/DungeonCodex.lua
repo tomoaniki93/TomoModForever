@@ -284,6 +284,12 @@ local function OpenZoneMap(d)
         print(PREFIX .. string.format(T("Zone introuvable sur ce client : %s.", "Zone not found on this client: %s."), ZoneName(d)))
         return
     end
+    -- [2.0.1] Opened from TMF in combat, the map's quest pins were blocked
+    -- (SetPassThroughButtons, ADDON_ACTION_BLOCKED).
+    if InCombatLockdown and InCombatLockdown() then
+        print(PREFIX .. T("Pas en combat.", "Not in combat."))
+        return
+    end
     if OpenWorldMap then
         OpenWorldMap(map)
     elseif WorldMapFrame then

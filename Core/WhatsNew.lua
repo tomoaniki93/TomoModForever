@@ -66,6 +66,9 @@ CHANGELOG = {
             L["wn_201_keys"],
             L["wn_201_codex"],
             L["wn_201_waypoint"],
+            L["wn_201_combat"],
+            L["wn_201_rollfix"],
+            L["wn_201_restockfix"],
         },
     },
     {

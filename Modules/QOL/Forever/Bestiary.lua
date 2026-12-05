@@ -101,7 +101,7 @@ local function Secret(v)
     local ok, s = pcall(issecretvalue, v)
     return ok and s == true
 end
-local function Plain(v) if v ~= nil and not Secret(v) then return v end end
+local function Plain(v) if v ~= nil and not Secret(v) then return v end return nil end
 
 -- Calls fn safely; nil when it fails or its answer is secret.
 local function Call(fn, ...)

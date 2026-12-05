@@ -49,7 +49,7 @@ local function T(fr, en)
 end
 local function DB() return TomoModForeverDB and TomoModForeverDB.restock end
 local function Secret(v) return issecretvalue and issecretvalue(v) end
-local function Plain(v) if v ~= nil and not Secret(v) then return v end end
+local function Plain(v) if v ~= nil and not Secret(v) then return v end return nil end
 
 -- The list of this character: { { id = itemID, n = wanted }, ... }
 local function List()

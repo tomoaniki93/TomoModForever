@@ -596,7 +596,27 @@ local function SelectQuest(q)
     end
 end
 
+-- [2.0.1] Opening the quest log / world map and changing the super-tracked
+-- quest make the game refresh the map's quest pins inside TMF's call: in
+-- combat, SetPassThroughButtons() on those pins was then blocked
+-- (ADDON_ACTION_BLOCKED). In combat the action waits for its end.
+local function OutOfCombat(key, fn)
+    if not (InCombatLockdown and InCombatLockdown()) then
+        fn()
+        return
+    end
+    local TMF = _G.TomoModForever
+    if TMF and TMF.AfterCombat then TMF.AfterCombat("ot_" .. key, fn) end
+    print("|cffffd100TomoModForever|r " .. T("tmf_after_combat",
+        "In combat: done as soon as the fight ends."))
+end
+
+local OpenQuestNow
 local function OpenQuest(q)
+    OutOfCombat("open", function() OpenQuestNow(q) end)
+end
+
+function OpenQuestNow(q)
     -- Clicking the quest that is already open closes the log again.
     if QuestMapFrame_OpenToQuestDetails then
         local open = WorldMapFrame and WorldMapFrame:IsShown()
@@ -677,7 +697,9 @@ end
 
 local function ToggleArrow(q)
     if not CanArrow() then return end
-    C_SuperTrack.SetSuperTrackedQuestID(IsArrowed(q) and 0 or q.id)
+    OutOfCombat("arrow", function()
+        C_SuperTrack.SetSuperTrackedQuestID(IsArrowed(q) and 0 or q.id)
+    end)
 end
 
 local function TogglePin(q)

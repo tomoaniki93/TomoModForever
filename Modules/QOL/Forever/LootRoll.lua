@@ -51,7 +51,7 @@ local function T(fr, en)
 end
 local function DB() return TomoModForeverDB and TomoModForeverDB.lootRoll end
 local function Secret(v) return issecretvalue and issecretvalue(v) end
-local function Plain(v) if v ~= nil and not Secret(v) then return v end end
+local function Plain(v) if v ~= nil and not Secret(v) then return v end return nil end
 
 local function AddonLoaded(name)
     if C_AddOns and C_AddOns.IsAddOnLoaded then return C_AddOns.IsAddOnLoaded(name) end
@@ -78,12 +78,56 @@ end
 local blizzOff = false
 local active = {}        -- rollID -> bar (ours)
 
--- Only the game's frames of rolls we show: a roll beyond our eight bars
--- is left to the game.
-local function HideBlizzardFrames()
-    for i = 1, (NUM_GROUP_LOOT_FRAMES or 4) do
-        local f = _G["GroupLootFrame" .. i]
-        if f and f:IsShown() and f.rollID and active[f.rollID] then f:Hide() end
+-- [2.0.1] The game's roll frames, wherever they come from: the named
+-- GroupLootFrame1..n of the older clients, and the frames held by
+-- GroupLootContainer (its rollFrames list, its children) on the newer
+-- ones, which do not always carry those names.
+local function BlizzardRollFrames()
+    local list, seen = {}, {}
+    local function add(f)
+        if f and not seen[f] and type(f) == "table" and f.Hide and f.IsShown then
+            seen[f] = true
+            list[#list + 1] = f
+        end
+    end
+    for i = 1, (NUM_GROUP_LOOT_FRAMES or 4) do add(_G["GroupLootFrame" .. i]) end
+    local c = _G.GroupLootContainer
+    if c then
+        if type(c.rollFrames) == "table" then
+            for _, f in pairs(c.rollFrames) do add(f) end
+        end
+        if c.GetChildren then
+            for _, f in ipairs({ c:GetChildren() }) do add(f) end
+        end
+    end
+    return list
+end
+
+-- A game frame stays only for a roll beyond our eight bars (it then has a
+-- rollID we do not show); every other one is hidden while TMF runs.
+local function Unwanted(f)
+    local id = f.rollID
+    return id == nil or active[id] ~= nil
+end
+
+local HideBlizzardFrames
+local hookedFrames = {}
+local function HookFrames()
+    for _, f in ipairs(BlizzardRollFrames()) do
+        if not hookedFrames[f] and f.HookScript then
+            hookedFrames[f] = true
+            f:HookScript("OnShow", function(self)
+                if blizzOff and Unwanted(self) then self:Hide() end
+            end)
+        end
+    end
+end
+
+function HideBlizzardFrames()
+    if not blizzOff then return end
+    HookFrames()
+    for _, f in ipairs(BlizzardRollFrames()) do
+        if f:IsShown() and Unwanted(f) then f:Hide() end
     end
 end
 
@@ -425,6 +469,10 @@ local function Start(rollID, rollTime)
     order[#order + 1] = rollID
     Fill(bar, rollID, rollTime)
     Layout()
+    -- The game may open its frame from its own handler of this event,
+    -- before or after ours: hidden now and once it is done.
+    HideBlizzardFrames()
+    if C_Timer and C_Timer.After then C_Timer.After(0, HideBlizzardFrames) end
     if PlaySound and SOUNDKIT and SOUNDKIT.UI_LOOT_ROLL_START then pcall(PlaySound, SOUNDKIT.UI_LOOT_ROLL_START) end
 end
 
@@ -556,8 +604,19 @@ function LR.Initialize()
     CreateAnchor()
     -- The game's frame may open through another path: hide it while ours run.
     if hooksecurefunc and GroupLootFrame_OpenNewFrame then
-        hooksecurefunc("GroupLootFrame_OpenNewFrame", function(id)
-            if Active() and id and active[id] then HideBlizzardFrames() end
+        hooksecurefunc("GroupLootFrame_OpenNewFrame", function()
+            if Active() then HideBlizzardFrames() end
+        end)
+    end
+    -- Newer clients add their frames to GroupLootContainer (pooled frames).
+    if hooksecurefunc and GroupLootContainer_AddFrame then
+        hooksecurefunc("GroupLootContainer_AddFrame", function()
+            if Active() then HideBlizzardFrames() end
+        end)
+    end
+    if GroupLootContainer and GroupLootContainer.HookScript then
+        GroupLootContainer:HookScript("OnShow", function()
+            if Active() then HideBlizzardFrames() end
         end)
     end
     LR.ApplySettings()

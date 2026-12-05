@@ -4,6 +4,7 @@
 -- No "+", guillemets or bullets in the What's New strings: the font may not carry them.
 
 TomoMod_RegisterLocale("enUS", {
+    ["tmf_after_combat"] = "In combat: done as soon as the fight ends.",
     ["mod_lootRoll"] = "Loot rolls",
     ["mod_restock"] = "Restock at merchants",
     ["wn_201_lootroll"] = "New - Loot rolls: in a group, the Need / Greed windows become bars in the Forever colours, stacked under one anchor you place in the edit mode. Each bar shows the item in its quality colour, Bind on Pickup in red, the item level, the time left, and a green arrow when the item would be an upgrade for you. A choice the game refuses is greyed out with the reason. /tmf rolltest shows two sample bars. Page Comfort, Loot rolls.",
@@ -12,9 +13,13 @@ TomoMod_RegisterLocale("enUS", {
     ["wn_201_keys"] = "New - Keys tab in the codex: Onyxia's amulet, the Seal of Ascension, the Skeleton Key, the Dalaran Sewer Key, Molten Core, the Shadowforge and cell keys, the Scarlet, Crescent and Workshop keys, the Key to the City. Each chain step by step for your faction: done, in your log, the next step, with a waypoint on each and a button to the dungeon. /codex cles opens it.",
     ["wn_201_codex"] = "The codex window is a little wider, to make room for its fifth tab.",
     ["wn_201_waypoint"] = "Fixed - Waypoint: the distance to your destination no longer relies on a game function that WoW Forever restricts to Blizzard's own interface (it caused an action blocked error). It is now measured on the map; inside an instance or toward another continent no distance is shown, the beacon and the arrow keep working.",
+    ["wn_201_combat"] = "Fixed - In combat, opening a quest from the TMF tracker, its arrow, and placing or clearing a TMF waypoint (codex, Keys tab, map markers) no longer cause an action blocked error on the world map: they are done as soon as the fight ends, with one line in the chat. The codex's zone map does not open in combat.",
+    ["wn_201_rollfix"] = "Fixed - Loot rolls: the game's own Need / Greed window no longer shows up next to the TMF bars, whichever way the game opens it. It only stays for a ninth roll at once.",
+    ["wn_201_restockfix"] = "Fixed - Restock: no more Lua error at a reagent merchant when the panel offered items the game had not loaded yet (seeds, berries). The same fix covers the loot rolls, the hunter kit, the bestiary and the DoT tracker.",
 })
 
 TomoMod_RegisterLocale("frFR", {
+    ["tmf_after_combat"] = "En combat : ce sera fait dès la fin du combat.",
     ["mod_lootRoll"] = "Tirages de butin",
     ["mod_restock"] = "Réassort chez les marchands",
     ["wn_201_lootroll"] = "Nouveau - Tirages de butin : en groupe, les fenêtres Besoin / Cupidité deviennent des barres aux couleurs de Forever, empilées sous une ancre que tu places en mode édition. Chaque barre montre l'objet dans la couleur de sa qualité, Lié quand ramassé en rouge, le niveau d'objet, le temps restant, et une flèche verte quand l'objet serait une amélioration pour toi. Un choix refusé par le jeu est grisé, avec la raison. /tmf rolltest montre deux barres d'exemple. Page Confort, Tirages de butin.",
@@ -23,9 +28,13 @@ TomoMod_RegisterLocale("frFR", {
     ["wn_201_keys"] = "Nouveau - Onglet Clés dans le codex : l'amulette d'Onyxia, le Sceau d'ascension, la Clé squelette, la Clé des égouts de Dalaran, le Cœur du Magma, les clés d'Ombreforge et des cellules, les clés écarlate, du croissant et d'atelier, la Clé de la ville. Chaque chaîne étape par étape pour ta faction : faite, dans ton journal, la prochaine, avec un point de route sur chacune et un bouton vers le donjon. /codex cles l'ouvre.",
     ["wn_201_codex"] = "La fenêtre du codex est un peu plus large, pour faire de la place à son cinquième onglet.",
     ["wn_201_waypoint"] = "Corrigé - Point de route : la distance jusqu'à ta destination ne passe plus par une fonction du jeu que WoW Forever réserve à l'interface de Blizzard (elle provoquait une erreur d'action bloquée). Elle est maintenant mesurée sur la carte ; dans une instance ou vers un autre continent, aucune distance n'est affichée, la balise et la flèche continuent de fonctionner.",
+    ["wn_201_combat"] = "Corrigé - En combat, ouvrir une quête depuis le suivi TMF, sa flèche, et poser ou effacer un point de route TMF (codex, onglet Clés, repères de carte) ne provoquent plus d'erreur d'action bloquée sur la carte du monde : c'est fait dès la fin du combat, avec une ligne dans le chat. La carte de zone du codex ne s'ouvre pas en combat.",
+    ["wn_201_rollfix"] = "Corrigé - Tirages de butin : la fenêtre Besoin / Cupidité du jeu n'apparaît plus à côté des barres TMF, quelle que soit la façon dont le jeu l'ouvre. Elle ne reste que pour un neuvième tirage simultané.",
+    ["wn_201_restockfix"] = "Corrigé - Réassort : plus d'erreur Lua chez un marchand de composants quand le panneau proposait des objets que le jeu n'avait pas encore chargés (graines, baies). La même correction couvre les tirages de butin, le kit du chasseur, le bestiaire et le suivi des DoT.",
 })
 
 TomoMod_RegisterLocale("deDE", {
+    ["tmf_after_combat"] = "Im Kampf: wird gleich nach dem Kampf erledigt.",
     ["mod_lootRoll"] = "Beutewürfe",
     ["mod_restock"] = "Nachkauf beim Händler",
     ["wn_201_lootroll"] = "Neu - Beutewürfe: In der Gruppe werden die Fenster Bedarf / Gier zu Leisten in den Farben von Forever, gestapelt unter einem Anker, den du im Bearbeitungsmodus platzierst. Jede Leiste zeigt den Gegenstand in seiner Qualitätsfarbe, Beim Aufheben gebunden in Rot, die Gegenstandsstufe, die verbleibende Zeit und einen grünen Pfeil, wenn der Gegenstand eine Verbesserung für dich wäre. Eine vom Spiel verweigerte Wahl ist ausgegraut, mit dem Grund. /tmf rolltest zeigt zwei Beispielleisten. Seite Komfort, Beutewürfe.",
@@ -34,9 +43,13 @@ TomoMod_RegisterLocale("deDE", {
     ["wn_201_keys"] = "Neu - Reiter Schlüssel im Kodex: Onyxias Amulett, das Siegel des Aufstiegs, der Skelettschlüssel, der Kanalisationsschlüssel von Dalaran, der Geschmolzene Kern, Schattenschmiede- und Zellenschlüssel, Scharlachroter, Sichel- und Werkstattschlüssel, der Schlüssel zur Stadt. Jede Kette Schritt für Schritt für deine Fraktion: erledigt, im Log, der nächste Schritt, mit Wegpunkt für jeden und einem Knopf zum Dungeon. /codex cles öffnet ihn.",
     ["wn_201_codex"] = "Das Kodexfenster ist etwas breiter, um Platz für seinen fünften Reiter zu machen.",
     ["wn_201_waypoint"] = "Behoben - Wegpunkt: Die Entfernung zu deinem Ziel nutzt keine Spielfunktion mehr, die WoW Forever der Blizzard-Oberfläche vorbehält (sie verursachte einen Fehler wegen blockierter Aktion). Sie wird jetzt auf der Karte gemessen; in einer Instanz oder zu einem anderen Kontinent wird keine Entfernung angezeigt, Leuchtfeuer und Pfeil funktionieren weiter.",
+    ["wn_201_combat"] = "Behoben - Im Kampf verursachen das Öffnen einer Quest aus dem TMF-Tracker, ihr Pfeil sowie das Setzen oder Löschen eines TMF-Wegpunkts (Kodex, Reiter Schlüssel, Kartenmarkierungen) keinen Fehler wegen blockierter Aktion auf der Weltkarte mehr: Es wird gleich nach dem Kampf erledigt, mit einer Zeile im Chat. Die Zonenkarte des Kodex öffnet sich nicht im Kampf.",
+    ["wn_201_rollfix"] = "Behoben - Beutewürfe: Das Bedarf / Gier Fenster des Spiels erscheint nicht mehr neben den TMF-Leisten, egal wie das Spiel es öffnet. Es bleibt nur für einen neunten gleichzeitigen Wurf.",
+    ["wn_201_restockfix"] = "Behoben - Nachkauf: kein Lua-Fehler mehr bei einem Reagenzienhändler, wenn das Fenster Gegenstände vorschlug, die das Spiel noch nicht geladen hatte (Samen, Beeren). Dieselbe Korrektur gilt für Beutewürfe, Jägerausrüstung, Bestiarium und DoT-Tracker.",
 })
 
 TomoMod_RegisterLocale("esES", {
+    ["tmf_after_combat"] = "En combate: se hará en cuanto termine el combate.",
     ["mod_lootRoll"] = "Tiradas de botín",
     ["mod_restock"] = "Reabastecer en los mercaderes",
     ["wn_201_lootroll"] = "Nuevo - Tiradas de botín: en grupo, las ventanas Necesidad / Codicia se convierten en barras con los colores de Forever, apiladas bajo un ancla que colocas en el modo edición. Cada barra muestra el objeto en el color de su calidad, Se liga al recogerlo en rojo, el nivel de objeto, el tiempo restante y una flecha verde cuando el objeto sería una mejora para ti. Una opción que el juego rechaza aparece en gris, con el motivo. /tmf rolltest muestra dos barras de ejemplo. Página Comodidad, Tiradas de botín.",
@@ -45,9 +58,13 @@ TomoMod_RegisterLocale("esES", {
     ["wn_201_keys"] = "Nuevo - Pestaña Llaves en el códice: el amuleto de Onyxia, el Sello de Ascensión, la Llave esqueleto, la Llave de las cloacas de Dalaran, el Núcleo de Magma, las llaves de Forjatiniebla y de las celdas, las llaves Escarlata, del Creciente y del taller, la Llave de la ciudad. Cada cadena paso a paso para tu facción: hecha, en tu registro, el siguiente paso, con un punto de ruta en cada uno y un botón hacia la mazmorra. /codex cles la abre.",
     ["wn_201_codex"] = "La ventana del códice es un poco más ancha, para dejar sitio a su quinta pestaña.",
     ["wn_201_waypoint"] = "Corregido - Punto de ruta: la distancia hasta tu destino ya no usa una función del juego que WoW Forever reserva a la interfaz de Blizzard (provocaba un error de acción bloqueada). Ahora se mide en el mapa; dentro de una instancia o hacia otro continente no se muestra ninguna distancia, la baliza y la flecha siguen funcionando.",
+    ["wn_201_combat"] = "Corregido - En combate, abrir una misión desde el seguimiento de TMF, su flecha, y poner o borrar un punto de ruta de TMF (códice, pestaña Llaves, marcadores del mapa) ya no provocan un error de acción bloqueada en el mapa del mundo: se hace en cuanto termina el combate, con una línea en el chat. El mapa de zona del códice no se abre en combate.",
+    ["wn_201_rollfix"] = "Corregido - Tiradas de botín: la ventana Necesidad / Codicia del juego ya no aparece junto a las barras de TMF, la abra el juego como la abra. Solo se queda para una novena tirada simultánea.",
+    ["wn_201_restockfix"] = "Corregido - Reabastecer: ya no hay error de Lua en un mercader de componentes cuando el panel proponía objetos que el juego aún no había cargado (semillas, bayas). La misma corrección cubre las tiradas de botín, el kit del cazador, el bestiario y el seguimiento de DoT.",
 })
 
 TomoMod_RegisterLocale("itIT", {
+    ["tmf_after_combat"] = "In combattimento: sarà fatto appena finisce il combattimento.",
     ["mod_lootRoll"] = "Tiri per il bottino",
     ["mod_restock"] = "Rifornimento dai mercanti",
     ["wn_201_lootroll"] = "Nuovo - Tiri per il bottino: in gruppo, le finestre Necessità / Avidità diventano barre con i colori di Forever, impilate sotto un'ancora che posizioni in modalità modifica. Ogni barra mostra l'oggetto nel colore della sua qualità, Vincolato alla raccolta in rosso, il livello oggetto, il tempo rimasto e una freccia verde quando l'oggetto sarebbe un miglioramento per te. Una scelta rifiutata dal gioco è in grigio, con il motivo. /tmf rolltest mostra due barre di esempio. Pagina Comfort, Tiri per il bottino.",
@@ -56,9 +73,13 @@ TomoMod_RegisterLocale("itIT", {
     ["wn_201_keys"] = "Nuovo - Scheda Chiavi nel codice: l'amuleto di Onyxia, il Sigillo dell'Ascensione, la Chiave Scheletrica, la Chiave delle fogne di Dalaran, il Nucleo Fuso, le chiavi di Forgiaombra e delle celle, le chiavi Scarlatta, della Mezzaluna e dell'officina, la Chiave della città. Ogni catena passo dopo passo per la tua fazione: fatta, nel registro, il passo successivo, con un punto di rotta su ciascuno e un pulsante verso la spedizione. /codex cles la apre.",
     ["wn_201_codex"] = "La finestra del codice è un po' più larga, per far posto alla sua quinta scheda.",
     ["wn_201_waypoint"] = "Corretto - Punto di passaggio: la distanza dalla tua destinazione non usa più una funzione del gioco che WoW Forever riserva all'interfaccia di Blizzard (causava un errore di azione bloccata). Ora è misurata sulla mappa; in un'istanza o verso un altro continente non viene mostrata alcuna distanza, il segnale e la freccia continuano a funzionare.",
+    ["wn_201_combat"] = "Corretto - In combattimento, aprire una missione dal tracciamento TMF, la sua freccia, e mettere o cancellare un punto di passaggio TMF (codice, scheda Chiavi, segnalini della mappa) non causano più un errore di azione bloccata sulla mappa del mondo: viene fatto appena finisce il combattimento, con una riga in chat. La mappa di zona del codice non si apre in combattimento.",
+    ["wn_201_rollfix"] = "Corretto - Tiri per il bottino: la finestra Necessità / Avidità del gioco non appare più accanto alle barre TMF, comunque il gioco la apra. Resta solo per un nono tiro simultaneo.",
+    ["wn_201_restockfix"] = "Corretto - Rifornimento: niente più errore Lua da un mercante di reagenti quando il pannello proponeva oggetti che il gioco non aveva ancora caricato (semi, bacche). La stessa correzione copre i tiri per il bottino, il kit del cacciatore, il bestiario e il tracciamento dei DoT.",
 })
 
 TomoMod_RegisterLocale("ptBR", {
+    ["tmf_after_combat"] = "Em combate: será feito assim que o combate acabar.",
     ["mod_lootRoll"] = "Rolagens de saque",
     ["mod_restock"] = "Reabastecer nos mercadores",
     ["wn_201_lootroll"] = "Novo - Rolagens de saque: em grupo, as janelas Necessidade / Ganância viram barras nas cores de Forever, empilhadas sob uma âncora que você posiciona no modo de edição. Cada barra mostra o item na cor da sua qualidade, Vinculado ao pegar em vermelho, o nível do item, o tempo restante e uma seta verde quando o item seria uma melhoria para você. Uma escolha recusada pelo jogo fica cinza, com o motivo. /tmf rolltest mostra duas barras de exemplo. Página Conforto, Rolagens de saque.",
@@ -67,6 +88,9 @@ TomoMod_RegisterLocale("ptBR", {
     ["wn_201_keys"] = "Novo - Aba Chaves no códice: o amuleto de Onyxia, o Selo da Ascensão, a Chave Esqueleto, a Chave dos esgotos de Dalaran, o Núcleo Derretido, as chaves da Forja Sombria e das celas, as chaves Escarlate, do Crescente e da oficina, a Chave da cidade. Cada cadeia passo a passo para a sua facção: feita, no registro, o próximo passo, com um ponto de rota em cada um e um botão para a masmorra. /codex cles a abre.",
     ["wn_201_codex"] = "A janela do códice ficou um pouco mais larga, para caber a sua quinta aba.",
     ["wn_201_waypoint"] = "Corrigido - Ponto de rota: a distância até o seu destino não usa mais uma função do jogo que o WoW Forever reserva à interface da Blizzard (causava um erro de ação bloqueada). Agora é medida no mapa; dentro de uma instância ou rumo a outro continente nenhuma distância é exibida, o farol e a seta continuam funcionando.",
+    ["wn_201_combat"] = "Corrigido - Em combate, abrir uma missão pelo rastreador do TMF, a sua seta, e colocar ou apagar um ponto de rota do TMF (códice, aba Chaves, marcadores do mapa) não causam mais um erro de ação bloqueada no mapa do mundo: é feito assim que o combate acaba, com uma linha no chat. O mapa da zona do códice não abre em combate.",
+    ["wn_201_rollfix"] = "Corrigido - Rolagens de saque: a janela Necessidade / Ganância do jogo não aparece mais ao lado das barras do TMF, seja como for que o jogo a abra. Ela só fica para uma nona rolagem simultânea.",
+    ["wn_201_restockfix"] = "Corrigido - Reabastecer: nada mais de erro de Lua num mercador de reagentes quando o painel oferecia itens que o jogo ainda não tinha carregado (sementes, frutinhas). A mesma correção cobre as rolagens de saque, o kit do caçador, o bestiário e o rastreador de DoT.",
 })
 
 -- ---------------------------------------------------------------------
@@ -124,6 +148,7 @@ Add("deDE", {
     ["Bags full: restock stopped."] = "Taschen voll: Nachkauf gestoppt.",
     ["Not enough money for the rest of the restock."] = "Nicht genug Geld für den Rest des Nachkaufs.",
     ["Spending limit reached (%s): restock stopped."] = "Ausgabenlimit erreicht (%s): Nachkauf gestoppt.",
+    ["Not in combat."] = "Nicht im Kampf.",
 })
 
 Add("esES", {
@@ -170,6 +195,7 @@ Add("esES", {
     ["Bags full: restock stopped."] = "Bolsas llenas: reabastecimiento detenido.",
     ["Not enough money for the rest of the restock."] = "No hay dinero suficiente para el resto del reabastecimiento.",
     ["Spending limit reached (%s): restock stopped."] = "Límite de gasto alcanzado (%s): reabastecimiento detenido.",
+    ["Not in combat."] = "No en combate.",
 })
 
 Add("itIT", {
@@ -216,6 +242,7 @@ Add("itIT", {
     ["Bags full: restock stopped."] = "Borse piene: rifornimento interrotto.",
     ["Not enough money for the rest of the restock."] = "Denaro insufficiente per il resto del rifornimento.",
     ["Spending limit reached (%s): restock stopped."] = "Limite di spesa raggiunto (%s): rifornimento interrotto.",
+    ["Not in combat."] = "Non in combattimento.",
 })
 
 Add("ptBR", {
@@ -262,4 +289,5 @@ Add("ptBR", {
     ["Bags full: restock stopped."] = "Bolsas cheias: reabastecimento interrompido.",
     ["Not enough money for the rest of the restock."] = "Dinheiro insuficiente para o resto do reabastecimento.",
     ["Spending limit reached (%s): restock stopped."] = "Limite de gasto atingido (%s): reabastecimento interrompido.",
+    ["Not in combat."] = "Não em combate.",
 })
