@@ -102,6 +102,8 @@
     <Include file="Forever\DungeonLootData.lua" />
     <!-- 1.4.5: bestiary, the monsters killed (shown in the codex) -->
     <Include file="Forever\Bestiary.lua" />
+    <!-- 2.0.1: hunting ranks and feats, from the bestiary -->
+    <Include file="Forever\HuntFeats.lua" />
     <!-- 2.0.1: keys and attunements (the codex's Keys tab) -->
     <Include file="Forever\Attunements.lua" />
     <Include file="Forever\DungeonCodex.lua" />
@@ -110,6 +112,8 @@
     <!-- 2.0.1: loot rolls in the Forever look, restock at merchants -->
     <Include file="Forever\LootRoll.lua" />
     <Include file="Forever\Restock.lua" />
+    <!-- 2.0.1: quick bar (TMF settings, codex, feats, games) -->
+    <Include file="Forever\QuickBar.lua" />
 
     <!-- Modules: Mail (TomoMail port) -->
     <Include file="Mail\Mail.xml" />

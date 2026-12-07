@@ -776,6 +776,19 @@ TomoMod_Defaults = {
         position = { point = "TOP", relativePoint = "TOP", x = 0, y = -260 },
     },
 
+    -- [2.0.1] Quick bar (QuickBar.lua): TMF settings, codex, feats, games.
+    quickBar = {
+        enabled     = true,
+        size        = 30,         -- button size
+        spacing     = 4,
+        orientation = "horizontal", -- "horizontal" | "vertical"
+        scale       = 1.0,
+        mouseover   = false,      -- fade out, back under the mouse
+        fadeAlpha   = 0,          -- alpha when faded (0 = hidden)
+        show        = { settings = true, codex = true, feats = true, games = true },
+        position    = { point = "BOTTOMRIGHT", relativePoint = "BOTTOMRIGHT", x = -250, y = 4 },
+    },
+
     -- [2.0.1] Restock at merchants (Restock.lua). The list itself is per
     -- character (TomoModForeverCharDB.restock).
     restock = {
@@ -1039,6 +1052,11 @@ TomoMod_Defaults = {
         bestiaryToasts = true,    -- [1.4.5] notification when a species reaches a rank (10, 50, 100)
         bestiarySort = "kills",   -- [1.4.5] kills | name | level
         bestiaryScope = "me",     -- [1.4.5] me | all (all your characters added up, TomoModForeverAltsDB.bestiary)
+        huntFeats = true,         -- [2.0.1] hunting ranks and feats (HuntFeats.lua), from the bestiary
+        huntFeatsToasts = true,   -- [2.0.1] notification for a new feat or rank
+        huntRankTooltip = true,   -- [2.0.1] hunting rank in player tooltips (yours, and TMF players who share it)
+        huntRankShare = true,     -- [2.0.1] share your rank with your guild and group (addon channel TMFH)
+        huntFeatsSection = "ranks", -- [2.0.1] last section shown in the feats window
         scale = 1.0,
         overrides = {},           -- [key] = { map, x, y } set with /codex set
         position = { point = "CENTER", relativePoint = "CENTER", x = 0, y = 40 },

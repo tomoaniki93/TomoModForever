@@ -628,6 +628,20 @@ ForeverElement({ key = "lootRoll", order = 35, config = "lootroll", label = T("T
     default = function() return { point = "TOP", relativePoint = "TOP", x = 0, y = -260 } end },
     "lootRoll", "lootRoll", "TomoMod_LootRoll")
 
+-- [2.0.1] Quick bar: always fully shown while the edit mode is open.
+EM.Register({
+    key = "quickBar", group = "interface", order = 45, config = "quickbar",
+    label = T("Barre rapide TMF", "TMF quick bar"),
+    frame = "TomoMod_QuickBarFrame", store = "quickBar.position", kind = "point",
+    default = function() return { point = "BOTTOMRIGHT", relativePoint = "BOTTOMRIGHT", x = -250, y = 4 } end,
+    active = function() return On("quickBar.enabled") and Has("TomoMod_QuickBarFrame") end,
+    preview = function(on)
+        local QB = _G.TomoMod_QuickBar
+        if QB and QB.Preview then QB.Preview(on) end
+    end,
+    scale = ScaleSetting("quickBar.scale", "TomoMod_QuickBar", "ApplySettings", 0.5, 2),
+})
+
 -- After the module previews, their own tint textures stay hidden.
 for _, key in ipairs({ "bgTimers", "hunterKit", "campfire", "missingBuffs", "toasts", "trainer", "flightTimer", "bagAlert", "transport" }) do
     local def = EM.Get(key)

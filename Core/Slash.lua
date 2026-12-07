@@ -371,6 +371,17 @@ Slash.Add({ words = { "anim" }, family = "modules", args = "[test]",
 
 Slash.Add({ words = { "ranks", "rangs" }, family = "modules", desc = T("nouveaux rangs de sorts", "new spell ranks"),
     run = function(rest) Call("TomoMod_SpellRanks", "Slash", rest ~= "" and rest or nil) end })
+-- [2.0.1] quick bar
+Slash.Add({ words = { "barre", "quickbar", "qb" }, family = "modules", desc = T("barre rapide TMF (afficher / masquer)", "TMF quick bar (show / hide)"),
+    run = function()
+        local db = TomoModForeverDB and TomoModForeverDB.quickBar
+        if db then Call("TomoMod_QuickBar", "SetEnabled", not db.enabled) end
+    end })
+-- [2.0.1] hunting ranks and feats
+Slash.Add({ words = { "hautsfaits", "hf", "feats" }, family = "modules", desc = T("rangs et hauts faits de chasse (test : notifications d'exemple)", "hunting ranks and feats (test: sample notifications)"),
+    run = function(rest)
+        if rest == "test" then Call("TomoMod_HuntFeats", "Test") else Call("TomoMod_HuntFeats", "Toggle") end
+    end })
 -- [2.0.1] loot rolls, restock, keys and attunements
 Slash.Add({ words = { "rolltest", "tirage" }, family = "modules", desc = T("barres de tirage d'exemple", "sample loot roll bars"),
     run = function() Call("TomoMod_LootRoll", "Test") end })

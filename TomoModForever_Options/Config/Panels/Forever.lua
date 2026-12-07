@@ -699,6 +699,7 @@ K.RegisterPage({
 -- Dungeon codex
 -- ---------------------------------------------------------------------
 local function DCApply() Call("TomoMod_DungeonCodex", "ApplySettings") end
+local function HFApply() DCApply(); Call("TomoMod_HuntFeats", "ApplySettings") end   -- [2.0.1]
 
 K.RegisterPage({
     key = "dungeoncodex",
@@ -758,6 +759,22 @@ K.RegisterPage({
             end, 200, T("Aussi avec /codex bestiaire.", "Also with /codex bestiary."))
             c:Done()
 
+            -- [2.0.1] Hunting ranks and feats (HuntFeats.lua)
+            c = page:Card(T("Rangs et hauts faits de chasse", "Hunting ranks and feats"))
+            c:Info(T("Avec le bestiaire, chaque personnage gagne un rang de chasse à vie selon son total de monstres tués (12 rangs, de Chasseur novice à 250 à Chasseur éternel à 100 000), et des hauts faits à points comme sur retail : général, par type de créature, élites et raretés, donjons.",
+                     "With the bestiary, each character earns a lifelong hunting rank from its total of monsters killed (12 ranks, from Novice hunter at 250 to Eternal hunter at 100,000), and feats with points as on retail: general, by creature type, elites and rares, dungeons."))
+            c:Toggle(T("Activer les rangs et hauts faits", "Enable ranks and feats"), "dungeonCodex.huntFeats", HFApply)
+            c:Toggle(T("Notification pour un nouveau haut fait ou un nouveau rang", "Notification for a new feat or rank"), "dungeonCodex.huntFeatsToasts", HFApply)
+            c:Toggle(T("Rang de chasse dans les infobulles des joueurs", "Hunting rank in player tooltips"), "dungeonCodex.huntRankTooltip", HFApply,
+                T("Le tien, et celui des joueurs avec TMF qui partagent le leur.", "Yours, and that of TMF players who share theirs."))
+            c:Toggle(T("Partager mon rang avec ma guilde et mon groupe", "Share my rank with my guild and group"), "dungeonCodex.huntRankShare", HFApply,
+                T("Seul le numéro du rang est envoyé, sur le canal d'addon TMFH.", "Only the rank number is sent, on the addon channel TMFH."))
+            c:Button(T("Ouvrir les hauts faits", "Open the feats"), function()
+                local M = TomoMod_HuntFeats
+                if M and M.Open then M.Open() end
+            end, 200, T("Aussi avec /codex hautsfaits ou /tmf hf.", "Also with /codex feats or /tmf hf."))
+            c:Done()
+
             -- [2.0.1] Keys tab (Attunements.lua)
             c = page:Card(T("Clés et harmonisations", "Keys and attunements"))
             c:Info(T("L'onglet Clés du codex suit les clés et harmonisations de Forever étape par étape pour ta faction : Onyxia, Pic Rochenoire supérieur, Scholomance, Cité de Dalaran, Cœur du Magma, Rochenoire, Monastère écarlate, Hache-Tripes, Gnomeregan, Stratholme. Faites en gris, dans ton journal en vert, la prochaine en or. Un clic sur une étape pose un point de route.",
@@ -786,6 +803,56 @@ K.RegisterPage({
             c:Info(T("Pour corriger ou ajouter une entrée : place-toi dessus et tape /codex set <clé> (liste des clés : /codex keys). /codex here donne ta position, /codex missing les entrées manquantes.",
                      "To fix or add an entrance: stand on it and type /codex set <key> (keys: /codex keys). /codex here gives your position, /codex missing the missing ones."))
             c:Info(string.format(T("%d position(s) enregistrée(s) par toi.", "%d position(s) recorded by you."), n))
+            c:Done()
+        end)
+    end,
+})
+
+-- ---------------------------------------------------------------------
+-- [2.0.1] Quick bar (QuickBar.lua)
+-- ---------------------------------------------------------------------
+local function QBApply() Call("TomoMod_QuickBar", "ApplySettings") end
+
+K.RegisterPage({
+    key = "quickbar",
+    section = "comfort",
+    label = T("Barre rapide", "Quick bar"),
+    kw = "barre rapide quick bar micro menu boutons buttons codex hauts faits feats jeux games reglages settings survol mouseover",
+    locate = "TomoMod_QuickBarFrame",
+    build = function(parent)
+        return K.Page(parent, function(page)
+            page:Hero(T("Barre rapide", "Quick bar"),
+                T("Une petite barre comme le micro menu, avec les boutons de TMF : réglages (clic droit : mode édition), codex (clic droit : bestiaire), hauts faits de chasse et jeux.",
+                  "A small bar like the micro menu, with TMF's buttons: settings (right click: edit mode), codex (right click: bestiary), hunting feats and games."),
+                "TomoMod_QuickBarFrame", T("Barre rapide TMF", "TMF quick bar"))
+
+            local c = page:Card(T("Activation", "On / off"))
+            ModuleToggle(c, "quickBar", T("Afficher la barre rapide", "Show the quick bar"))
+            c:Toggle(T("Seulement au survol de la souris", "Only on mouseover"), "quickBar.mouseover", QBApply,
+                T("La barre s'efface et revient quand la souris passe dessus. En mode édition, elle reste visible.",
+                  "The bar fades out and comes back when the mouse is over it. It stays visible in the edit mode."))
+            c:Slider(T("Opacité quand elle est effacée", "Opacity when faded"), "quickBar.fadeAlpha", 0, 0.8, 0.05, QBApply, "%.2f")
+            c:Done()
+
+            c = page:Card(T("Boutons", "Buttons"))
+            c:Toggle(T("Réglages TMF", "TMF settings"), "quickBar.show.settings", QBApply)
+            c:Toggle(T("Codex des donjons", "Dungeon codex"), "quickBar.show.codex", QBApply,
+                T("Caché quand le codex est désactivé.", "Hidden when the codex is off."))
+            c:Toggle(T("Hauts faits de chasse", "Hunting feats"), "quickBar.show.feats", QBApply,
+                T("Caché quand le bestiaire ou les hauts faits sont désactivés.", "Hidden when the bestiary or the feats are off."))
+            c:Toggle(T("Jeux", "Games"), "quickBar.show.games", QBApply)
+            c:Done()
+
+            c = page:Card(T("Apparence", "Look"))
+            c:Seg(T("Disposition", "Layout"), "quickBar.orientation", {
+                { value = "horizontal", text = T("En ligne", "Row") },
+                { value = "vertical", text = T("En colonne", "Column") },
+            }, QBApply, 2)
+            c:Slider(T("Taille des boutons", "Button size"), "quickBar.size", 20, 48, 1, QBApply, "%.0f")
+            c:Slider(T("Espacement", "Spacing"), "quickBar.spacing", 0, 12, 1, QBApply, "%.0f")
+            c:Slider(T("Échelle", "Scale"), "quickBar.scale", 0.5, 2, 0.05, QBApply, "%.2f")
+            c:Info(T("Pour la placer : mode édition (/tmf edit ou clic droit sur le bouton des réglages), élément Barre rapide TMF. /tmf barre l'affiche ou la masque.",
+                     "To place it: edit mode (/tmf edit or right click on the settings button), TMF quick bar element. /tmf quickbar shows or hides it."))
             c:Done()
         end)
     end,

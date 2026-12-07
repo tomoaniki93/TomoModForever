@@ -62,6 +62,8 @@ CHANGELOG = {
         highlights = {
             L["wn_201_lootroll"],
             L["wn_201_restock"],
+            L["wn_201_huntfeats"],
+            L["wn_201_quickbar"],
             L["wn_201_group"],
             L["wn_201_keys"],
             L["wn_201_codex"],

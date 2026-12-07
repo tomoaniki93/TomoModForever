@@ -16,6 +16,9 @@ TomoMod_RegisterLocale("enUS", {
     ["wn_201_combat"] = "Fixed - In combat, opening a quest from the TMF tracker, its arrow, and placing or clearing a TMF waypoint (codex, Keys tab, map markers) no longer cause an action blocked error on the world map: they are done as soon as the fight ends, with one line in the chat. The codex's zone map does not open in combat.",
     ["wn_201_rollfix"] = "Fixed - Loot rolls: the game's own Need / Greed window no longer shows up next to the TMF bars, whichever way the game opens it. It only stays for a ninth roll at once.",
     ["wn_201_restockfix"] = "Fixed - Restock: no more Lua error at a reagent merchant when the panel offered items the game had not loaded yet (seeds, berries). The same fix covers the loot rolls, the hunter kit, the bestiary and the DoT tracker.",
+    ["wn_201_huntfeats"] = "New - Hunting ranks and feats: with the bestiary, each character earns a lifelong hunting rank from its total of monsters killed, twelve ranks from Novice hunter (250) to Eternal hunter (100,000), shown with an emblem in its own window, in your tooltip and in that of TMF players who share theirs. Feats with points as on retail: general, by creature type (beasts, humanoids, undead, demons, dragonkin, elementals, giants, mechanicals), elites and rares, dungeons. A notification for each one. /codex feats or the Feats button of the Bestiary tab.",
+    ["mod_quickBar"] = "TMF quick bar",
+    ["wn_201_quickbar"] = "New - TMF quick bar: a small bar like the micro menu with buttons drawn for TMF: settings (right click: edit mode), dungeon codex (right click: bestiary), hunting feats and games. Placed in the edit mode, as a row or a column, with an option to show it only on mouseover. Page Comfort, Quick bar; /tmf quickbar shows or hides it.",
 })
 
 TomoMod_RegisterLocale("frFR", {
@@ -31,6 +34,9 @@ TomoMod_RegisterLocale("frFR", {
     ["wn_201_combat"] = "Corrigé - En combat, ouvrir une quête depuis le suivi TMF, sa flèche, et poser ou effacer un point de route TMF (codex, onglet Clés, repères de carte) ne provoquent plus d'erreur d'action bloquée sur la carte du monde : c'est fait dès la fin du combat, avec une ligne dans le chat. La carte de zone du codex ne s'ouvre pas en combat.",
     ["wn_201_rollfix"] = "Corrigé - Tirages de butin : la fenêtre Besoin / Cupidité du jeu n'apparaît plus à côté des barres TMF, quelle que soit la façon dont le jeu l'ouvre. Elle ne reste que pour un neuvième tirage simultané.",
     ["wn_201_restockfix"] = "Corrigé - Réassort : plus d'erreur Lua chez un marchand de composants quand le panneau proposait des objets que le jeu n'avait pas encore chargés (graines, baies). La même correction couvre les tirages de butin, le kit du chasseur, le bestiaire et le suivi des DoT.",
+    ["wn_201_huntfeats"] = "Nouveau - Rangs et hauts faits de chasse : avec le bestiaire, chaque personnage gagne un rang de chasse à vie selon son total de monstres tués, douze rangs de Chasseur novice (250) à Chasseur éternel (100 000), montré avec un emblème dans sa propre fenêtre, dans ton infobulle et dans celle des joueurs avec TMF qui partagent le leur. Des hauts faits à points comme sur retail : général, par type de créature (bêtes, humanoïdes, morts-vivants, démons, draconiens, élémentaires, géants, machines), élites et raretés, donjons. Une notification pour chacun. /codex hautsfaits ou le bouton Hauts faits de l'onglet Bestiaire.",
+    ["mod_quickBar"] = "Barre rapide TMF",
+    ["wn_201_quickbar"] = "Nouveau - Barre rapide TMF : une petite barre comme le micro menu, avec des boutons dessinés pour TMF : réglages (clic droit : mode édition), codex des donjons (clic droit : bestiaire), hauts faits de chasse et jeux. Elle se place en mode édition, en ligne ou en colonne, avec une option pour ne l'afficher qu'au survol de la souris. Page Confort, Barre rapide ; /tmf barre l'affiche ou la masque.",
 })
 
 TomoMod_RegisterLocale("deDE", {
@@ -46,6 +52,9 @@ TomoMod_RegisterLocale("deDE", {
     ["wn_201_combat"] = "Behoben - Im Kampf verursachen das Öffnen einer Quest aus dem TMF-Tracker, ihr Pfeil sowie das Setzen oder Löschen eines TMF-Wegpunkts (Kodex, Reiter Schlüssel, Kartenmarkierungen) keinen Fehler wegen blockierter Aktion auf der Weltkarte mehr: Es wird gleich nach dem Kampf erledigt, mit einer Zeile im Chat. Die Zonenkarte des Kodex öffnet sich nicht im Kampf.",
     ["wn_201_rollfix"] = "Behoben - Beutewürfe: Das Bedarf / Gier Fenster des Spiels erscheint nicht mehr neben den TMF-Leisten, egal wie das Spiel es öffnet. Es bleibt nur für einen neunten gleichzeitigen Wurf.",
     ["wn_201_restockfix"] = "Behoben - Nachkauf: kein Lua-Fehler mehr bei einem Reagenzienhändler, wenn das Fenster Gegenstände vorschlug, die das Spiel noch nicht geladen hatte (Samen, Beeren). Dieselbe Korrektur gilt für Beutewürfe, Jägerausrüstung, Bestiarium und DoT-Tracker.",
+    ["wn_201_huntfeats"] = "Neu - Jagdränge und Erfolge: Mit dem Bestiarium verdient jeder Charakter einen lebenslangen Jagdrang nach seiner Gesamtzahl getöteter Monster, zwölf Ränge vom Jagdneuling (250) bis zum Ewigen Jäger (100.000), mit einem Emblem in einem eigenen Fenster, in deinem Tooltip und in dem der TMF-Spieler, die ihren teilen. Erfolge mit Punkten wie auf Retail: Allgemein, nach Kreaturentyp (Wildtiere, Humanoide, Untote, Dämonen, Drachkin, Elementare, Riesen, Mechanische), Elite und Seltene, Dungeons. Eine Benachrichtigung für jeden. /codex feats oder der Knopf Erfolge im Reiter Bestiarium.",
+    ["mod_quickBar"] = "TMF-Schnellleiste",
+    ["wn_201_quickbar"] = "Neu - TMF-Schnellleiste: eine kleine Leiste wie das Mikromenü mit für TMF gezeichneten Knöpfen: Einstellungen (Rechtsklick: Bearbeitungsmodus), Dungeon-Kodex (Rechtsklick: Bestiarium), Jagderfolge und Spiele. Wird im Bearbeitungsmodus platziert, als Zeile oder Spalte, mit einer Option, sie nur bei Mauskontakt zu zeigen. Seite Komfort, Schnellleiste; /tmf quickbar zeigt oder versteckt sie.",
 })
 
 TomoMod_RegisterLocale("esES", {
@@ -61,6 +70,9 @@ TomoMod_RegisterLocale("esES", {
     ["wn_201_combat"] = "Corregido - En combate, abrir una misión desde el seguimiento de TMF, su flecha, y poner o borrar un punto de ruta de TMF (códice, pestaña Llaves, marcadores del mapa) ya no provocan un error de acción bloqueada en el mapa del mundo: se hace en cuanto termina el combate, con una línea en el chat. El mapa de zona del códice no se abre en combate.",
     ["wn_201_rollfix"] = "Corregido - Tiradas de botín: la ventana Necesidad / Codicia del juego ya no aparece junto a las barras de TMF, la abra el juego como la abra. Solo se queda para una novena tirada simultánea.",
     ["wn_201_restockfix"] = "Corregido - Reabastecer: ya no hay error de Lua en un mercader de componentes cuando el panel proponía objetos que el juego aún no había cargado (semillas, bayas). La misma corrección cubre las tiradas de botín, el kit del cazador, el bestiario y el seguimiento de DoT.",
+    ["wn_201_huntfeats"] = "Nuevo - Rangos y logros de caza: con el bestiario, cada personaje gana un rango de caza de por vida según su total de monstruos muertos, doce rangos de Cazador novato (250) a Cazador eterno (100.000), con un emblema en su propia ventana, en tu descripción emergente y en la de los jugadores con TMF que comparten el suyo. Logros con puntos como en retail: general, por tipo de criatura (bestias, humanoides, no-muertos, demonios, dragones, elementales, gigantes, mecánicos), élites y raros, mazmorras. Una notificación para cada uno. /codex feats o el botón Logros de la pestaña Bestiario.",
+    ["mod_quickBar"] = "Barra rápida de TMF",
+    ["wn_201_quickbar"] = "Nuevo - Barra rápida de TMF: una pequeña barra como el micromenú con botones dibujados para TMF: opciones (clic derecho: modo edición), códice de mazmorras (clic derecho: bestiario), logros de caza y juegos. Se coloca en el modo edición, en fila o en columna, con una opción para mostrarla solo al pasar el ratón. Página Comodidad, Barra rápida; /tmf quickbar la muestra u oculta.",
 })
 
 TomoMod_RegisterLocale("itIT", {
@@ -76,6 +88,9 @@ TomoMod_RegisterLocale("itIT", {
     ["wn_201_combat"] = "Corretto - In combattimento, aprire una missione dal tracciamento TMF, la sua freccia, e mettere o cancellare un punto di passaggio TMF (codice, scheda Chiavi, segnalini della mappa) non causano più un errore di azione bloccata sulla mappa del mondo: viene fatto appena finisce il combattimento, con una riga in chat. La mappa di zona del codice non si apre in combattimento.",
     ["wn_201_rollfix"] = "Corretto - Tiri per il bottino: la finestra Necessità / Avidità del gioco non appare più accanto alle barre TMF, comunque il gioco la apra. Resta solo per un nono tiro simultaneo.",
     ["wn_201_restockfix"] = "Corretto - Rifornimento: niente più errore Lua da un mercante di reagenti quando il pannello proponeva oggetti che il gioco non aveva ancora caricato (semi, bacche). La stessa correzione copre i tiri per il bottino, il kit del cacciatore, il bestiario e il tracciamento dei DoT.",
+    ["wn_201_huntfeats"] = "Nuovo - Gradi e imprese di caccia: con il bestiario, ogni personaggio ottiene un grado di caccia a vita secondo il totale di mostri uccisi, dodici gradi da Cacciatore novizio (250) a Cacciatore eterno (100.000), con un emblema in una finestra propria, nel tuo suggerimento e in quello dei giocatori con TMF che condividono il loro. Imprese a punti come su retail: generale, per tipo di creatura (bestie, umanoidi, non morti, demoni, draghi, elementali, giganti, meccanici), élite e rari, spedizioni. Una notifica per ciascuna. /codex feats o il pulsante Imprese della scheda Bestiario.",
+    ["mod_quickBar"] = "Barra rapida TMF",
+    ["wn_201_quickbar"] = "Nuovo - Barra rapida TMF: una piccola barra come il micromenu con pulsanti disegnati per TMF: impostazioni (clic destro: modalità modifica), codice delle spedizioni (clic destro: bestiario), imprese di caccia e giochi. Si posiziona in modalità modifica, in riga o in colonna, con un'opzione per mostrarla solo al passaggio del mouse. Pagina Comfort, Barra rapida; /tmf quickbar la mostra o nasconde.",
 })
 
 TomoMod_RegisterLocale("ptBR", {
@@ -91,6 +106,9 @@ TomoMod_RegisterLocale("ptBR", {
     ["wn_201_combat"] = "Corrigido - Em combate, abrir uma missão pelo rastreador do TMF, a sua seta, e colocar ou apagar um ponto de rota do TMF (códice, aba Chaves, marcadores do mapa) não causam mais um erro de ação bloqueada no mapa do mundo: é feito assim que o combate acaba, com uma linha no chat. O mapa da zona do códice não abre em combate.",
     ["wn_201_rollfix"] = "Corrigido - Rolagens de saque: a janela Necessidade / Ganância do jogo não aparece mais ao lado das barras do TMF, seja como for que o jogo a abra. Ela só fica para uma nona rolagem simultânea.",
     ["wn_201_restockfix"] = "Corrigido - Reabastecer: nada mais de erro de Lua num mercador de reagentes quando o painel oferecia itens que o jogo ainda não tinha carregado (sementes, frutinhas). A mesma correção cobre as rolagens de saque, o kit do caçador, o bestiário e o rastreador de DoT.",
+    ["wn_201_huntfeats"] = "Novo - Patentes e feitos de caça: com o bestiário, cada personagem ganha uma patente de caça vitalícia pelo total de monstros mortos, doze patentes de Caçador novato (250) a Caçador eterno (100.000), com um emblema numa janela própria, na sua dica e na dos jogadores com TMF que compartilham a deles. Feitos com pontos como no retail: geral, por tipo de criatura (feras, humanoides, mortos-vivos, demônios, dracônicos, elementais, gigantes, mecânicos), elites e raros, masmorras. Uma notificação para cada um. /codex feats ou o botão Feitos da aba Bestiário.",
+    ["mod_quickBar"] = "Barra rápida do TMF",
+    ["wn_201_quickbar"] = "Novo - Barra rápida do TMF: uma pequena barra como o micromenu com botões desenhados para o TMF: configurações (clique direito: modo de edição), códice de masmorras (clique direito: bestiário), feitos de caça e jogos. É posicionada no modo de edição, em linha ou coluna, com a opção de aparecer só com o mouse por cima. Página Conforto, Barra rápida; /tmf quickbar mostra ou esconde.",
 })
 
 -- ---------------------------------------------------------------------
@@ -290,4 +308,152 @@ Add("ptBR", {
     ["Not enough money for the rest of the restock."] = "Dinheiro insuficiente para o resto do reabastecimento.",
     ["Spending limit reached (%s): restock stopped."] = "Limite de gasto atingido (%s): reabastecimento interrompido.",
     ["Not in combat."] = "Não em combate.",
+})
+
+-- Hunting ranks and feats (HuntFeats.lua)
+Add("deDE", {
+    ["Hunting feats"] = "Jagderfolge",
+    ["Feats"] = "Erfolge",
+    ["Hunting ranks"] = "Jagdränge",
+    ["General"] = "Allgemein",
+    ["By type"] = "Nach Typ",
+    ["Elites and rares"] = "Elite und Seltene",
+    ["Dungeons"] = "Dungeons",
+    ["Latest earned"] = "Zuletzt erhalten",
+    ["HUNTING RANK"] = "JAGDRANG",
+    ["FEAT"] = "ERFOLG",
+    ["points"] = "Punkte",
+    ["Earned"] = "Erhalten",
+    ["hunting rank"] = "Jagdrang",
+    ["No rank yet"] = "Noch kein Rang",
+    ["Highest rank reached"] = "Höchster Rang erreicht",
+    ["%s / %s for %s"] = "%s / %s für %s",
+    ["Kill %s monsters."] = "Töte %s Monster.",
+    ["Rank %s of %d  -  %s monsters killed  -  %d / %d points"] = "Rang %s von %d  -  %s Monster getötet  -  %d / %d Punkte",
+    ["no hunting rank yet"] = "noch kein Jagdrang",
+})
+Add("esES", {
+    ["Hunting feats"] = "Logros de caza",
+    ["Feats"] = "Logros",
+    ["Hunting ranks"] = "Rangos de caza",
+    ["General"] = "General",
+    ["By type"] = "Por tipo",
+    ["Elites and rares"] = "Élites y raros",
+    ["Dungeons"] = "Mazmorras",
+    ["Latest earned"] = "Últimos obtenidos",
+    ["HUNTING RANK"] = "RANGO DE CAZA",
+    ["FEAT"] = "LOGRO",
+    ["points"] = "puntos",
+    ["Earned"] = "Obtenido",
+    ["hunting rank"] = "rango de caza",
+    ["No rank yet"] = "Aún sin rango",
+    ["Highest rank reached"] = "Rango más alto alcanzado",
+    ["%s / %s for %s"] = "%s / %s para %s",
+    ["Kill %s monsters."] = "Mata %s monstruos.",
+    ["Rank %s of %d  -  %s monsters killed  -  %d / %d points"] = "Rango %s de %d  -  %s monstruos muertos  -  %d / %d puntos",
+    ["no hunting rank yet"] = "aún sin rango de caza",
+})
+Add("itIT", {
+    ["Hunting feats"] = "Imprese di caccia",
+    ["Feats"] = "Imprese",
+    ["Hunting ranks"] = "Gradi di caccia",
+    ["General"] = "Generale",
+    ["By type"] = "Per tipo",
+    ["Elites and rares"] = "Élite e rari",
+    ["Dungeons"] = "Spedizioni",
+    ["Latest earned"] = "Ultime ottenute",
+    ["HUNTING RANK"] = "GRADO DI CACCIA",
+    ["FEAT"] = "IMPRESA",
+    ["points"] = "punti",
+    ["Earned"] = "Ottenuta",
+    ["hunting rank"] = "grado di caccia",
+    ["No rank yet"] = "Ancora nessun grado",
+    ["Highest rank reached"] = "Grado più alto raggiunto",
+    ["%s / %s for %s"] = "%s / %s per %s",
+    ["Kill %s monsters."] = "Uccidi %s mostri.",
+    ["Rank %s of %d  -  %s monsters killed  -  %d / %d points"] = "Grado %s di %d  -  %s mostri uccisi  -  %d / %d punti",
+    ["no hunting rank yet"] = "ancora nessun grado di caccia",
+})
+Add("ptBR", {
+    ["Hunting feats"] = "Feitos de caça",
+    ["Feats"] = "Feitos",
+    ["Hunting ranks"] = "Patentes de caça",
+    ["General"] = "Geral",
+    ["By type"] = "Por tipo",
+    ["Elites and rares"] = "Elites e raros",
+    ["Dungeons"] = "Masmorras",
+    ["Latest earned"] = "Últimos obtidos",
+    ["HUNTING RANK"] = "PATENTE DE CAÇA",
+    ["FEAT"] = "FEITO",
+    ["points"] = "pontos",
+    ["Earned"] = "Obtido",
+    ["hunting rank"] = "patente de caça",
+    ["No rank yet"] = "Ainda sem patente",
+    ["Highest rank reached"] = "Patente mais alta alcançada",
+    ["%s / %s for %s"] = "%s / %s para %s",
+    ["Kill %s monsters."] = "Mate %s monstros.",
+    ["Rank %s of %d  -  %s monsters killed  -  %d / %d points"] = "Patente %s de %d  -  %s monstros mortos  -  %d / %d pontos",
+    ["no hunting rank yet"] = "ainda sem patente de caça",
+})
+
+-- Quick bar (QuickBar.lua)
+Add("deDE", {
+    ["TMF settings"] = "TMF-Einstellungen",
+    ["Dungeon codex"] = "Dungeon-Kodex",
+    ["TMF games"] = "TMF-Spiele",
+    ["Left click"] = "Linksklick",
+    ["Right click"] = "Rechtsklick",
+    ["Click"] = "Klick",
+    ["open the settings"] = "Einstellungen öffnen",
+    ["edit mode"] = "Bearbeitungsmodus",
+    ["open the codex"] = "Kodex öffnen",
+    ["bestiary"] = "Bestiarium",
+    ["ranks and feats"] = "Ränge und Erfolge",
+    ["Quick bar"] = "Schnellleiste",
+    ["TMF quick bar"] = "TMF-Schnellleiste",
+})
+Add("esES", {
+    ["TMF settings"] = "Opciones de TMF",
+    ["Dungeon codex"] = "Códice de mazmorras",
+    ["TMF games"] = "Juegos de TMF",
+    ["Left click"] = "Clic izquierdo",
+    ["Right click"] = "Clic derecho",
+    ["Click"] = "Clic",
+    ["open the settings"] = "abrir las opciones",
+    ["edit mode"] = "modo edición",
+    ["open the codex"] = "abrir el códice",
+    ["bestiary"] = "bestiario",
+    ["ranks and feats"] = "rangos y logros",
+    ["Quick bar"] = "Barra rápida",
+    ["TMF quick bar"] = "Barra rápida de TMF",
+})
+Add("itIT", {
+    ["TMF settings"] = "Impostazioni TMF",
+    ["Dungeon codex"] = "Codice delle spedizioni",
+    ["TMF games"] = "Giochi TMF",
+    ["Left click"] = "Clic sinistro",
+    ["Right click"] = "Clic destro",
+    ["Click"] = "Clic",
+    ["open the settings"] = "apri le impostazioni",
+    ["edit mode"] = "modalità modifica",
+    ["open the codex"] = "apri il codice",
+    ["bestiary"] = "bestiario",
+    ["ranks and feats"] = "gradi e imprese",
+    ["Quick bar"] = "Barra rapida",
+    ["TMF quick bar"] = "Barra rapida TMF",
+})
+Add("ptBR", {
+    ["TMF settings"] = "Configurações do TMF",
+    ["Dungeon codex"] = "Códice de masmorras",
+    ["TMF games"] = "Jogos do TMF",
+    ["Left click"] = "Clique esquerdo",
+    ["Right click"] = "Clique direito",
+    ["Click"] = "Clique",
+    ["open the settings"] = "abrir as configurações",
+    ["edit mode"] = "modo de edição",
+    ["open the codex"] = "abrir o códice",
+    ["bestiary"] = "bestiário",
+    ["ranks and feats"] = "patentes e feitos",
+    ["Quick bar"] = "Barra rápida",
+    ["TMF quick bar"] = "Barra rápida do TMF",
 })

@@ -2160,7 +2160,13 @@ local function BuildBestiaryPanel(det)
     local foot = Rule(p, nil, BRONZE, 0.40)
     foot:SetPoint("BOTTOMLEFT", 0, BFOOT_H - 8); foot:SetPoint("BOTTOMRIGHT", 0, BFOOT_H - 8)
     p.ranks = FS(p, FONT, 10, DIM)
-    p.ranks:SetPoint("BOTTOMLEFT", 0, 2); p.ranks:SetWidth(DW); p.ranks:SetWordWrap(false)
+    p.ranks:SetPoint("BOTTOMLEFT", 0, 2); p.ranks:SetWidth(DW - 128); p.ranks:SetWordWrap(false)
+    -- [2.0.1] the hunting ranks and feats (HuntFeats.lua)
+    p.feats = Flat(p, 120, 22, T("Hauts faits", "Feats"), function()
+        local HF = TomoMod_HuntFeats
+        if HF and HF.Open then HF.Open() end
+    end, "primary", "chevron_r", true)
+    p.feats:SetPoint("BOTTOMRIGHT", 0, -2)
     return p
 end
 
@@ -2196,6 +2202,13 @@ ShowBestiary = function(d)
         local tags = { string.format(T("Élites %d", "Elites %d"), t.elites), string.format(T("Rares %d", "Rares %d"), t.rares),
                        string.format(T("Boss %d", "Bosses %d"), t.bosses) }
         if t.first then tags[#tags + 1] = string.format(T("depuis le %s", "since %s"), BeastDate(t.first)) end
+        -- [2.0.1] hunting rank of the character played
+        local HF = TomoMod_HuntFeats
+        if HF and HF.Enabled and HF.Enabled() then
+            local idx, rank = HF.MyRank()
+            if rank then tags[#tags + 1] = "|cffc9a252" .. (IS_FR and rank.fr or rank.en) .. "|r" end
+            if idx == 0 then tags[#tags + 1] = T("pas encore de rang de chasse", "no hunting rank yet") end
+        end
         det.tags:SetText(table.concat(tags, "  -  "))
     else
         det.sub:SetText(string.format(T("%d monstres tués  -  %d espèces", "%d monsters killed  -  %d species"), d.n, d.species))
@@ -3268,6 +3281,10 @@ local function Slash(msg)
         if M then M.Open(arg ~= "" and arg or nil) end
     elseif cmd == "compare" then
         DC.Compare()
+    elseif cmd == "hautsfaits" or cmd == "feats" or cmd == "hf" then
+        -- [2.0.1] /codex hautsfaits [test]
+        local HF = TomoMod_HuntFeats
+        if HF then if arg == "test" then HF.Test() else HF.Toggle() end end
     elseif cmd == "bestiaire" or cmd == "bestiary" then
         -- [1.4.5] /codex bestiaire [debug | reset]
         local B = TomoMod_Bestiary
@@ -3297,7 +3314,7 @@ local function Slash(msg)
             end
         end
     else
-        print(PREFIX .. "/codex  |  /codex bestiaire  |  /codex cles  |  /codex carte  |  /codex here  |  /codex set <key>  |  /codex reset <key>  |  /codex missing  |  /codex keys  |  /codex compare")
+        print(PREFIX .. "/codex  |  /codex bestiaire  |  /codex hautsfaits  |  /codex cles  |  /codex carte  |  /codex here  |  /codex set <key>  |  /codex reset <key>  |  /codex missing  |  /codex keys  |  /codex compare")
     end
 end
 

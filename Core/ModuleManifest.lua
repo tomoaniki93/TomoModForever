@@ -506,6 +506,14 @@ R.Define{
 }
 
 R.Define{
+    key = "quickBar", label = "mod_quickBar", group = "qol",
+    enabledPath = "quickBar.enabled",
+    anchors = { { id = "quickBar", path = "quickBar.position", shape = "point_relativePoint", label = "mod_quickBar" } },
+    global = "TomoMod_QuickBar", applyMode = "gate", apply = "ApplySettings",
+    combatSafe = true,
+}
+
+R.Define{
     key = "restock", label = "mod_restock", group = "qol",
     enabledPath = "restock.enabled",
     global = "TomoMod_Restock", applyMode = "gate", apply = "ApplySettings",
