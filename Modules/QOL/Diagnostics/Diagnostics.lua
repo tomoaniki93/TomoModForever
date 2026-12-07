@@ -96,6 +96,7 @@ local EXCLUDED_GLOBAL_KEYS = {
     "SPELL_FAILED_STUNNED", "SPELL_FAILED_SILENCED",
     "SPELL_FAILED_PACIFIED", "SPELL_FAILED_CHARMED",
     "SPELL_FAILED_FLEEING", "SPELL_FAILED_CONFUSED",
+    "SPELL_FAILED_ONLY_STEALTHED",
     "ERR_SPELL_FAILED_SHAPESHIFT_FORM_S",
     -- Immune / absorb
     "SPELL_FAILED_IMMUNE", "SPELL_FAILED_DAMAGE_IMMUNE",
@@ -430,7 +431,8 @@ local function BuildExclusionSet()
         "can't use that item",                -- EN
         "aucun emplacement d'.-quipement",    -- FR "Aucun emplacement d'equipement disponible pour cet objet."
         "no equipment slot",                  -- EN
-        "aussi pr.-s d'une cr.-ature",        -- FR camp: "...placer un element aussi pres d'une creature ou d'un objet."
+        -- "d.-une": the client sends a typographic apostrophe (U+2019, 3 bytes) as well as "'" (report, session 281).
+        "aussi pr.-s d.-une cr.-ature",       -- FR camp: "...placer un element aussi pres d'une creature ou d'un objet."
         "too close to a creature", "too close to an object", -- EN
         "plus de place pour d'autres fonctionnalit", -- FR camp: "Il n'y a plus de place pour d'autres fonctionnalites dans ce camp."
         "no more room", "no room for more",   -- EN
@@ -443,6 +445,13 @@ local function BuildExclusionSet()
         "quand vous nagez", "while swimming",
         "sort plus puissant est d.-j.- actif", "more powerful spell is already active",
         "en vous d.-pla.-ant", "while moving",
+        -- Report session 281 (2026-12-07): stealth-only ability (druid Prowl, rogue Stealth).
+        "en mode camouflage",                 -- FR "Vous devez etre en mode Camouflage."
+        "in stealth mode", "must be stealthed", -- EN
+        "im verstohlenheitsmodus", "getarnt sein", -- DE
+        "en modo sigilo",                     -- ES
+        "in modalit.- furtiv",                -- IT
+        "em modo furtivo",                    -- PT
     }
     for _, kw in ipairs(keywords) do
         EXCLUDED_UI_PATTERNS[#EXCLUDED_UI_PATTERNS + 1] = kw

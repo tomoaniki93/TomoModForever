@@ -707,13 +707,13 @@ local function Refresh()
     end
     win.empty:SetShown(#entries == 0)
     local maxOff = math.max(0, #entries - VISIBLE)
-    win.scroll:SetShown(maxOff > 0)
+    win.track:SetShown(maxOff > 0)
     if maxOff > 0 then
-        local h = win.list:GetHeight() or 1
+        local h = win.track:GetHeight() or 1
         local th = math.max(18, h * VISIBLE / #entries)
-        win.scroll:SetHeight(th)
-        win.scroll:ClearAllPoints()
-        win.scroll:SetPoint("TOPRIGHT", win.list, "TOPRIGHT", 0, -(h - th) * offset / maxOff)
+        win.thumb:SetHeight(th)
+        win.thumb:ClearAllPoints()
+        win.thumb:SetPoint("TOPRIGHT", win.track, "TOPRIGHT", 0, -(h - th) * offset / maxOff)
     end
 end
 RefreshWindow = Refresh
@@ -815,7 +815,65 @@ local function CreateWindow()
     win.list = list
     VISIBLE = math.max(1, math.floor((H - BAR_H - HEAD_H - 24) / ROW_H))
     for i = 1, VISIBLE do rows[i] = Row(list, i) end
-    win.scroll = Tex(list, "OVERLAY"); win.scroll:SetWidth(3); Paint(win.scroll, GOLD, 0.6)
+    -- Scrollbar: a track (click to jump) and a thumb (drag with the mouse).
+    local track = CreateFrame("Frame", nil, list)
+    track:SetPoint("TOPRIGHT"); track:SetPoint("BOTTOMRIGHT"); track:SetWidth(10)
+    track:EnableMouse(true)
+    local rail = Tex(track, "BACKGROUND"); rail:SetPoint("TOPRIGHT"); rail:SetPoint("BOTTOMRIGHT"); rail:SetWidth(3)
+    Paint(rail, { 0, 0, 0 }, 0.35)
+    local thumb = CreateFrame("Button", nil, track)
+    thumb:SetWidth(10)
+    thumb.tex = Tex(thumb, "OVERLAY"); thumb.tex:SetPoint("TOPRIGHT"); thumb.tex:SetPoint("BOTTOMRIGHT"); thumb.tex:SetWidth(3)
+    Paint(thumb.tex, GOLD, 0.6)
+    win.track, win.thumb = track, thumb
+
+    -- grab: distance between the thumb's top and the cursor when the drag began.
+    local function DragTo(grab)
+        local maxOff = math.max(0, #entries - VISIBLE)
+        if maxOff == 0 then return end
+        local _, cy = GetCursorPosition()
+        cy = cy / track:GetEffectiveScale()
+        local room = math.max(1, track:GetHeight() - thumb:GetHeight())
+        local pos = (track:GetTop() or 0) - cy - grab
+        local new = math.max(0, math.min(maxOff, math.floor(pos / room * maxOff + 0.5)))
+        if new ~= offset then offset = new; Refresh() end
+    end
+    local function StopDrag()
+        thumb:SetScript("OnUpdate", nil)
+        thumb.dragging = nil
+        thumb.tex:SetWidth(thumb:IsMouseOver() and 5 or 3)
+        Paint(thumb.tex, GOLD, thumb:IsMouseOver() and 0.9 or 0.6)
+    end
+    local function StartDrag(grab)
+        thumb.dragging = true
+        thumb.tex:SetWidth(5); Paint(thumb.tex, YELLOW, 0.95)
+        thumb:SetScript("OnUpdate", function()
+            if not IsMouseButtonDown("LeftButton") then StopDrag() return end
+            DragTo(grab)
+        end)
+    end
+    thumb:SetScript("OnMouseDown", function(self, button)
+        if button ~= "LeftButton" then return end
+        local _, cy = GetCursorPosition()
+        StartDrag((self:GetTop() or 0) - cy / self:GetEffectiveScale())
+    end)
+    thumb:SetScript("OnMouseUp", StopDrag)
+    thumb:SetScript("OnHide", StopDrag)
+    thumb:SetScript("OnEnter", function(self)
+        if self.dragging then return end
+        self.tex:SetWidth(5); Paint(self.tex, GOLD, 0.9)
+    end)
+    thumb:SetScript("OnLeave", function(self)
+        if self.dragging then return end
+        self.tex:SetWidth(3); Paint(self.tex, GOLD, 0.6)
+    end)
+    -- Click on the track: centre the thumb under the cursor, and keep dragging.
+    track:SetScript("OnMouseDown", function(_, button)
+        if button ~= "LeftButton" then return end
+        local grab = thumb:GetHeight() / 2
+        DragTo(grab)
+        StartDrag(grab)
+    end)
     win.empty = FS(list, FONT, 11, DIM)
     win.empty:SetPoint("TOPLEFT", 6, -8); win.empty:SetWidth(W - SIDE_W - 50); win.empty:SetWordWrap(true)
     win.empty:SetText(T("Aucun haut fait obtenu pour l'instant : ils arrivent avec ta chasse.", "No feat earned yet: they come with your hunting."))
