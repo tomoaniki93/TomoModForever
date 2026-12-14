@@ -226,16 +226,68 @@ function H.StartVisibilityWatcher()
     end)
 end
 
+-- [2.0.1] A hidden viewer's icons caught the mouse. Only the viewer itself
+-- lost its mouse input; its icons (children, with tooltips) kept theirs,
+-- transparent with the viewer. They sit in the middle of the screen and
+-- appear in combat: the middle of the screen could not be clicked while
+-- nothing showed (report: in combat, in dungeons). The icons of a hidden
+-- viewer now lose their mouse input too, given back as it was when shown
+-- again, and again after each of the viewer's layouts (new icons appear
+-- in combat). Mouse input is not protected: allowed in combat.
+local mouseSaved = setmetatable({}, { __mode = "k" })   -- [icon] = { click, motion }
+local layoutHooked = {}
+
+local function SetIconsMouse(viewer, hidden)
+    if not viewer.GetChildren then return end
+    for _, child in ipairs({ viewer:GetChildren() }) do
+        if child.EnableMouse then
+            if hidden then
+                if not mouseSaved[child] then
+                    local click = child.IsMouseClickEnabled and child:IsMouseClickEnabled()
+                    local motion = child.IsMouseMotionEnabled and child:IsMouseMotionEnabled()
+                    if click == nil then click = child.IsMouseEnabled and child:IsMouseEnabled() or false end
+                    if motion == nil then motion = click end
+                    mouseSaved[child] = { click, motion }
+                end
+                child:EnableMouse(false)
+            elseif mouseSaved[child] then
+                local s = mouseSaved[child]
+                mouseSaved[child] = nil
+                if child.SetMouseClickEnabled and child.SetMouseMotionEnabled then
+                    child:SetMouseClickEnabled(s[1] and true or false)
+                    child:SetMouseMotionEnabled(s[2] and true or false)
+                else
+                    child:EnableMouse(s[1] or s[2])
+                end
+            end
+        end
+    end
+end
+
+local function HookViewerLayout(def, viewer)
+    if layoutHooked[def.frameName] then return end
+    layoutHooked[def.frameName] = true
+    local function Reapply(self)
+        if H.IsViewerHidden(def.key) then SetIconsMouse(self, true) end
+    end
+    for _, method in ipairs({ "RefreshLayout", "Layout", "RefreshData" }) do
+        if type(viewer[method]) == "function" then hooksecurefunc(viewer, method, Reapply) end
+    end
+    if viewer.HookScript then viewer:HookScript("OnShow", Reapply) end
+end
+
 function H.ApplyViewerVisibility()
     for _, def in ipairs(VIEWER_DEFS) do
         local hidden = H.IsViewerHidden(def.key)
         local viewer = _G[def.frameName]
         if viewer then
             HookViewerAlpha(def)
+            HookViewerLayout(def, viewer)
             applyingAlpha = true
             viewer:SetAlpha(hidden and 0 or 1)
             applyingAlpha = false
             if viewer.EnableMouse then viewer:EnableMouse(not hidden) end
+            SetIconsMouse(viewer, hidden)
         end
         -- Un viewer masqué n'a plus de repère à déplacer : on retire aussi son
         -- holder du mode placement, sinon il resterait dans l'Edit Mode

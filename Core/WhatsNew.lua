@@ -58,6 +58,16 @@ local PANEL_H = 540
 local CHANGELOG
 CHANGELOG = {
     {
+        version = "2.0.2",
+        highlights = {
+            L["wn_202_map"],
+            L["wn_202_cdm"],
+            L["wn_202_totem"],
+            L["wn_202_huntfeats"],
+            L["wn_202_diag"],
+        },
+    },
+    {
         version = "2.0.1",
         highlights = {
             L["wn_201_lootroll"],

@@ -371,7 +371,11 @@ TS.Push = Push
 -- ---------------------------------------------------------------------
 -- Sources
 -- ---------------------------------------------------------------------
+-- [2.0.1] Opened from TMF code in combat, the quest log refreshes the map's
+-- quest pins tainted and their SetPassThroughButtons() is blocked
+-- (ADDON_ACTION_BLOCKED). Not in combat.
 local function OpenQuestLog()
+    if InCombatLockdown and InCombatLockdown() then return end
     if ToggleQuestLog then ToggleQuestLog() end
 end
 

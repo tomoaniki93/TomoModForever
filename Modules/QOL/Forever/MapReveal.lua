@@ -72,7 +72,12 @@ local function TileSize(map, mapID)
     if not ok or type(layers) ~= "table" then return DEFAULT_TILE, DEFAULT_TILE end
     local index = 1
     local canvas = map.GetCanvasContainer and map:GetCanvasContainer()
-    if canvas and canvas.GetCurrentLayerIndex then index = canvas:GetCurrentLayerIndex() or 1 end
+    -- [2.0.2] Before the map's first show the scroll container has no layer
+    -- data yet and GetCurrentLayerIndex errors (ipairs on nil).
+    if canvas and canvas.GetCurrentLayerIndex then
+        local okIndex, i = pcall(canvas.GetCurrentLayerIndex, canvas)
+        if okIndex and type(i) == "number" then index = i end
+    end
     local layer = layers[index] or layers[1]
     if not layer then return DEFAULT_TILE, DEFAULT_TILE end
     return layer.tileWidth or DEFAULT_TILE, layer.tileHeight or DEFAULT_TILE
@@ -151,21 +156,32 @@ local function HookPin(pin)
     if not pin or pins[pin] or not pin.RefreshOverlays then return end
     Store(pin)
     hooksecurefunc(pin, "RefreshOverlays", SafeDraw)
+    -- Found after the game drew it: draw once now, the hook does the rest.
+    -- [2.0.2] Only on a shown map: at login (MR.Initialize) the pin exists but
+    -- the map has never been laid out; its first OnShow scan draws it.
+    local map = pin.GetMap and pin:GetMap()
+    if map and map.IsShown and map:IsShown() then SafeDraw(pin) end
 end
 
+local function ScanPins(map)
+    for pin in map:EnumeratePinsByTemplate("MapExplorationPinTemplate") do HookPin(pin) end
+end
+
+-- [2.0.1] No hook on the map's AcquirePin any more: it put TMF code inside
+-- every pin the game acquires, the quest pins included, and those pins'
+-- SetPassThroughButtons() was blocked in combat (ADDON_ACTION_BLOCKED,
+-- reports with "[C]: in function 'AcquirePin'" in the stack). The
+-- exploration pin is now looked for from outside, once the map is done:
+-- after its OnShow and after a map change.
 local mapHooked = false
 local function HookMap()
     local map = _G.WorldMapFrame
     if not (map and map.EnumeratePinsByTemplate) then return false end
-    for pin in map:EnumeratePinsByTemplate("MapExplorationPinTemplate") do HookPin(pin) end
-    -- The pin is created the first time the map opens.
-    if not mapHooked and map.AcquirePin then
+    ScanPins(map)
+    if not mapHooked then
         mapHooked = true
-        hooksecurefunc(map, "AcquirePin", function(self, template)
-            if template == "MapExplorationPinTemplate" then
-                for pin in self:EnumeratePinsByTemplate("MapExplorationPinTemplate") do HookPin(pin) end
-            end
-        end)
+        if map.HookScript then map:HookScript("OnShow", ScanPins) end
+        if map.OnMapChanged then hooksecurefunc(map, "OnMapChanged", ScanPins) end
     end
     return true
 end

@@ -1,5 +1,40 @@
 ## ####################################
 
+## CHANGELOG 2.0.2
+
+Fixes from players' diagnostics reports, plus two small changes made after 2.0.1 was packaged.
+
+#### World map: action blocked in combat
+
+- **Fixed** - `ADDON_ACTION_BLOCKED` on `Button:SetPassThroughButtons()` (the world map's quest pins) still showed up in combat after the 2.0.1 fix, 14 to 24 times per map refresh (one per quest pin). Two more sources:
+  - `Modules/QOL/Forever/MapReveal.lua` no longer hooks the map's `AcquirePin` (`hooksecurefunc(WorldMapFrame, "AcquirePin")`). The hook put TMF code inside every pin the game acquired, quest pins included: it was the `[C]: in function 'AcquirePin'` line of every report. The exploration pin is now found from outside, after the map's `OnShow` and `OnMapChanged` (`ScanPins`), and drawn once when found; its `RefreshOverlays` hook does the rest as before.
+  - `Modules/QOL/Forever/Toasts.lua`: clicking the "quest complete" toast called `ToggleQuestLog()` from TMF code, combat or not. It now does nothing in combat.
+  - Follow-up: drawing the exploration pin as soon as it is found ran at login too, before the map had ever been shown, and the map's scroll container errored (`MapCanvas_ScrollContainerMixin.lua:520: bad argument #1 to 'ipairs'`, caught and reported once). The pin is now drawn at once only on a shown map (otherwise its `RefreshOverlays` hook draws it on the first show), and the tile size lookup no longer fails when the map has no layer data yet.
+- **Note** - The `Diagnostics.lua` line at the top of those stacks is the diagnostics module recording the block, not its cause.
+
+#### Cooldown Manager: invisible icons caught clicks
+
+- **Fixed** - In combat, mostly in dungeons, the middle of the screen could not be clicked while nothing showed there. A Cooldown Manager bar hidden in TMF's options (`cooldownManager.hiddenViewers`) had its Blizzard viewer set to alpha 0 and its mouse input turned off, but its icons (children with tooltips) kept theirs. In combat the game laid them out under the character, invisible and catching clicks. `Modules/QOL/CooldownManager/CDMHolders.lua` now turns off the icons' mouse input too (`SetIconsMouse`), again after each of the viewer's layouts (`RefreshLayout`, `Layout`, `RefreshData`, `OnShow`), since new icons appear in combat. Their own state (click, motion) is saved and given back when the bar is shown again. Mouse input is not protected: this works in combat.
+
+#### Totem bar
+
+- **Fixed** - `TotemBar.lua:102: attempt to perform boolean test on local 'have' (a secret boolean value, while execution tainted by 'TomoModForever')`. When `GetTotemInfo` returns secret values, nothing is tested any more (`UpdateSecret`): the icon and the cooldown take the values as they are (no totem: no texture, empty sweep) and the button's alpha comes from `SetAlphaFromBoolean`.
+- **Changed** - The bar stays shaman only: besides `TB.Initialize`, its updates (`UpdateAll`) now check the class too.
+
+#### Hunting feats
+
+- **Changed** - `Modules/QOL/Forever/HuntFeats.lua`: the feats list has a real scroll bar. Drag the thumb, or click the track to jump there and keep dragging; the thumb widens on hover. Before, it was only a position mark.
+
+#### Diagnostics
+
+- **Changed** - More game messages that are not errors are left out of the reports: `SPELL_FAILED_ONLY_STEALTHED` and "you must be in stealth mode" in six languages (druid Prowl, rogue Stealth). The French campfire message "aussi près d'une créature" is now matched with the typographic apostrophe the client sends too.
+
+#### Version
+
+- **Changed** - Version 2.0.2 in both TOC files; What's new entry for 2.0.2 (`wn_202_*`) in six languages (`Locales\Locale_202.lua`).
+
+## ####################################
+
 ## CHANGELOG 2.0.1
 
 Four additions whose ideas come from OneForAll (Smoergi). None of its code or data files are used: everything below is written for TMF, on TMF's own data (DungeonQuestPlaces.lua, DungeonQuestData.lua) and on Wowhead Forever / foreverchanges.pro for the facts.

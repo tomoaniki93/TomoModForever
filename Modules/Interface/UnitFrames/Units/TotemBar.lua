@@ -95,10 +95,32 @@ end
 -- ---------------------------------------------------------------------
 -- Buttons
 -- ---------------------------------------------------------------------
+-- [2.0.1] GetTotemInfo can return secret values (slot 2,
+-- "attempt to perform boolean test on local 'have' (a secret boolean
+-- value)"). Nothing secret is tested then: the icon and the cooldown take
+-- the values as they are (no totem: no texture, empty sweep), the empty
+-- spot stays under the icon, and the button's alpha comes from the secret
+-- boolean itself.
+local function UpdateSecret(b, have, start, duration, icon, emptyAlpha)
+    b.icon:SetTexture(icon)
+    b.icon:Show()
+    b.empty:Show()
+    pcall(b.cd.SetCooldown, b.cd, start, duration)
+    b.cd:Show()
+    b.active = true   -- time left and tooltip guard their own secrets
+    if not (b.SetAlphaFromBoolean and pcall(b.SetAlphaFromBoolean, b, have, 1, emptyAlpha)) then
+        b:SetAlpha(1)
+    end
+end
+
 local function UpdateButton(b)
     local slot = b.slot
     local have, _, start, duration, icon = GetTotemInfo(slot)
     local db = DB()
+    if IsSecret(have) or IsSecret(icon) or IsSecret(duration) or IsSecret(start) then
+        UpdateSecret(b, have, start, duration, icon, (db.showEmpty or unlocked) and 0.45 or 0)
+        return
+    end
     if have and icon and duration and not IsSecret(duration) and duration > 0 then
         b.icon:SetTexture(icon)
         b.icon:Show()
@@ -120,7 +142,8 @@ local function UpdateButton(b)
 end
 
 local function UpdateAll()
-    if not bar then return end
+    -- Shamans only: no other class ever reads its totems here.
+    if not bar or not IsShaman() then return end
     for _, b in ipairs(buttons) do UpdateButton(b) end
 end
 
