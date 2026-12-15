@@ -550,6 +550,17 @@ K.RegisterPage({
     end,
 })
 
+-- ---------------------------------------------------------------------
+-- Castbars
+-- ---------------------------------------------------------------------
+local CAST_UNITS = {
+    { key = "player", fr = "Joueur", en = "Player" },
+    { key = "target", fr = "Cible",  en = "Target" },
+    { key = "focus",  fr = "Focalisation", en = "Focus", adv = true },
+    { key = "pet",    fr = "Familier", en = "Pet", adv = true },
+    { key = "boss",   fr = "Boss", en = "Boss", adv = true },
+}
+
 K.RegisterPage({
     key = "castbar",
     section = SECTION,

@@ -1992,17 +1992,18 @@ local RARE = { 0.70, 0.80, 1.00 }
 
 local function BeastDB() return DB() end
 
-local function BeastClass(m)
-    if m.boss or m.c == "worldboss" then return T("Boss", "Boss"), RED end
+local function BeastClass(m, name)
+    local B = TomoMod_Bestiary
+    if (B and B.IsBoss and B.IsBoss(name, m)) or m.boss or m.c == "worldboss" then return T("Boss", "Boss"), RED end
     if m.c == "rareelite" then return T("Rare élite", "Rare elite"), RARE end
     if m.c == "rare" then return T("Rare", "Rare"), RARE end
     if m.c == "elite" then return T("Élite", "Elite"), GOLD end
 end
 
 local function BeastLevel(m)
-    if m.boss then return T("Niv. ??", "Lvl ??") end
     if m.lo and m.hi and m.lo ~= m.hi then return string.format(T("Niv. %d-%d", "Lvl %d-%d"), m.lo, m.hi) end
     if m.lo then return string.format(T("Niv. %d", "Lvl %d"), m.lo) end
+    if m.boss then return T("Niv. ??", "Lvl ??") end
 end
 
 local function BeastDate(t)
@@ -2029,14 +2030,14 @@ local function RefreshBestiary()
             Paint(r.gem, RANK_COLOR[rank], rank == 0 and 0.45 or 1)
             Paint(r.ring, RANK_COLOR[rank], rank == 0 and 0.35 or 1)
             r.name:SetText(e.name)
-            local _, cc = BeastClass(m)
+            local _, cc = BeastClass(m, e.name)
             local c = cc or TEXT
             r.name:SetTextColor(c[1], c[2], c[3])
             local info = {}
             local lv = BeastLevel(m)
             if lv then info[#info + 1] = lv end
             if m.t then info[#info + 1] = m.t end
-            local cl = BeastClass(m)
+            local cl = BeastClass(m, e.name)
             if cl then info[#info + 1] = cl end
             if not blist.zone then
                 local zs = BeastZones(m)
@@ -2085,7 +2086,7 @@ local function BeastRow(parent, i)
         local lv = BeastLevel(m)
         if lv then parts[#parts + 1] = lv end
         if m.t then parts[#parts + 1] = m.t end
-        local cl = BeastClass(m)
+        local cl = BeastClass(m, e.name)
         if cl then parts[#parts + 1] = cl end
         if #parts > 0 then GameTooltip:AddLine(table.concat(parts, "  -  "), TEXT[1], TEXT[2], TEXT[3]) end
         GameTooltip:AddLine(" ")

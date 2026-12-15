@@ -66,6 +66,9 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 - **Fixed** - Buttons whose label is wider than their width (long French reset labels in Profiles) grow instead of spilling over their edges (`W.CreateButton`).
 - **Fixed** - Codex: opening a dungeon's map while the codex is open placed the map over the codex and the two windows interleaved (codex list drawn over the map). The map now opens beside the codex (right, else left, else the codex slides to the left edge), both windows are toplevel and a click raises one whole (`DungeonMap.PlaceBeside`).
 
+- **Fixed** - Grimoire > Hero > Castbars: the page stopped after the *Effects* card with *Page build error: Frames.lua:606: bad argument #1 to 'ipairs' (table expected, got nil)*. The `CAST_UNITS` table (player, target, focus, pet, boss) had been dropped from `Panels/Frames.lua` with the GUI rewrite while the loop that builds one card per castbar still used it. It is back, so the cards of each castbar (enable, width / height, spell icon, timer, latency or stick under the unit frame) show again, focus / pet / boss under *More settings*.
+- **Fixed** - Bestiary and hunting feats: dungeon bosses were never counted as bosses (codex *Bosses N* total, *Boss slayer* feats). A boss was only known by a `??` level, but Forever's dungeon bosses show a plain level (Lord Roccor: 51 elite), and their names follow the client's language. `Bestiary.lua` now knows a boss by its `boss1..boss8` unit token (any language, no name needed), by the encounter names of `ENCOUNTER_START` / `ENCOUNTER_END` (client language, learned account wide in `TomoModForeverAltsDB.bestiaryBosses`, so the bosses killed before are recognised once the encounter is seen again), and by the boss names of the dungeon maps (`DungeonMapData.lua`, *b* and *o* pins, in English, French, German, Spanish and Portuguese) and of the codex loot (English, trash and rares left out). The map names are what finds most classic bosses: many of them start no encounter and get no boss token (Targorr the Dread in the Stockade is a plain level 24 elite), and they also flag the kills made before. `B.IsBoss(name, m)` is read by the bestiary totals, the hunting feats and the codex list; a dungeon boss shows its level instead of `??`. `/codex bestiaire debug` tags the kills counted as bosses.
+
 #### Reload buttons that keep working
 
 - **Fixed** - After a long play session the *Reload interface* entry of the chat sidebar could end in "action blocked by an addon". Forever protects `ReloadUI()` from addon Lua; the sidebar worked around it by typing `/reload` in the chat box for the player, but once the chat path had been touched by addon code during the session, that send was blocked too.
@@ -86,7 +89,7 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 
 #### Version
 
-- **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`) in six languages (`Locales\Locale_210.lua`).
+- **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`, ten lines, the last two `wn_210_reload` and `wn_210_fixes` for the secure reload and the fixes above) in six languages (`Locales\Locale_210.lua`).
 
 ## ####################################
 

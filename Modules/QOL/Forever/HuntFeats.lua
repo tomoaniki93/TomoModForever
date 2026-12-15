@@ -267,12 +267,12 @@ function HF.Stats(rec)
     local B = TomoMod_Bestiary
     local r1 = B and B.RANKS and B.RANKS[1] and B.RANKS[1].n or 10
     local r3 = B and B.RANKS and B.RANKS[3] and B.RANKS[3].n or 100
-    for _, m in pairs(rec.mobs or {}) do
+    for name, m in pairs(rec.mobs or {}) do
         local n = tonumber(m.n) or 0
         s.species = s.species + 1
         if n >= r1 then s.rank1 = s.rank1 + 1 end
         if n >= r3 then s.rank3 = s.rank3 + 1 end
-        if m.boss or m.c == "worldboss" then
+        if (B and B.IsBoss and B.IsBoss(name, m)) or m.boss or m.c == "worldboss" then
             s.bosses = s.bosses + 1
         elseif m.c == "rare" or m.c == "rareelite" then
             s.rares = s.rares + 1

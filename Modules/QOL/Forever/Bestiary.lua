@@ -31,7 +31,8 @@
 --     mobs = { [name] = { n, f, l, lo, hi, boss, c, t, id, z = { [zone] = n } } },
 --     zones = { [zone] = { n, i } } }
 --   n count, f / l first and last kill (time()), lo / hi level range, boss
---   level "??", c classification (elite, rare, rareelite, worldboss),
+--   (level "??", or a dungeon boss: see Bosses below), c classification
+--   (elite, rare, rareelite, worldboss),
 --   t creature type (client language), id NPC ID when known, i instance.
 --
 -- Each character counts its own kills (and earns its own ranks). The codex
@@ -283,6 +284,74 @@ local function NpcID(guid)
     if kind == "Creature" or kind == "Vehicle" then return tonumber(id) end
 end
 
+-- ---------------------------------------------------------------------
+-- Bosses
+-- ---------------------------------------------------------------------
+-- Forever's dungeon bosses show a plain level (Lord Roccor: 51, elite),
+-- not "??", and their names follow the client's language: neither the
+-- level nor an English name list finds them on their own. A boss is:
+--   * a unit the game gives a boss1..boss8 token (the encounter's
+--     bosses): no name needed, any language;
+--   * a name learned from ENCOUNTER_START / ENCOUNTER_END (in the
+--     client's language), kept account wide in
+--     TomoModForeverAltsDB.bestiaryBosses, so the kills made before are
+--     recognised too;
+--   * a boss name of the dungeon maps (DungeonMapData.lua: the "b" and
+--     "o" pins, in English, French, German, Spanish and Portuguese), the
+--     way most classic dungeons are found, since many of them start no
+--     encounter and give no boss token (Targorr the Dread is a plain
+--     level 24 elite); and the English boss names of the codex loot
+--     (DungeonLootData.lua, trash and rares left out). Both cover the
+--     kills made before.
+local knownBosses
+local function AddName(t, n)
+    if type(n) ~= "string" or n == "" then return end
+    t[n] = true
+    -- The map data writes some apostrophes typographic, the game plain.
+    t[(n:gsub("\226\128\153", "'"))] = true
+end
+local function KnownBosses()
+    if knownBosses then return knownBosses end
+    knownBosses = {}
+    local LD = TomoMod_DungeonLootData
+    for _, list in pairs(LD and LD.loot or {}) do
+        for _, b in ipairs(list) do
+            if not b.trash and b.t ~= "trash" and b.t ~= "rare" then AddName(knownBosses, b.n) end
+        end
+    end
+    local MD = TomoMod_DungeonMapData
+    for _, list in pairs(MD and MD.pins or {}) do
+        for _, pin in ipairs(list) do
+            if (pin[1] == "b" or pin[1] == "o") and type(pin[5]) == "table" then
+                for _, n in pairs(pin[5]) do AddName(knownBosses, n) end
+            end
+        end
+    end
+    return knownBosses
+end
+
+local function LearnedBosses()
+    if type(TomoModForeverAltsDB) ~= "table" then TomoModForeverAltsDB = {} end
+    local t = TomoModForeverAltsDB.bestiaryBosses
+    if type(t) ~= "table" then t = {}; TomoModForeverAltsDB.bestiaryBosses = t end
+    return t
+end
+
+--- A species is a boss: flagged when killed, or its name is a known boss.
+function B.IsBoss(name, m)
+    if m and (m.boss or m.c == "worldboss") then return true end
+    if type(name) ~= "string" then return false end
+    return (LearnedBosses()[name] or KnownBosses()[name]) and true or false
+end
+
+local function IsBossUnit(unit)
+    for i = 1, 8 do
+        local b = "boss" .. i
+        if Call(UnitExists, b) and Call(UnitIsUnit, unit, b) then return true end
+    end
+    return false
+end
+
 -- What the bestiary keeps of a living mob, or nil for what it ignores
 -- (players, pets and totems, friends, critters, unreadable names).
 local function Info(unit, guid)
@@ -297,7 +366,8 @@ local function Info(unit, guid)
     local lvl = tonumber(Call(UnitLevel, unit))
     local cls = Call(UnitClassification, unit)
     return { name = name, lvl = lvl, cls = type(cls) == "string" and cls or nil,
-             typ = type(typ) == "string" and typ or nil, id = NpcID(guid) }
+             typ = type(typ) == "string" and typ or nil, id = NpcID(guid),
+             boss = IsBossUnit(unit) or nil }
 end
 
 -- The mob fights you or your group.
@@ -337,6 +407,10 @@ local function Watch(unit, force, now)
     end
     local t = GetTime()
     w.seen = t
+    if not w.boss and (not w.bchk or t - w.bchk > 1) then
+        w.bchk = t
+        if IsBossUnit(unit) then w.boss = true end
+    end
     if force then
         w.engaged = true
     elseif not w.engaged and (now or not w.chk or t - w.chk > 0.25) then
@@ -387,6 +461,7 @@ local function Record(w)
             m.hi = math.max(m.hi or w.lvl, w.lvl)
         end
     end
+    if w.boss or B.IsBoss(w.name) then m.boss = true end
     if w.cls and CLASS_RANK[w.cls] and (CLASS_RANK[w.cls] > (CLASS_RANK[m.c] or 0)) then m.c = w.cls end
     if w.typ then m.t = w.typ end
     if w.id then m.id = w.id end
@@ -400,7 +475,7 @@ local function Record(w)
 
     s.seen = now
     Touch()
-    Debug("%s (%s) : %d", w.name, zone, m.n)
+    Debug("%s (%s) : %d%s", w.name, zone, m.n, m.boss and " [boss]" or "")
 
     -- A new rank for this species.
     local r0 = B.Rank(before)
@@ -431,6 +506,7 @@ local function Died(unit)
     local w = watch[key]
     if not w then return end
     local denied = Call(UnitIsTapDenied, unit)
+    if not w.boss and IsBossUnit(unit) then w.boss = true end
     counted[key] = GetTime()
     watch[key] = nil
     if denied == true then
@@ -468,11 +544,11 @@ end
 function B.Totals()
     local s = View()
     local t = { chars = s.chars or 1, kills = s.total, species = 0, zones = 0, ranks = { 0, 0, 0 }, elites = 0, rares = 0, bosses = 0, first = s.first }
-    for _, m in pairs(s.mobs) do
+    for name, m in pairs(s.mobs) do
         t.species = t.species + 1
         local r = B.Rank(m.n or 0)
         for i = 1, r do t.ranks[i] = t.ranks[i] + 1 end
-        if m.boss or m.c == "worldboss" then t.bosses = t.bosses + 1
+        if B.IsBoss(name, m) then t.bosses = t.bosses + 1
         elseif m.c == "rare" or m.c == "rareelite" then t.rares = t.rares + 1
         elseif m.c == "elite" then t.elites = t.elites + 1 end
     end
@@ -509,7 +585,7 @@ function B.Creatures(zone, sort)
     table.sort(out, function(a, b)
         if sort == "name" then return a.name < b.name end
         if sort == "level" then
-            local la, lb = a.m.boss and 99 or (a.m.hi or 0), b.m.boss and 99 or (b.m.hi or 0)
+            local la, lb = a.m.hi or (a.m.boss and 99) or 0, b.m.hi or (b.m.boss and 99) or 0
             if la ~= lb then return la > lb end
         elseif a.n ~= b.n then
             return a.n > b.n
@@ -540,12 +616,28 @@ function B.Initialize()
     for _, e in ipairs({ "UNIT_HEALTH", "UNIT_THREAT_LIST_UPDATE", "UNIT_TARGET", "NAME_PLATE_UNIT_ADDED",
                          "NAME_PLATE_UNIT_REMOVED", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
                          "UPDATE_MOUSEOVER_UNIT", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_ENTER_COMBAT",
-                         "START_AUTOREPEAT_SPELL", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
+                         "START_AUTOREPEAT_SPELL", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
+                         "ENCOUNTER_START", "ENCOUNTER_END" }) do
         pcall(f.RegisterEvent, f, e)   -- an event missing from the client is ignored
     end
-    f:SetScript("OnEvent", function(_, event, unit)
+    f:SetScript("OnEvent", function(_, event, unit, ...)
         if not B.Enabled() then return end
-        if event == "UNIT_HEALTH" or event == "UNIT_THREAT_LIST_UPDATE" then
+        if event == "ENCOUNTER_START" or event == "ENCOUNTER_END" then
+            -- unit is the encounter ID here; then its name (client language).
+            local name = Plain((...))
+            if type(name) ~= "string" or name == "" then return end
+            local learned = LearnedBosses()
+            local fresh = not learned[name]
+            learned[name] = true
+            -- A boss killed before it was known: flag its species now.
+            local m = Store().mobs[name]
+            if m and not m.boss then m.boss = true; fresh = true end
+            if fresh then
+                Debug("%s : %s", name, T("boss reconnu", "boss learned"))
+                Touch()
+                Notify()
+            end
+        elseif event == "UNIT_HEALTH" or event == "UNIT_THREAT_LIST_UPDATE" then
             if Plain(unit) and Tracked(unit) then Look(unit, event == "UNIT_THREAT_LIST_UPDATE") end
         elseif event == "NAME_PLATE_UNIT_ADDED" then
             unit = Plain(unit)

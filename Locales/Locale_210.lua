@@ -12,6 +12,8 @@ TomoMod_RegisterLocale("enUS", {
     ["wn_210_light"] = "Changed - Lighter download: the textures are compressed and the oversized ones resized, the unused ones removed (from 52 MB to about 24 MB of assets).",
     ["wn_210_sell"] = "New - Selling at the auction house: a TMF selling tab lists what your bags can sell, with a suggested price from the last scan (a few percent under the lowest), the deposit, and a Sell button on each line for a one-click post.",
     ["wn_210_spells"] = "New - Spells tab in the codex (/codex sorts): every spell of your class trainer, level by level, with its price, what you know and what is left to learn now.",
+    ["wn_210_reload"] = "New - The reload buttons (chat sidebar, Grimoire, Campfire, reload banner, edit mode, TMF dialogs) now reload through a secure button: no more action blocked by an addon after a long session.",
+    ["wn_210_fixes"] = "Fixed - The Castbars page stopped halfway with a build error: the cards of each castbar (player, target, focus, pet, boss) are back. A dungeon map opened from the codex now opens beside it instead of over it.",
 })
 
 TomoMod_RegisterLocale("frFR", {
@@ -23,6 +25,8 @@ TomoMod_RegisterLocale("frFR", {
     ["wn_210_light"] = "Changé - Téléchargement plus léger : textures compressées, les trop grandes redimensionnées, les inutilisées retirées (de 52 Mo à environ 24 Mo de fichiers).",
     ["wn_210_sell"] = "Nouveau - Vente à l'hôtel des ventes : l'onglet Ventes TMF liste ce que tes sacs peuvent vendre, avec un prix conseillé tiré du dernier scan (quelques pour cent sous le plus bas), le dépôt, et un bouton Vendre par ligne pour mettre en vente en un clic.",
     ["wn_210_spells"] = "Nouveau - Onglet Sorts dans le codex (/codex sorts) : tous les sorts de ton maître de classe, niveau par niveau, avec leur prix, ce que tu connais et ce qui reste à apprendre maintenant.",
+    ["wn_210_reload"] = "Nouveau - Les boutons de rechargement (barre latérale du chat, Grimoire, Feu de camp, bandeau de rechargement, mode édition, fenêtres TMF) passent par un bouton sécurisé : plus d'action bloquée par un addon après une longue session.",
+    ["wn_210_fixes"] = "Corrigé - La page Barres d'incantation s'arrêtait à mi-chemin sur une erreur de construction : les cartes de chaque barre (joueur, cible, focalisation, familier, boss) sont de retour. Une carte de donjon ouverte depuis le codex s'ouvre maintenant à côté au lieu de par-dessus.",
 })
 
 TomoMod_RegisterLocale("deDE", {
@@ -34,6 +38,8 @@ TomoMod_RegisterLocale("deDE", {
     ["wn_210_light"] = "Geändert - Leichterer Download: Texturen komprimiert, zu große verkleinert, ungenutzte entfernt (von 52 MB auf etwa 24 MB Dateien).",
     ["wn_210_sell"] = "Neu - Verkaufen im Auktionshaus: der Reiter TMF-Verkauf listet, was deine Taschen verkaufen können, mit einem Preisvorschlag aus dem letzten Scan (ein paar Prozent unter dem niedrigsten), der Anzahlung und einem Verkaufen-Knopf pro Zeile.",
     ["wn_210_spells"] = "Neu - Reiter Zauber im Kodex (/codex sorts): alle Zauber deines Klassenlehrers, Stufe für Stufe, mit Preis, was du kennst und was jetzt noch zu lernen ist.",
+    ["wn_210_reload"] = "Neu - Die Neuladen-Knöpfe (Chat-Seitenleiste, Grimoire, Lagerfeuer, Neuladen-Banner, Bearbeitungsmodus, TMF-Dialoge) laden jetzt über einen sicheren Knopf neu: keine durch ein Addon blockierte Aktion mehr nach einer langen Sitzung.",
+    ["wn_210_fixes"] = "Behoben - Die Seite Zauberleisten brach mittendrin mit einem Aufbaufehler ab: die Karten jeder Leiste (Spieler, Ziel, Fokus, Begleiter, Boss) sind zurück. Eine aus dem Kodex geöffnete Dungeonkarte öffnet sich jetzt daneben statt darüber.",
 })
 
 TomoMod_RegisterLocale("esES", {
@@ -45,6 +51,8 @@ TomoMod_RegisterLocale("esES", {
     ["wn_210_light"] = "Cambiado - Descarga más ligera: texturas comprimidas, las demasiado grandes reducidas, las no usadas quitadas (de 52 MB a unos 24 MB de archivos).",
     ["wn_210_sell"] = "Nuevo - Vender en la casa de subastas: la pestaña Ventas TMF lista lo que tus bolsas pueden vender, con un precio sugerido del último escaneo (unos puntos por debajo del más bajo), el depósito y un botón Vender por línea.",
     ["wn_210_spells"] = "Nuevo - Pestaña Hechizos en el códice (/codex sorts): todos los hechizos de tu instructor de clase, nivel a nivel, con su precio, lo que conoces y lo que queda por aprender ahora.",
+    ["wn_210_reload"] = "Nuevo - Los botones de recarga (barra lateral del chat, Grimorio, Hoguera, aviso de recarga, modo edición, diálogos TMF) recargan ahora mediante un botón seguro: se acabó la acción bloqueada por un addon tras una sesión larga.",
+    ["wn_210_fixes"] = "Corregido - La página Barras de lanzamiento se detenía a mitad con un error de construcción: vuelven las cartas de cada barra (jugador, objetivo, foco, mascota, jefe). Un mapa de mazmorra abierto desde el códice se abre ahora al lado en vez de encima.",
 })
 
 TomoMod_RegisterLocale("itIT", {
@@ -56,6 +64,8 @@ TomoMod_RegisterLocale("itIT", {
     ["wn_210_light"] = "Cambiato - Download più leggero: texture compresse, quelle troppo grandi ridotte, quelle inutilizzate rimosse (da 52 MB a circa 24 MB di file).",
     ["wn_210_sell"] = "Nuovo - Vendere alla casa d'aste: la scheda Vendite TMF elenca ciò che le tue borse possono vendere, con un prezzo suggerito dall'ultima scansione (qualche punto sotto il più basso), il deposito e un pulsante Vendi per riga.",
     ["wn_210_spells"] = "Nuovo - Scheda Incantesimi nel codice (/codex sorts): tutti gli incantesimi del tuo istruttore di classe, livello per livello, con prezzo, ciò che conosci e ciò che resta da imparare ora.",
+    ["wn_210_reload"] = "Nuovo - I pulsanti di ricarica (barra laterale della chat, Grimorio, Fuoco da campo, avviso di ricarica, modalità modifica, finestre TMF) ricaricano ora tramite un pulsante sicuro: niente più azione bloccata da un addon dopo una lunga sessione.",
+    ["wn_210_fixes"] = "Corretto - La pagina Barre di lancio si fermava a metà con un errore di costruzione: tornano le carte di ogni barra (giocatore, bersaglio, focus, famiglio, boss). Una mappa di spedizione aperta dal codice si apre ora accanto invece che sopra.",
 })
 
 TomoMod_RegisterLocale("ptBR", {
@@ -67,4 +77,6 @@ TomoMod_RegisterLocale("ptBR", {
     ["wn_210_light"] = "Alterado - Download mais leve: texturas comprimidas, as grandes demais reduzidas, as não usadas removidas (de 52 MB para cerca de 24 MB de arquivos).",
     ["wn_210_sell"] = "Novo - Vender na casa de leilões: a aba Vendas TMF lista o que suas bolsas podem vender, com um preço sugerido do último scan (alguns por cento abaixo do menor), o depósito e um botão Vender por linha.",
     ["wn_210_spells"] = "Novo - Aba Feitiços no códice (/codex sorts): todos os feitiços do seu instrutor de classe, nível a nível, com o preço, o que você conhece e o que falta aprender agora.",
+    ["wn_210_reload"] = "Novo - Os botões de recarregar (barra lateral do chat, Grimório, Fogueira, aviso de recarga, modo de edição, janelas TMF) agora recarregam por um botão seguro: acabou a ação bloqueada por um addon depois de uma sessão longa.",
+    ["wn_210_fixes"] = "Corrigido - A página Barras de lançamento parava no meio com um erro de construção: as cartas de cada barra (jogador, alvo, foco, ajudante, chefe) estão de volta. Um mapa de masmorra aberto pelo códice agora abre ao lado em vez de por cima.",
 })
