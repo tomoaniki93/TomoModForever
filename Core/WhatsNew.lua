@@ -69,6 +69,8 @@ CHANGELOG = {
             L["wn_210_meter"],
             L["wn_210_light"],
             L["wn_210_reload"],
+            L["wn_210_bestiary"],
+            L["wn_210_firstlogin"],
             L["wn_210_fixes"],
         },
     },

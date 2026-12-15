@@ -13,7 +13,9 @@ TomoMod_RegisterLocale("enUS", {
     ["wn_210_sell"] = "New - Selling at the auction house: a TMF selling tab lists what your bags can sell, with a suggested price from the last scan (a few percent under the lowest), the deposit, and a Sell button on each line for a one-click post.",
     ["wn_210_spells"] = "New - Spells tab in the codex (/codex sorts): every spell of your class trainer, level by level, with its price, what you know and what is left to learn now.",
     ["wn_210_reload"] = "New - The reload buttons (chat sidebar, Grimoire, Campfire, reload banner, edit mode, TMF dialogs) now reload through a secure button: no more action blocked by an addon after a long session.",
-    ["wn_210_fixes"] = "Fixed - The Castbars page stopped halfway with a build error: the cards of each castbar (player, target, focus, pet, boss) are back. A dungeon map opened from the codex now opens beside it instead of over it.",
+    ["wn_210_bestiary"] = "Fixed - The bestiary now counts the monsters killed in dungeons and raids, and knows a dungeon boss by its name in your language (the boss count of the codex). The Dungeons feats of the hunting feats are gone: what an instance lets an addon see is too thin to count them reliably.",
+    ["wn_210_firstlogin"] = "Fixed - A new character sees its intro cinematic: every cinematic used to be skipped the first time it played. The Campfire now opens after the intro and comes back if a cinematic interrupts it, instead of being closed for good by the Escape that skips the intro.",
+    ["wn_210_fixes"] = "Fixed - The Castbars page stopped halfway with a build error: the cards of each castbar (player, target, focus, pet, boss) are back. The healer indicators page follows your clicks again (class, party or raid, spells). A dungeon map opened from the codex now opens beside it instead of over it.",
 })
 
 TomoMod_RegisterLocale("frFR", {
@@ -26,7 +28,9 @@ TomoMod_RegisterLocale("frFR", {
     ["wn_210_sell"] = "Nouveau - Vente à l'hôtel des ventes : l'onglet Ventes TMF liste ce que tes sacs peuvent vendre, avec un prix conseillé tiré du dernier scan (quelques pour cent sous le plus bas), le dépôt, et un bouton Vendre par ligne pour mettre en vente en un clic.",
     ["wn_210_spells"] = "Nouveau - Onglet Sorts dans le codex (/codex sorts) : tous les sorts de ton maître de classe, niveau par niveau, avec leur prix, ce que tu connais et ce qui reste à apprendre maintenant.",
     ["wn_210_reload"] = "Nouveau - Les boutons de rechargement (barre latérale du chat, Grimoire, Feu de camp, bandeau de rechargement, mode édition, fenêtres TMF) passent par un bouton sécurisé : plus d'action bloquée par un addon après une longue session.",
-    ["wn_210_fixes"] = "Corrigé - La page Barres d'incantation s'arrêtait à mi-chemin sur une erreur de construction : les cartes de chaque barre (joueur, cible, focalisation, familier, boss) sont de retour. Une carte de donjon ouverte depuis le codex s'ouvre maintenant à côté au lieu de par-dessus.",
+    ["wn_210_bestiary"] = "Corrigé - Le bestiaire compte maintenant les monstres tués en donjon et en raid, et reconnaît un boss de donjon par son nom dans ta langue (le total des boss du codex). Les hauts faits Donjons des hauts faits de chasse sont retirés : ce qu'une instance laisse voir à un addon est trop mince pour les compter de façon fiable.",
+    ["wn_210_firstlogin"] = "Corrigé - Un nouveau personnage voit sa cinématique d'introduction : toute cinématique était passée dès sa première lecture. Le Feu de camp s'ouvre maintenant après l'intro et revient si une cinématique l'interrompt, au lieu d'être fermé pour de bon par la touche Échap qui passe l'intro.",
+    ["wn_210_fixes"] = "Corrigé - La page Barres d'incantation s'arrêtait à mi-chemin sur une erreur de construction : les cartes de chaque barre (joueur, cible, focalisation, familier, boss) sont de retour. La page des indicateurs de soins suit de nouveau tes clics (classe, groupe ou raid, sorts). Une carte de donjon ouverte depuis le codex s'ouvre maintenant à côté au lieu de par-dessus.",
 })
 
 TomoMod_RegisterLocale("deDE", {
@@ -39,7 +43,9 @@ TomoMod_RegisterLocale("deDE", {
     ["wn_210_sell"] = "Neu - Verkaufen im Auktionshaus: der Reiter TMF-Verkauf listet, was deine Taschen verkaufen können, mit einem Preisvorschlag aus dem letzten Scan (ein paar Prozent unter dem niedrigsten), der Anzahlung und einem Verkaufen-Knopf pro Zeile.",
     ["wn_210_spells"] = "Neu - Reiter Zauber im Kodex (/codex sorts): alle Zauber deines Klassenlehrers, Stufe für Stufe, mit Preis, was du kennst und was jetzt noch zu lernen ist.",
     ["wn_210_reload"] = "Neu - Die Neuladen-Knöpfe (Chat-Seitenleiste, Grimoire, Lagerfeuer, Neuladen-Banner, Bearbeitungsmodus, TMF-Dialoge) laden jetzt über einen sicheren Knopf neu: keine durch ein Addon blockierte Aktion mehr nach einer langen Sitzung.",
-    ["wn_210_fixes"] = "Behoben - Die Seite Zauberleisten brach mittendrin mit einem Aufbaufehler ab: die Karten jeder Leiste (Spieler, Ziel, Fokus, Begleiter, Boss) sind zurück. Eine aus dem Kodex geöffnete Dungeonkarte öffnet sich jetzt daneben statt darüber.",
+    ["wn_210_bestiary"] = "Behoben - Das Bestiarium zählt jetzt die in Dungeons und Schlachtzügen getöteten Monster und erkennt einen Dungeonboss an seinem Namen in deiner Sprache (die Bosszahl des Kodex). Die Dungeon-Erfolge der Jagderfolge entfallen: was eine Instanz ein Addon sehen lässt, reicht nicht, um sie verlässlich zu zählen.",
+    ["wn_210_firstlogin"] = "Behoben - Ein neuer Charakter sieht seine Einführungssequenz: jede Zwischensequenz wurde schon beim ersten Abspielen übersprungen. Das Lagerfeuer öffnet sich jetzt nach dem Intro und kehrt zurück, wenn eine Zwischensequenz es unterbricht, statt von der Escape-Taste, die das Intro überspringt, endgültig geschlossen zu werden.",
+    ["wn_210_fixes"] = "Behoben - Die Seite Zauberleisten brach mittendrin mit einem Aufbaufehler ab: die Karten jeder Leiste (Spieler, Ziel, Fokus, Begleiter, Boss) sind zurück. Die Seite der Heiler-Indikatoren folgt wieder deinen Klicks (Klasse, Gruppe oder Schlachtzug, Zauber). Eine aus dem Kodex geöffnete Dungeonkarte öffnet sich jetzt daneben statt darüber.",
 })
 
 TomoMod_RegisterLocale("esES", {
@@ -52,7 +58,9 @@ TomoMod_RegisterLocale("esES", {
     ["wn_210_sell"] = "Nuevo - Vender en la casa de subastas: la pestaña Ventas TMF lista lo que tus bolsas pueden vender, con un precio sugerido del último escaneo (unos puntos por debajo del más bajo), el depósito y un botón Vender por línea.",
     ["wn_210_spells"] = "Nuevo - Pestaña Hechizos en el códice (/codex sorts): todos los hechizos de tu instructor de clase, nivel a nivel, con su precio, lo que conoces y lo que queda por aprender ahora.",
     ["wn_210_reload"] = "Nuevo - Los botones de recarga (barra lateral del chat, Grimorio, Hoguera, aviso de recarga, modo edición, diálogos TMF) recargan ahora mediante un botón seguro: se acabó la acción bloqueada por un addon tras una sesión larga.",
-    ["wn_210_fixes"] = "Corregido - La página Barras de lanzamiento se detenía a mitad con un error de construcción: vuelven las cartas de cada barra (jugador, objetivo, foco, mascota, jefe). Un mapa de mazmorra abierto desde el códice se abre ahora al lado en vez de encima.",
+    ["wn_210_bestiary"] = "Corregido - El bestiario cuenta ahora los monstruos matados en mazmorras y bandas, y reconoce a un jefe de mazmorra por su nombre en tu idioma (el total de jefes del códice). Se quitan los logros Mazmorras de los logros de caza: lo que una instancia deja ver a un addon es demasiado poco para contarlos con fiabilidad.",
+    ["wn_210_firstlogin"] = "Corregido - Un personaje nuevo ve su cinemática de introducción: toda cinemática se saltaba ya la primera vez. La Hoguera se abre ahora después de la intro y vuelve si una cinemática la interrumpe, en vez de cerrarse para siempre con la tecla Escape que salta la intro.",
+    ["wn_210_fixes"] = "Corregido - La página Barras de lanzamiento se detenía a mitad con un error de construcción: vuelven las cartas de cada barra (jugador, objetivo, foco, mascota, jefe). La página de indicadores de sanación vuelve a seguir tus clics (clase, grupo o banda, hechizos). Un mapa de mazmorra abierto desde el códice se abre ahora al lado en vez de encima.",
 })
 
 TomoMod_RegisterLocale("itIT", {
@@ -65,7 +73,9 @@ TomoMod_RegisterLocale("itIT", {
     ["wn_210_sell"] = "Nuovo - Vendere alla casa d'aste: la scheda Vendite TMF elenca ciò che le tue borse possono vendere, con un prezzo suggerito dall'ultima scansione (qualche punto sotto il più basso), il deposito e un pulsante Vendi per riga.",
     ["wn_210_spells"] = "Nuovo - Scheda Incantesimi nel codice (/codex sorts): tutti gli incantesimi del tuo istruttore di classe, livello per livello, con prezzo, ciò che conosci e ciò che resta da imparare ora.",
     ["wn_210_reload"] = "Nuovo - I pulsanti di ricarica (barra laterale della chat, Grimorio, Fuoco da campo, avviso di ricarica, modalità modifica, finestre TMF) ricaricano ora tramite un pulsante sicuro: niente più azione bloccata da un addon dopo una lunga sessione.",
-    ["wn_210_fixes"] = "Corretto - La pagina Barre di lancio si fermava a metà con un errore di costruzione: tornano le carte di ogni barra (giocatore, bersaglio, focus, famiglio, boss). Una mappa di spedizione aperta dal codice si apre ora accanto invece che sopra.",
+    ["wn_210_bestiary"] = "Corretto - Il bestiario conta ora i mostri uccisi nelle spedizioni e nelle incursioni, e riconosce un boss di spedizione dal suo nome nella tua lingua (il totale dei boss del codice). Le imprese Spedizioni delle imprese di caccia sono rimosse: ciò che un'istanza lascia vedere a un addon è troppo poco per contarle in modo affidabile.",
+    ["wn_210_firstlogin"] = "Corretto - Un nuovo personaggio vede la sua cinematica introduttiva: ogni cinematica veniva saltata già la prima volta. Il Fuoco da campo si apre ora dopo l'intro e torna se una cinematica lo interrompe, invece di essere chiuso per sempre dal tasto Esc che salta l'intro.",
+    ["wn_210_fixes"] = "Corretto - La pagina Barre di lancio si fermava a metà con un errore di costruzione: tornano le carte di ogni barra (giocatore, bersaglio, focus, famiglio, boss). La pagina degli indicatori di cura segue di nuovo i tuoi clic (classe, gruppo o incursione, incantesimi). Una mappa di spedizione aperta dal codice si apre ora accanto invece che sopra.",
 })
 
 TomoMod_RegisterLocale("ptBR", {
@@ -78,5 +88,7 @@ TomoMod_RegisterLocale("ptBR", {
     ["wn_210_sell"] = "Novo - Vender na casa de leilões: a aba Vendas TMF lista o que suas bolsas podem vender, com um preço sugerido do último scan (alguns por cento abaixo do menor), o depósito e um botão Vender por linha.",
     ["wn_210_spells"] = "Novo - Aba Feitiços no códice (/codex sorts): todos os feitiços do seu instrutor de classe, nível a nível, com o preço, o que você conhece e o que falta aprender agora.",
     ["wn_210_reload"] = "Novo - Os botões de recarregar (barra lateral do chat, Grimório, Fogueira, aviso de recarga, modo de edição, janelas TMF) agora recarregam por um botão seguro: acabou a ação bloqueada por um addon depois de uma sessão longa.",
-    ["wn_210_fixes"] = "Corrigido - A página Barras de lançamento parava no meio com um erro de construção: as cartas de cada barra (jogador, alvo, foco, ajudante, chefe) estão de volta. Um mapa de masmorra aberto pelo códice agora abre ao lado em vez de por cima.",
+    ["wn_210_bestiary"] = "Corrigido - O bestiário agora conta os monstros mortos em masmorras e raides, e reconhece um chefe de masmorra pelo nome no seu idioma (o total de chefes do códice). As conquistas Masmorras das conquistas de caça foram removidas: o que uma instância deixa um addon ver é pouco demais para contá-las de forma confiável.",
+    ["wn_210_firstlogin"] = "Corrigido - Um personagem novo vê sua cinemática de introdução: toda cinemática era pulada já na primeira vez. A Fogueira agora abre depois da introdução e volta se uma cinemática a interromper, em vez de ser fechada de vez pela tecla Esc que pula a introdução.",
+    ["wn_210_fixes"] = "Corrigido - A página Barras de lançamento parava no meio com um erro de construção: as cartas de cada barra (jogador, alvo, foco, ajudante, chefe) estão de volta. A página de indicadores de cura volta a seguir seus cliques (classe, grupo ou raide, feitiços). Um mapa de masmorra aberto pelo códice agora abre ao lado em vez de por cima.",
 })
