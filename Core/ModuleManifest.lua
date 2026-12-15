@@ -715,5 +715,8 @@ R.Define{ key = "microBar",         internal = true }
 R.Define{ key = "forgeAssets",      internal = true }
 R.Define{ key = "resourceCastStudio", internal = true } -- studio tutorial/preview state
 R.Define{ key = "installer",        internal = true }
+-- [2.1.0] Switched from the module list (Core/ModuleHub.lua), read once at
+-- ADDON_LOADED by the damage meter: a plain flag, not a lifecycle module.
+R.Define{ key = "damageMeter",      internal = true }
 R.Define{ key = "cvarOptimizer",    internal = true }
 R.Define{ key = "lastSeenVersion",  internal = true }

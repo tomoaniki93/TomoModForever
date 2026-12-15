@@ -25,6 +25,15 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
     -- touch the CVar, do not claim the saved variables.
     if ns.Blocked and ns.Blocked() then return end
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
+        -- [2.1.0] Switched off in TMF's module list (damageMeter.enabled):
+        -- stand down for the whole session like the standalone guard does,
+        -- and give Blizzard's own meter back.
+        local tdb = _G.TomoModForeverDB
+        if type(tdb) == "table" and type(tdb.damageMeter) == "table" and tdb.damageMeter.enabled == false then
+            ns.disabled = true
+            pcall(C_CVar.SetCVar, "damageMeterEnabled", "1")
+            return
+        end
         -- Hide Blizzard's built-in damage meter UI (data collection stays active)
         C_CVar.SetCVar("damageMeterEnabled", "0")
 
@@ -480,6 +489,7 @@ if not (ns.Blocked and ns.Blocked()) then
 SLASH_TDM1 = "/tdm"
 SLASH_TDM2 = "/tomodm"
 SlashCmdList["TDM"] = function(msg)
+    if ns.Blocked and ns.Blocked() then return end
     local L = ns.L
     if msg == "reset" then
         ns.ResetAllSessions()

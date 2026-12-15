@@ -1,5 +1,57 @@
 ## ####################################
 
+## CHANGELOG 2.1.0
+
+A rethink of how TomoMod Forever is set up and set: the settings become the **Grimoire**, the setup becomes the **Campfire**, every element of the addon gets its own switch, one HUD stays, and the download gets much lighter.
+
+#### The Grimoire (settings)
+
+- **New** - `TomoModForever_Options/Config/ConfigUI.lua` is rewritten. The settings are a book docked on the edge of the screen (right by default, left with the side button or in Tools > Preferences), full height, so the game stays visible while you change things. The spine (on the screen edge) holds one bookmark per chapter: Home, Hero, Group, Combat, Adventure, Interface, Comfort, Trade, Tools, with how many elements of each are lit; then edit mode, Campfire, see-through, side, close.
+- **New** - A chapter lists its elements as cards: round icon in a gold socket, name, one line saying what it does, a wax-seal switch. Clicking the seal lights the element or puts it out (stamp animation, live through the module lifecycle, or a reload asked once for the few that need it). *All on* / *All off* per chapter.
+- **New** - Hovering a card makes the real element glow on screen: gold brackets around it and its name above (`O.Highlight`). When it is not on screen right now (no target, no group), the card says so.
+- **New** - Clicking a card opens its sheet: the book opens wider (904 instead of 486), the element's settings page below a header with its icon, its seal, *Show me* and *More settings*.
+- **New** - Home: a campfire banner with your name, the progress of every chapter (lit / total, coloured bar), Campfire, Edit mode, What's new, and a tip.
+- **New** - The search box finds elements (name and description) and, after indexing every page once, the settings inside them.
+- **Changed** - Titles use the game's own font (Friz Quadrata), body text stays Poppins. Leather spine, dark vellum page, gold filigree corners: textures made for TMF in `Assets/Textures/Grimoire/` (generated, RLE TGA, about 600 KB together).
+- **Changed** - Ghost mode is kept: the book fades while a slider is dragged and while Alt is held; the see-through button fades it whenever the mouse leaves it.
+- **New** - Tools > Preferences (`Panels/Preferences.lua`): the global animation level, the Grimoire and Campfire animations, side and size of the Grimoire, the quiet login line and the list of commands (what the 2.0 Home page held besides the dashboard).
+- **Removed** - `Panels/Home.lua` (the 2.0 dashboard) and `Config/Presets.lua` (the role presets): the Grimoire's Home and the Campfire replace them.
+
+#### Every element has its switch
+
+- **New** - `Core/ModuleHub.lua`: 85 switches plus the Tools links, each with its chapter, icon, name, description, switch, settings page and the frame to light up. Registered modules switch through the registry and its lifecycle; the others through a plain saved flag (`path`), with a reload asked when needed. New switches: each unit frame (player, target, target of target, focus, pet), boss frames, totem bar, level up, TMF action bars, damage meter.
+- **New** - The damage meter can be switched off (`damageMeter.enabled`, Combat chapter). It then stands down for the session like when the standalone TomoDamageMeter is installed, `/tdm` does nothing, and Blizzard's own meter comes back (`damageMeterEnabled` CVar).
+- **Changed** - No more simple and expert modes. `K.Expert()` now answers per page: each page keeps its advanced groups folded under *More settings* (sheet header or the notice at the end of the page), remembered page by page (`configGUI.advPages`). Outside a page build it answers true, so no page is hidden from the Grimoire any more (Diagnostics, Graphics, New ranks, Auction house, DoT finish, Threat bar).
+- **Changed** - The TMF action bars, the threat bar, DoT finish and the auction house tools no longer depend on the expert mode: their own switch decides. They are off by default; a player who was in simple mode keeps them off (migration `v210Hub`), a player who was in expert mode keeps them as they were.
+
+#### The Campfire (setup)
+
+- **New** - `TomoModForever_Options/Config/Installer.lua` is rewritten: a night camp (stars, pines, moon), a fire crackling at the bottom (the camp flames flipbook, logs, a breathing glow, rising embers).
+  - **Complete**: every element lit.
+  - **Discovery** (recommended): the essentials lit, and five plain questions: Forever HUD or the game's frames, TMF chat, one sorted bag, TMF quest tracker (or Questie / the game's), auto quests.
+  - **Custom**: every element listed by chapter with its seal, *All* / *None* per chapter, the description on hover.
+  - Then the colour of the patterns (chat, minimap, damage meter: Forever, gold, black, class colour, applied at once) and the side of the Grimoire, then *Light the fire* writes everything (`Hub.ApplySetup`) and reloads.
+- **Changed** - Closing the Campfire without finishing no longer brings it back at every login (a line in the chat says `/tmf install`). A 1.x / 2.0 player is offered it once from the What's new window (*Campfire* button).
+
+#### One HUD
+
+- **Changed** - The unit frames have one look: Forever, with the game's own art (plate, portrait ring, level disc, state decorations). The TMF and Animation looks are gone, and so is the classic Forever strip. `TomoMod_EnforceForeverHUD()` (called by `TomoMod_NormalizeAllElements`, the funnel of login, profile load, content swap and imports) brings every profile onto it.
+- **Removed** - `Modules/Interface/AnimHUD/` (the Animation look, about 100 KB of Lua), its defaults (`unitFrames.animation`), its page, its slash command (`/tmf anim`) and its textures (`Animation/Arc*`, `Blade`, `Wave`).
+- **Changed** - Frames > player / target / focus / target of target / pet: the size card sets the width and scale of the Forever art. Shared style: the look selector and the classic sizes are gone.
+
+#### Lighter download
+
+- **Changed** - Every TGA is RLE-compressed (lossless, checked pixel by pixel against the originals) and the oversized ones resized to what they are shown at: info panel addons icon 1024 to 64, AFK logo 1024 to 512, big logo 512 to 256, chi / holy power / arcane / soul shard flare sheets and the toast rings halved, action button skin 256 to 128.
+- **Changed** - The waypoint beam atlas (`Waypoint.blp`, 4 MB uncompressed) is now `WaypointAtlas.tga` (RLE, 0.6 MB).
+- **Changed** - Three lust sounds re-encoded (Vorbis q3).
+- Assets: from 52 MB to 24 MB on disk (14 MB of it are the dungeon maps); the release zip goes from 19.0 MB to 15.2 MB.
+
+#### Version
+
+- **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`) in six languages (`Locales\Locale_210.lua`).
+
+## ####################################
+
 ## CHANGELOG 2.0.2
 
 Fixes from players' diagnostics reports, plus two small changes made after 2.0.1 was packaged.

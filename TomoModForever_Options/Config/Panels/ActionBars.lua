@@ -325,12 +325,9 @@ K.RegisterPage({
             if ownBars then
                 heroText = T("Les barres d'action TMF : disposition, ensembles, apparence et visibilité. Déplace-les avec le mode Disposition (/tmf layout).",
                              "TMF action bars: layout, sets, look and visibility. Move them with Layout mode (/tmf layout).")
-            elseif K.Expert() then
-                heroText = T("Change l'apparence des barres d'action. Active les barres TMF pour régler aussi leur taille, leur position et des ensembles de barres ; sinon elles se règlent dans le Mode Édition du jeu.",
-                             "Changes the look of the action bars. Turn on TMF bars to also set their size, position and sets of bars; otherwise they are set in the game's Edit Mode.")
             else
-                heroText = T("Change l'apparence des barres d'action du jeu. Leur position et leur taille se règlent dans le Mode Édition du jeu (les barres TMF sont disponibles en mode expert).",
-                             "Changes the look of the game's action bars. Their position and size are set in the game's Edit Mode (TMF bars are available in expert mode).")
+                heroText = T("Change l'apparence des barres d'action. Active les barres TMF pour régler aussi leur taille, leur position et des ensembles de barres ; sinon elles se règlent dans le Mode Édition du jeu.",
+                             "Changes the look of the action bars. Turn on TMF action bars (module list) to also set their size, position and sets of bars; otherwise they are set in the game's Edit Mode.")
             end
             page:Hero(T("Barres d'action", "Action bars"), heroText,
                 function() return _G.ActionButton1 end, T("Barre 1", "Bar 1"))

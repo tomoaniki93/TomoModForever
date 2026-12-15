@@ -61,8 +61,9 @@ local function T(fr, en) return GetLocale() == "frFR" and fr or en end
 
 --- The settings window is in expert mode (the only place it is offered).
 function DK.Expert()
-    local g = TomoModForeverDB and TomoModForeverDB.configGUI
-    return type(g) == "table" and g.expert == true
+    -- [2.1.0] No more simple / expert mode: the module's own switch in
+    -- the module list decides alone.
+    return true
 end
 
 --- Turned on in the settings AND the window in expert mode.

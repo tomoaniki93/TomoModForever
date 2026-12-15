@@ -4,7 +4,6 @@
     <Include file="Shared\Shared.xml" />
     <Include file="UnitFrames\UnitFrames.xml" />
     <Include file="Castbars\CastBars.xml" />
-    <Include file="AnimHUD\AnimHUD.xml" />
     <Include file="ResourceBars\ResourceBars.xml" />
     <Include file="NamePlates\Nameplates.xml" />
     <Include file="PartyFrame\PartyFrame.xml" />

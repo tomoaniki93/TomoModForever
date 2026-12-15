@@ -1,195 +1,49 @@
--- ============================================================
--- Installer.lua — Assistant d'installation « presets d'abord »
--- ------------------------------------------------------------
--- TomoMod 3.0
+-- =====================================================================
+-- Installer.lua -- the Campfire, TomoModForever's setup (2.1.0)
+-- ---------------------------------------------------------------------
+-- A night camp: stars, pines, a fire crackling at the bottom of the
+-- window, embers rising. Three ways to sit down at it:
 --
--- Flow :
---   1. Bienvenue
---   2. Choix d'archétype (cartes) -> applique un preset
---   3a. Si preset : Récap / Reload          (~3 écrans, 30 s)
---   3b. Si "Personnalisé" : 3 pages groupées (Cadres / Barres &
---       Skins / Confort) -> Récap / Reload
+--   Complete    every element of TMF lit at once
+--   Discovery   the essentials lit, and five plain questions for what a
+--               new player should decide (frames, chat, bags, quest
+--               tracker, auto quests)
+--   Custom      every element listed by chapter, one seal each
 --
--- S'appuie sur TomoMod_Presets (Config/Presets.lua) pour écrire
--- une configuration cohérente. La navigation opère sur une liste
--- `flow` reconstruite selon le chemin choisi (preset vs custom).
+-- Then the colour of the patterns (chat, minimap, damage meter) and the
+-- side of the screen for the Grimoire, then the interface reloads. The
+-- element list and the setups come from Core/ModuleHub.lua.
 --
--- API publique conservée : INS.Show / INS.Hide / INS.Toggle
--- (référencées par Init.lua et Panels/General.lua).
--- ============================================================
+-- Public: TomoMod_Installer.Show / Hide / Toggle (OptionsLoader, Slash,
+-- What's new). TomoModForeverDB.installer.completed is set at the end.
+-- =====================================================================
 
 TomoMod_Installer = TomoMod_Installer or {}
 local INS = TomoMod_Installer
-local P   = TomoMod_Presets
 
-local FONT      = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
-local FONT_BOLD = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-SemiBold.ttf"
-local LOGO_TEX  = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Logo2.tga"
-local ICON_PATH = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\icons\\"
-local WHITE     = "Interface\\Buttons\\WHITE8x8"
-
--- ------------------------------------------------------------
--- LOCALES (nouvelles chaînes du flow v3 — FR + EN, autonome)
--- ------------------------------------------------------------
-if TomoMod_RegisterLocale then
-    TomoMod_RegisterLocale("enUS", {
-        ["ins_v3_welcome_desc"]      = "Welcome! This quick setup gets you a clean, complete interface in seconds.\n\nPick a setup that matches how you play — you can fine-tune everything afterwards from |cffffd100/tmf|r. Prefer to choose every option yourself? Pick |cffc89530Custom|r.",
-        ["ins_pick_title"]           = "Choose your setup",
-        ["ins_pick_subtitle"]        = "Select a play style below. Everything stays adjustable later via /tmf.",
-        ["ins_pick_recommended"]     = "Recommended",
-        ["ins_custom_frames_title"]  = "Frames",
-        ["ins_custom_barsskins_title"] = "Bars & Skins",
-        ["ins_custom_mythicqol_title"] = "Comfort",
-        ["ins_custom_frames_intro"]  = "Enable the frames you want. Sensible options are pre-selected.",
-        ["ins_custom_barsskins_intro"] = "Action bar skin and the visual skins for chat, bags, tooltips and more.",
-        ["ins_custom_mythicqol_intro"] = "Interface extras, automations and sound.",
-        ["ins_recap_title"]          = "All set",
-        ["ins_recap_preset"]         = "Setup applied: |cffffd100%s|r",
-        ["ins_recap_custom"]         = "Your custom setup is ready",
-        ["ins_recap_desc"]           = "Reload your interface to apply everything. You can reopen this assistant anytime with |cffffd100/tmf install|r, and open the full configuration panel with |cffffd100/tmf|r.",
-        -- [1.4.0] Look step
-        ["ins_look_title"]           = "Your look",
-        ["ins_look_intro"]           = "Choose how your interface looks. Everything changes again later in |cffffd100/tmf|r.",
-        ["ins_look_frames"]          = "Unit frames",
-        ["ins_look_tmf_desc"]        = "Clean and compact bars. The default.",
-        ["ins_look_forever_desc"]    = "Class name strip, bronze and gold border.",
-        ["ins_look_anim_desc"]       = "Animated halo around your character.",
-        ["ins_look_colour"]          = "Colour of the patterns",
-        ["ins_look_colour_info"]     = "Moulding, corners and plates of the chat, the minimap and the damage meter.",
-        ["ins_look_recap"]           = "Look: |cffffd100%s|r frames, |cffffd100%s|r patterns",
-    })
-    TomoMod_RegisterLocale("frFR", {
-        ["ins_v3_welcome_desc"]      = "Bienvenue ! Cet assistant rapide te prépare une interface propre et complète en quelques secondes.\n\nChoisis une configuration qui correspond à ta façon de jouer — tu pourras tout ajuster ensuite via |cffffd100/tmf|r. Tu préfères choisir chaque option toi-même ? Prends |cffc89530Personnalisé|r.",
-        ["ins_pick_title"]           = "Choisis ta configuration",
-        ["ins_pick_subtitle"]        = "Sélectionne un style de jeu ci-dessous. Tout reste ajustable ensuite via /tmf.",
-        ["ins_pick_recommended"]     = "Recommandé",
-        ["ins_custom_frames_title"]  = "Cadres",
-        ["ins_custom_barsskins_title"] = "Barres & Skins",
-        ["ins_custom_mythicqol_title"] = "Confort",
-        ["ins_custom_frames_intro"]  = "Active les cadres que tu veux. Les options conseillées sont pré-cochées.",
-        ["ins_custom_barsskins_intro"] = "Skin des barres d'action et skins visuels : chat, sacs, infobulles et plus.",
-        ["ins_custom_mythicqol_intro"] = "Options d'interface, automatisations et son.",
-        ["ins_recap_title"]          = "Tout est prêt",
-        ["ins_recap_preset"]         = "Configuration appliquée : |cffffd100%s|r",
-        ["ins_recap_custom"]         = "Ta configuration personnalisée est prête",
-        ["ins_recap_desc"]           = "Recharge ton interface pour tout appliquer. Tu peux rouvrir cet assistant à tout moment avec |cffffd100/tmf install|r, et ouvrir le panneau de configuration complet avec |cffffd100/tmf|r.",
-        -- [1.4.0] Étape Visuel
-        ["ins_look_title"]           = "Ton visuel",
-        ["ins_look_intro"]           = "Choisis l'apparence de ton interface. Tout se change encore ensuite dans |cffffd100/tmf|r.",
-        ["ins_look_frames"]          = "Cadres d'unité",
-        ["ins_look_tmf_desc"]        = "Barres nettes et compactes. Le style par défaut.",
-        ["ins_look_forever_desc"]    = "Bandeau de nom de classe, cadre bronze et or.",
-        ["ins_look_anim_desc"]       = "Halo animé autour de ton personnage.",
-        ["ins_look_colour"]          = "Couleur des motifs",
-        ["ins_look_colour_info"]     = "Moulures, coins et plaques du chat, de la minimap et du damage meter.",
-        ["ins_look_recap"]           = "Visuel : cadres |cffffd100%s|r, motifs |cffffd100%s|r",
-    })
-end
-
-local L = TomoMod_L
-
--- Palette: the 2.0 design system (Core/Theme.lua).
 local Theme = TomoMod_Theme
 local TC = Theme.C
-local W = TomoMod_Widgets
-local T = TomoModForever.T
-local A  = TC.accent
-local AD = TC.accentLo
-local BG2= TC.control
-local BD = TC.border
-local TX = TC.text
-local DM = TC.textDim
+local TMF = TomoModForever
+local O = TomoMod_Ornate
+local Hub = TomoMod_Hub
+local L = TomoMod_L
+local function T(fr, en) return TMF.T(fr, en) end
 
--- Dimensions & chrome
-local PANEL_W   = 820
-local PANEL_H   = 600
-local HEADER_H  = 50
-local DOTS_H    = 22
-local TITLE_H   = 40
-local NAV_H     = 56
-local SF_INSET  = 16
-local CONTENT_W = PANEL_W - SF_INSET
+local W_, H_ = 900, 600
+local FLAMES = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Camp\\Flames.tga"
+local FLAME_FRAMES, FLAME_COLS, FLAME_FPS = 16, 4, 14
 
--- State
-local frame, dimmer
-local contentHost
-local pagePanels    = {}     -- pagePanels[key] = frame (cached)
-local stepDots      = {}     -- pool of MAX_DOTS dot textures
-local prevBtn, nextBtn, skipBtn, stepLabel
--- One dot per step. FLOW_CUSTOM is the longest flow and gained a step,
--- so the pool has to grow with it or the last dot is never drawn.
-local MAX_DOTS      = 8
+local frame, dimmer, stage
+local state = { step = "welcome", path = nil, choices = {}, custom = nil }
 
-local selectedPreset = "complet"
-local currentIndex   = 1
+-- ---------------------------------------------------------------------
+-- Small helpers
+-- ---------------------------------------------------------------------
+local function DB() return TomoModForeverDB end
 
--- "resolution" comes before "picker": the type sizes a resolution preset
--- writes are the ground the archetype presets build on. Choosing the
--- screen first and the role second is the order that does not undo work.
--- [1.4.0] "look" right after the picker: the archetype preset is written
--- when leaving the picker, so the look chosen next is never overwritten.
-local FLOW_PRESET = { "welcome", "resolution", "picker", "look", "recap" }
-local FLOW_CUSTOM = { "welcome", "resolution", "picker", "look", "custom_frames", "custom_barsskins", "custom_mythicqol", "recap" }
-local flow = FLOW_PRESET
-
-local function RebuildFlow()
-    if selectedPreset == "custom" then flow = FLOW_CUSTOM else flow = FLOW_PRESET end
-end
-
--- ============================================================
--- WIDGET HELPERS (légers, propres au look installeur)
--- ============================================================
-local function Sec(parent, text, y)
-    local lbl = parent:CreateFontString(nil, "OVERLAY")
-    lbl:SetFont(FONT_BOLD, 10, "")
-    lbl:SetPoint("TOPLEFT", 16, y - 6)
-    lbl:SetTextColor(A[1], A[2], A[3], 1)
-    lbl:SetText(string.upper(text or ""))
-    local line = parent:CreateTexture(nil, "ARTWORK")
-    line:SetTexture(WHITE)
-    line:SetHeight(Theme.Px(parent))
-    line:SetPoint("LEFT", lbl, "RIGHT", 10, 0)
-    line:SetPoint("RIGHT", parent, "RIGHT", -16, 0)
-    line:SetColorTexture(BD[1], BD[2], BD[3], 1)
-    return y - 30
-end
-
-local function Info(parent, text, y)
-    local lbl = parent:CreateFontString(nil, "OVERLAY")
-    lbl:SetFont(FONT, 11, "")
-    lbl:SetPoint("TOPLEFT",  16, y)
-    lbl:SetPoint("TOPRIGHT", -16, y)
-    lbl:SetJustifyH("LEFT")
-    lbl:SetSpacing(3)
-    lbl:SetTextColor(DM[1], DM[2], DM[3], 1)
-    lbl:SetText(text)
-    local rawH = lbl:GetStringHeight()
-    local h    = tonumber(tostring(rawH)) or 14
-    return y - (math.ceil(h / 14) * 17 + 8)
-end
-
--- A switch, the same control as in the settings window.
-local function Cb(parent, text, val, y, cb)
-    local f, ny = W.CreateCheckbox(parent, text, val and true or false, y, cb)
-    return f, ny - 1
-end
-
-local function BigBtn(parent, text, y, clickCb, accent, width)
-    local btn = Theme.Button(parent, text, accent and "primary" or "secondary", width or 260, 38, function()
-        if clickCb then clickCb() end
-    end)
-    Theme.SetFont(btn._label, 13, "semi")
-    btn:SetText(text)
-    btn:SetPoint("TOP", 0, y)
-    return btn
-end
-
--- ============================================================
--- DB helpers pour les pages personnalisées (path -> get/set)
--- ============================================================
 local function dbGet(path, default)
-    local node = TomoModForeverDB
-    for seg in string.gmatch(path, "[^.]+") do
+    local node = DB()
+    for seg in string.gmatch(path, "[^%.]+") do
         if type(node) ~= "table" then return default end
         node = node[seg]
     end
@@ -198,928 +52,664 @@ local function dbGet(path, default)
 end
 
 local function dbSet(path, value)
-    if P and P.SetPath then P.SetPath(TomoModForeverDB, path, value) end
+    local node = DB()
+    if type(node) ~= "table" then return end
+    local parts = {}
+    for seg in string.gmatch(path, "[^%.]+") do parts[#parts + 1] = seg end
+    for i = 1, #parts - 1 do
+        if type(node[parts[i]]) ~= "table" then node[parts[i]] = {} end
+        node = node[parts[i]]
+    end
+    node[parts[#parts]] = value
 end
 
--- Checkbox liée à un seul chemin DB booléen
-local function CbPath(parent, label, path, default, y)
-    local f, ny = Cb(parent, label, dbGet(path, default) ~= false, y, function(v)
-        dbSet(path, v)
-    end)
-    return f, ny
+local function Sound(kit)
+    if PlaySound and SOUNDKIT and SOUNDKIT[kit] then PlaySound(SOUNDKIT[kit]) end
 end
 
--- ============================================================
--- PAGE DEFINITIONS
--- pages[key] = { title, icon, build = function(c, p) ... return finalY end, onNext }
--- ============================================================
-local pages = {}
+-- Everything drawn by a step goes in its own frame, thrown away on leave.
+local function NewStage()
+    if stage then stage:Hide(); stage:SetParent(nil) end
+    stage = CreateFrame("Frame", nil, frame)
+    stage:SetFrameLevel(frame:GetFrameLevel() + 4)
+    stage:SetPoint("TOPLEFT", 40, -96)
+    stage:SetPoint("BOTTOMRIGHT", -40, 120)
+    if Theme.Animated() then
+        stage:SetAlpha(0)
+        Theme.FadeTo(stage, 1, 0.25)
+    end
+    return stage
+end
 
--- ── Bienvenue ──────────────────────────────────────────────
-pages.welcome = {
-    title = L["ins_pick_title"],
-    icon  = ICON_PATH .. "icon_general.tga",
-    showStepTitle = false,
-    build = function(c)
-        local logo = c:CreateTexture(nil, "OVERLAY")
-        logo:SetSize(60, 60); logo:SetPoint("TOP", 0, -18)
-        logo:SetTexture(LOGO_TEX); logo:SetVertexColor(A[1], A[2], A[3], 1)
+local function Para(parent, text, size, color, width)
+    local fs = Theme.Text(parent, size or 12, "regular", color or TC.text)
+    fs:SetWordWrap(true)
+    fs:SetJustifyH("CENTER")
+    fs:SetJustifyV("TOP")
+    if width then fs:SetWidth(width) end
+    fs:SetText(text)
+    return fs
+end
 
-        local title = c:CreateFontString(nil, "OVERLAY")
-        title:SetFont(FONT_BOLD, 20, ""); title:SetPoint("TOP", 0, -88)
-        title:SetText("|cffffd100Tomo|r|cfff2ebdbMod|r |cffc9a252Forever|r  v" .. (C_AddOns.GetAddOnMetadata("TomoModForever", "Version") or "?"))
-
-        local sub = c:CreateFontString(nil, "OVERLAY")
-        sub:SetFont(FONT, 12, ""); sub:SetPoint("TOP", 0, -116)
-        sub:SetTextColor(DM[1], DM[2], DM[3], 1)
-        sub:SetText(L["ins_subtitle"])
-
-        local desc = c:CreateFontString(nil, "OVERLAY")
-        desc:SetFont(FONT, 12, ""); desc:SetPoint("TOPLEFT", 50, -160); desc:SetPoint("TOPRIGHT", -50, -160)
-        desc:SetJustifyH("LEFT"); desc:SetSpacing(4); desc:SetWordWrap(true)
-        desc:SetTextColor(TX[1], TX[2], TX[3], 0.88)
-        desc:SetText(L["ins_v3_welcome_desc"])
-
-        return -320
-    end,
-}
-
--- ── Résolution ─────────────────────────────────────────────
--- Core/ResolutionPresets.lua existait depuis le lot 5 sans autre porte
--- d'entrée que /tmf resolution. C'est la première décision de l'installeur
--- après la bienvenue, parce qu'elle fixe les tailles de police sur
--- lesquelles les presets d'archétype viennent ensuite s'appuyer.
-pages.resolution = {
-    title = L["respreset_section"],
-    icon  = ICON_PATH .. "icon_general.tga",
-    build = function(c, p)
-        local RES = TomoMod_Resolution
-        local y = -6
-
-        if not RES or not RES.Tiers then
-            -- Le moteur vit dans l'addon de base. On le dit plutôt que
-            -- d'afficher une page de choix qui n'appliquerait rien.
-            return Info(c, L["respreset_unavailable"], y)
-        end
-
-        local pw, ph = RES.PhysicalSize()
-        local detected = RES.Detect()
-
-        y = Info(c, ph
-            and string.format(L["respreset_detected_fmt"], tostring(pw), tostring(ph), detected)
-            or  L["respreset_unknown"], y)
-
-        y = Sec(c, L["respreset_choose"], y)
-
-        -- BigBtn fige son état d'accent à la construction : ses handlers de
-        -- survol capturent le drapeau. Comme le palier retenu change au clic
-        -- et que la page est mise en cache, il faut un bouton repeignable.
-        local tiers   = RES.Tiers()
-        local buttons = {}
-
-        local function Paint()
-            local chosen = RES.Applied() or detected
-            for key, b in pairs(buttons) do b.SetActive(key == chosen) end
-        end
-
-        local function TierButton(key, label, yy)
-            local btn = CreateFrame("Button", nil, c, "BackdropTemplate")
-            btn:SetSize(300, 38); btn:SetPoint("TOP", 0, yy)
-            btn:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-            local lbl = btn:CreateFontString(nil, "OVERLAY")
-            lbl:SetFont(FONT_BOLD, 13, ""); lbl:SetPoint("CENTER"); lbl:SetText(label)
-
-            local active = false
-            function btn.SetActive(v)
-                active = v and true or false
-                if active then
-                    btn:SetBackdropColor(AD[1], AD[2], AD[3], 0.9)
-                    btn:SetBackdropBorderColor(A[1], A[2], A[3], 0.75)
-                    lbl:SetTextColor(1, 1, 1, 1)
-                else
-                    btn:SetBackdropColor(BG2[1], BG2[2], BG2[3], 1)
-                    btn:SetBackdropBorderColor(BD[1], BD[2], BD[3], 1)
-                    lbl:SetTextColor(TX[1], TX[2], TX[3], 1)
-                end
-            end
-            btn:SetScript("OnEnter", function()
-                btn:SetBackdropColor(A[1], A[2], A[3], 1)
-                lbl:SetTextColor(0.063, 0.052, 0.040, 1)
-            end)
-            btn:SetScript("OnLeave", function() btn.SetActive(active) end)
-            btn:SetScript("OnClick", function()
-                local rep = RES.Apply(key)
-                if rep and rep.ok then
-                    print("|cffffd100TomoModForever|r " .. string.format(
-                        L["respreset_applied_fmt"], key, rep.fonts or 0, rep.stamped or 0))
-                end
-                Paint()
-            end)
-            btn.SetActive(false)
-            return btn
-        end
-
-        -- Les paliers sont listés du plus grand au plus petit par le moteur ;
-        -- la page se lit mieux dans l'autre sens.
-        for i = #tiers, 1, -1 do
-            local t = tiers[i]
-            local d = RES.DescribeTier(t.key)
-            local label = L[t.label] or t.key
-            -- Meme marqueur que dans Accueil, et traduit : le mot etait
-            -- ecrit en anglais en dur des le depart.
-            if d and d.hasCapture then
-                label = label .. "  |cff00ff00" .. L["respreset_capture_tag"] .. "|r"
-            end
-            buttons[t.key] = TierButton(t.key, label, y)
-            y = y - 44
-        end
-
-        Paint()
-        p.Refresh = Paint
-
-        y = y - 4
-        local dTier = RES.DescribeTier(detected)
-        if dTier and dTier.floored then
-            y = Info(c, L["res_floored"], y)
-        end
-
-        y = Info(c, L["respreset_info"], y)
-        return y
-    end,
-}
-
--- ── Choix d'archétype (cartes) ─────────────────────────────
-pages.picker = {
-    title = L["ins_pick_title"],
-    icon  = ICON_PATH .. "icon_general.tga",
-    build = function(c, p)
-        -- Sous-titre
-        local sub = c:CreateFontString(nil, "OVERLAY")
-        sub:SetFont(FONT, 11, ""); sub:SetPoint("TOPLEFT", 14, -6); sub:SetPoint("TOPRIGHT", -14, -6)
-        sub:SetJustifyH("LEFT"); sub:SetTextColor(DM[1], DM[2], DM[3], 1)
-        sub:SetText(L["ins_pick_subtitle"])
-
-        -- Grille de cartes (2 colonnes)
-        local list   = P and P.GetList() or {}
-        local COLS   = 2
-        local MARGIN = 14
-        local GAP    = 12
-        local CARD_W = math.floor((CONTENT_W - MARGIN*2 - GAP*(COLS-1)) / COLS)
-        local CARD_H = 80
-        local ROW_GAP= 10
-        local startY = -32
-
-        local cards = {}
-
-        local rows    = math.ceil(#list / COLS)
-        local gridH   = rows * CARD_H + (rows - 1) * ROW_GAP
-        local descTop = startY - gridH - 14
-
-        -- Boîte de description (sous la grille)
-        local descBox = CreateFrame("Frame", nil, c, "BackdropTemplate")
-        descBox:SetPoint("TOPLEFT", MARGIN, descTop)
-        descBox:SetPoint("TOPRIGHT", -MARGIN, descTop)
-        descBox:SetHeight(96)
-        descBox:SetBackdrop({ bgFile=WHITE, edgeFile=WHITE, edgeSize=1 })
-        descBox:SetBackdropColor(0.055, 0.055, 0.07, 1)
-        descBox:SetBackdropBorderColor(BD[1], BD[2], BD[3], 1)
-
-        local descTitle = descBox:CreateFontString(nil, "OVERLAY")
-        descTitle:SetFont(FONT_BOLD, 12, ""); descTitle:SetPoint("TOPLEFT", 12, -10)
-        descTitle:SetTextColor(A[1], A[2], A[3], 1)
-
-        local descBody = descBox:CreateFontString(nil, "OVERLAY")
-        descBody:SetFont(FONT, 11, "")
-        descBody:SetPoint("TOPLEFT", 12, -30); descBody:SetPoint("BOTTOMRIGHT", -12, 8)
-        descBody:SetJustifyH("LEFT"); descBody:SetJustifyV("TOP"); descBody:SetSpacing(3)
-        descBody:SetWordWrap(true); descBody:SetTextColor(TX[1], TX[2], TX[3], 0.85)
-
-        -- Sélection (visuel + état + flow + dots)
-        local function Select(key)
-            selectedPreset = key
-            for _, card in ipairs(cards) do
-                card:SetSelected(card.presetKey == key)
-            end
-            for _, def in ipairs(list) do
-                if def.key == key then
-                    descTitle:SetText(def.name)
-                    descTitle:SetTextColor(def.color[1], def.color[2], def.color[3], 1)
-                    descBody:SetText(def.desc)
-                    break
-                end
-            end
-            RebuildFlow()
-            if INS._LayoutDots then INS._LayoutDots() end
-        end
-        p.Select = Select
-
-        -- Fabrique une carte
-        local function MakeCard(def, idx)
-            local col = (idx - 1) % COLS
-            local row = math.floor((idx - 1) / COLS)
-            local x = MARGIN + col * (CARD_W + GAP)
-            local y = startY - row * (CARD_H + ROW_GAP)
-
-            local btn = CreateFrame("Button", nil, c, "BackdropTemplate")
-            btn:SetSize(CARD_W, CARD_H); btn:SetPoint("TOPLEFT", x, y)
-            btn:SetBackdrop({ bgFile=WHITE, edgeFile=WHITE, edgeSize=1 })
-            btn.presetKey = def.key
-
-            local accent = btn:CreateTexture(nil, "ARTWORK")
-            accent:SetWidth(3); accent:SetPoint("TOPLEFT"); accent:SetPoint("BOTTOMLEFT")
-            accent:SetColorTexture(def.color[1], def.color[2], def.color[3], 1)
-
-            local ico = btn:CreateTexture(nil, "OVERLAY")
-            ico:SetSize(38, 38); ico:SetPoint("LEFT", 16, 0)
-            ico:SetTexture(def.icon)
-
-            local name = btn:CreateFontString(nil, "OVERLAY")
-            name:SetFont(FONT_BOLD, 14, ""); name:SetPoint("TOPLEFT", ico, "TOPRIGHT", 12, -2)
-            name:SetText(def.name)
-
-            local tag = btn:CreateFontString(nil, "OVERLAY")
-            tag:SetFont(FONT, 10, ""); tag:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -4)
-            tag:SetPoint("RIGHT", btn, "RIGHT", -10, 0)
-            tag:SetJustifyH("LEFT"); tag:SetTextColor(DM[1], DM[2], DM[3], 1)
-            tag:SetText(def.tagline)
-
-            -- Badge "Recommandé"
-            if def.recommended then
-                local badge = CreateFrame("Frame", nil, btn, "BackdropTemplate")
-                badge:SetSize(86, 16); badge:SetPoint("TOPRIGHT", -8, -8)
-                badge:SetBackdrop({ bgFile=WHITE, edgeFile=WHITE, edgeSize=1 })
-                badge:SetBackdropColor(A[1]*0.18, A[2]*0.18, A[3]*0.18, 1)
-                badge:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
-                local bt = badge:CreateFontString(nil, "OVERLAY")
-                bt:SetFont(FONT_BOLD, 9, ""); bt:SetPoint("CENTER")
-                bt:SetTextColor(A[1], A[2], A[3], 1); bt:SetText(L["ins_pick_recommended"])
-            end
-
-            local function SetSelected(sel)
-                btn._selected = sel
-                if sel then
-                    btn:SetBackdropColor(def.color[1]*0.16, def.color[2]*0.16, def.color[3]*0.16, 1)
-                    btn:SetBackdropBorderColor(def.color[1], def.color[2], def.color[3], 0.9)
-                    name:SetTextColor(1, 1, 1, 1)
-                    ico:SetVertexColor(1, 1, 1, 1)
-                else
-                    btn:SetBackdropColor(0.085, 0.085, 0.105, 1)
-                    btn:SetBackdropBorderColor(BD[1], BD[2], BD[3], 1)
-                    name:SetTextColor(0.86, 0.88, 0.87, 1)
-                    ico:SetVertexColor(0.78, 0.78, 0.82, 1)
-                end
-            end
-            btn.SetSelected = SetSelected
-
-            btn:SetScript("OnEnter", function()
-                if not btn._selected then
-                    btn:SetBackdropBorderColor(def.color[1]*0.7, def.color[2]*0.7, def.color[3]*0.7, 0.8)
-                end
-            end)
-            btn:SetScript("OnLeave", function() SetSelected(btn._selected) end)
-            btn:SetScript("OnClick", function() Select(def.key) end)
-            btn:SetScript("OnDoubleClick", function() Select(def.key); INS.Next() end)
-
-            SetSelected(false)
-            return btn
-        end
-
-        for i, def in ipairs(list) do
-            cards[i] = MakeCard(def, i)
-        end
-
-        Select(selectedPreset or "complet")
-
-        return descTop - 96 - 12
-    end,
-    onNext = function()
-        if selectedPreset ~= "custom" and P and P.Apply then
-            P.Apply(selectedPreset)
-        end
-    end,
-}
-
--- ── Personnalisé : Cadres ──────────────────────────────────
-pages.custom_frames = {
-    title = L["ins_custom_frames_title"],
-    icon  = ICON_PATH .. "icon_unitframes.tga",
-    build = function(c)
-        local y = -8
-        y = Info(c, L["ins_custom_frames_intro"], y)
-
-        y = Sec(c, L["ins_uf_section"], y)
-        local _, ny = CbPath(c, L["ins_uf_enable"],        "unitFrames.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_uf_hide_blizzard"], "unitFrames.hideBlizzardFrames", true, y); y = ny
-
-        y = Sec(c, L["ins_pf_section"], y)
-        local _, ny = CbPath(c, L["ins_pf_enable"],         "partyFrames.enabled", true, y); y = ny
-
-        y = Sec(c, L["ins_rf_section"], y)
-        local _, ny = CbPath(c, L["ins_rf_enable"],          "raidFrames.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_rf_show_dispel"],     "raidFrames.showDispel", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_rf_show_hots"],       "raidFrames.showHoTs", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_rf_show_defensives"], "raidFrames.showDefensives", true, y); y = ny
-
-        y = Sec(c, L["ins_cb_section"], y)
-        local _, ny = CbPath(c, L["ins_cb_enable"],      "castbars.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_cb_class_color"], "castbars.useClassColor", true, y); y = ny
-
-        y = Sec(c, L["ins_np_general"], y)
-        local _, ny = CbPath(c, L["ins_np_enable"],       "nameplates.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_np_class_colors"], "nameplates.useClassColors", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_np_castbar"],      "nameplates.showCastbar", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_np_auras"],        "nameplates.showAuras", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_tank_enable_np"],  "nameplates.tankMode", false, y); y = ny
-
-        y = Sec(c, L["ins_res_section"], y)
-        local _, ny = CbPath(c, L["ins_res_enable"], "resourceBars.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_cdm_enable"], "cooldownManager.enabled", true, y); y = ny
-
-        return y
-    end,
-}
-
--- ── Personnalisé : Barres & Skins ──────────────────────────
-pages.custom_barsskins = {
-    title = L["ins_custom_barsskins_title"],
-    icon  = ICON_PATH .. "icon_skins.tga",
-    build = function(c)
-        local y = -8
-        y = Info(c, L["ins_custom_barsskins_intro"], y)
-
-        y = Sec(c, L["ins_skins_section"], y)
-        local _, ny = CbPath(c, L["ins_skin_chat"],       "chatV4.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_skin_bag"],        "bagSkin.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_skin_tooltip"],    "tooltipSkin.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_skin_gamemenu"],   "gameMenuSkin.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_skin_objective"],  "objectiveTracker.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_skin_mail"],       "mailSkin.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_skin_reputation"], "reputationBar.enabled", true, y); y = ny
-
-        return y
-    end,
-}
-
--- ── Personnalisé : Confort ───────────────────────
-pages.custom_mythicqol = {
-    title = L["ins_custom_mythicqol_title"],
-    icon  = ICON_PATH .. "icon_qol.tga",
-    build = function(c)
-        local y = -8
-        y = Info(c, L["ins_custom_mythicqol_intro"], y)
-
-        y = Sec(c, L["ins_qol_interface_section"], y)
-        local _, ny = CbPath(c, L["ins_qol_minimap"],          "minimap.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_qol_waypoint"],         "waypoint.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_qol_afk"],              "afkDisplay.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_qol_frame_anchors"],    "frameAnchors.enabled", true, y); y = ny
-
-        y = Sec(c, L["ins_qol_auto_section"], y)
-        local _, ny = CbPath(c, L["ins_qol_fast_loot"],        "fastLoot.enabled", true, y); y = ny
-        -- autoVendorRepair : 2 clés liées (vendre gris + réparer)
-        local _, ny = Cb(c, L["ins_qol_auto_repair"],
-            (dbGet("autoVendorRepair.sellGrays", true) ~= false) or (dbGet("autoVendorRepair.autoRepair", true) ~= false),
-            y, function(v)
-                dbSet("autoVendorRepair.sellGrays", v)
-                dbSet("autoVendorRepair.autoRepair", v)
-            end); y = ny
-        local _, ny = CbPath(c, L["ins_qol_skip_cinematics"],   "cinematicSkip.enabled", true, y); y = ny
-        local _, ny = CbPath(c, L["ins_qol_hide_talking_head"], "hideTalkingHead.enabled", false, y); y = ny
-        local _, ny = CbPath(c, L["ins_qol_auto_accept"],       "autoAcceptInvite.enabled", false, y); y = ny
-        local _, ny = CbPath(c, L["ins_qol_auto_summon"],       "autoSummon.enabled", false, y); y = ny
-        local _, ny = CbPath(c, L["ins_qol_auto_fill_delete"],  "autoFillDelete.enabled", true, y); y = ny
-        -- autoQuest : 2 clés liées (accept + turn-in)
-        local _, ny = Cb(c, L["ins_qol_auto_quest"],
-            (dbGet("autoQuest.autoAccept", false) ~= false),
-            y, function(v)
-                dbSet("autoQuest.autoAccept", v)
-                dbSet("autoQuest.autoTurnIn", v)
-            end); y = ny
-
-        y = Sec(c, L["ins_sound_activation"], y)
-        local _, ny = CbPath(c, L["ins_sound_enable"], "lustSound.enabled", true, y); y = ny
-
-        return y
-    end,
-}
-
--- ── Visuel (1.4.0) ─────────────────────────────────────────
--- Style des cadres d'unité (TMF, Forever, Animation) et couleur des motifs
--- Forever (chat, minimap, damage meter). Écrit tout de suite : le chat, la
--- minimap et le meter, visibles derrière l'assistant, changent au clic ;
--- les cadres d'unité suivent au rechargement.
-local LOOK_STYLES = {
-    { value = "tmf",       name = "TMF",       desc = "ins_look_tmf_desc" },
-    { value = "forever",   name = "Forever",   desc = "ins_look_forever_desc" },
-    { value = "animation", name = "Animation", desc = "ins_look_anim_desc" },
-}
-local LOOK_COLOURS = {
-    { value = "forever", label = "tint_forever" },
-    { value = "gold",    label = "tint_gold" },
-    { value = "black",   label = "tint_black" },
+-- ---------------------------------------------------------------------
+-- Colour of the patterns (chat, minimap, damage meter): live
+-- ---------------------------------------------------------------------
+local COLOURS = {
+    { value = "forever", label = "tint_forever", rgb = { 0.788, 0.635, 0.322 } },
+    { value = "gold",    label = "tint_gold",    rgb = { 1.000, 0.820, 0.000 } },
+    { value = "black",   label = "tint_black",   rgb = { 0.180, 0.170, 0.160 } },
     { value = "class",   label = "tint_class" },
 }
-
-local function CurrentColour()
-    local c = dbGet("chatV4.chromeColor", "forever")
-    return c or "forever"
-end
 
 local function ApplyColour(mode)
     dbSet("chatV4.chromeColor", mode)
     dbSet("minimap.borderColor", mode)
     local FC = TomoMod_ForeverChrome
     if FC then
-        FC.SetGroupTint("chat", mode)
-        FC.SetGroupTint("minimap", mode)
-        FC.SetGroupTint("installer", mode)
+        pcall(FC.SetGroupTint, "chat", mode)
+        pcall(FC.SetGroupTint, "minimap", mode)
     end
-    if TomoMod_Minimap and TomoMod_Minimap.CreateBorder then TomoMod_Minimap.CreateBorder() end
-    -- Damage meter: the colour belongs to its Forever skin, so the skin goes
-    -- with it (bar settings kept).
+    if TomoMod_Minimap and TomoMod_Minimap.CreateBorder then pcall(TomoMod_Minimap.CreateBorder) end
     if type(TomoModForeverDamageMeterDB) == "table" then
         TomoModForeverDamageMeterDB.foreverColor = mode
         local DMns = TomoMod and TomoMod.DM
-        if DMns and DMns.db and DMns.db.skin ~= "FOREVER" and DMns.ApplySkin then DMns.ApplySkin("FOREVER", false) end
-        if FC then FC.SetGroupTint("meter", mode) end
+        if DMns and DMns.db and DMns.db.skin ~= "FOREVER" and DMns.ApplySkin then pcall(DMns.ApplySkin, "FOREVER", false) end
+        if FC then pcall(FC.SetGroupTint, "meter", mode) end
     end
 end
 
-local function LookCard(parent, w, h)
+-- ---------------------------------------------------------------------
+-- Buttons of the footer
+-- ---------------------------------------------------------------------
+local nav = {}
+
+local function SetNav(backFn, nextText, nextFn, nextEnabled)
+    nav.back:SetShown(backFn ~= nil)
+    nav.backFn = backFn
+    nav.next:SetShown(nextText ~= nil)
+    if nextText then nav.next:SetText(nextText) end
+    nav.nextFn = nextFn
+    nav.next:SetEnabledState(nextEnabled ~= false)
+end
+
+local STEPS = { welcome = 1, path = 2, look = 3, done = 4 }
+local function SetProgress(step)
+    local n = STEPS[step] or 1
+    for i, d in ipairs(nav.dots) do
+        d:SetVertexColor(i <= n and 1 or 0.35, i <= n and 0.82 or 0.32, i <= n and 0.35 or 0.28, i <= n and 1 or 0.8)
+        d:SetSize(i == n and 12 or 8, i == n and 12 or 8)
+    end
+end
+
+local Show   -- forward
+
+-- ---------------------------------------------------------------------
+-- STEP 1: welcome and the three paths
+-- ---------------------------------------------------------------------
+local PATHS = {
+    { key = "full", emblem = "emblem_full",
+      fr = "Complète", en = "Complete",
+      tfr = "Tout TomoMod Forever, d'un coup.", ten = "All of TomoMod Forever, at once.",
+      lines = {
+        { "Chaque élément allumé", "Every element lit" },
+        { "Le HUD Forever, le codex, les sacs, la discussion", "The Forever HUD, the codex, bags, chat" },
+        { "Pour qui connaît déjà les addons", "For players used to addons" },
+      } },
+    { key = "discover", emblem = "emblem_discover", recommended = true,
+      fr = "Découverte", en = "Discovery",
+      tfr = "L'essentiel, et cinq questions simples.", ten = "The essentials, and five simple questions.",
+      lines = {
+        { "Les éléments utiles pour bien débuter", "The useful elements to start well" },
+        { "Tu choisis ce qui remplace le jeu", "You choose what replaces the game's" },
+        { "Le reste s'allume plus tard, à ton rythme", "The rest can be lit later, at your pace" },
+      } },
+    { key = "custom", emblem = "emblem_custom",
+      fr = "À la carte", en = "Custom",
+      tfr = "Chaque élément, un par un.", ten = "Every element, one by one.",
+      lines = {
+        { "Tous les éléments, rangés par chapitre", "Every element, sorted by chapter" },
+        { "Un sceau pour allumer ou éteindre", "One seal to turn on or off" },
+        { "Pour les vétérans exigeants", "For demanding veterans" },
+      } },
+}
+
+local function PathCard(parent, p, w, h)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(w, h)
-    local fill, edge = Theme.Panel(b, TC.surface, TC.border)
-    function b:SetSelected(sel)
-        self._selected = sel
-        if sel then
-            Theme.SetColor(fill, TC.accent, 0.14)
-            edge:SetColor(TC.accentHi, 1)
-            edge:SetThickness(2)
-        else
-            Theme.SetColor(fill, TC.surface)
-            edge:SetColor(TC.border, 1)
-            edge:SetThickness(1)
-        end
+    local fill = b:CreateTexture(nil, "BACKGROUND")
+    fill:SetAllPoints()
+    fill:SetColorTexture(0.04, 0.035, 0.03, 0.82)
+    local edge = Theme.Border(b, TC.border)
+    local orn = O.Frame(b, { corner = 26 })
+    orn:SetAlpha(0.35)
+    local glow = O.Glow(b, w * 1.2, { 1, 0.6, 0.25, 0.25 }, "BACKGROUND", 2)
+    glow:SetPoint("TOP", 0, 30)
+    glow:Hide()
+    local emblem = b:CreateTexture(nil, "ARTWORK")
+    emblem:SetSize(78, 78)
+    emblem:SetPoint("TOP", 0, -20)
+    emblem:SetTexture(O.Tex(p.emblem))
+    emblem:SetVertexColor(O.GOLD[1], O.GOLD[2], O.GOLD[3], 0.9)
+    local name = O.Title(b, 20, TC.title)
+    name:SetPoint("TOP", emblem, "BOTTOM", 0, -10)
+    name:SetJustifyH("CENTER")
+    name:SetText(T(p.fr, p.en))
+    local tag = Theme.Text(b, 11, "regular", TC.text)
+    tag:SetPoint("TOP", name, "BOTTOM", 0, -8)
+    tag:SetWidth(w - 30)
+    tag:SetJustifyH("CENTER")
+    tag:SetWordWrap(true)
+    tag:SetText(T(p.tfr, p.ten))
+    local y = -186
+    for _, ln in ipairs(p.lines) do
+        local dot = b:CreateTexture(nil, "ARTWORK")
+        dot:SetTexture(Theme.WHITE)
+        dot:SetSize(5, 5)
+        dot:SetRotation(math.pi / 4)
+        dot:SetVertexColor(O.GOLD_D[1], O.GOLD_D[2], O.GOLD_D[3], 1)
+        dot:SetPoint("TOPLEFT", 22, y - 5)
+        local t = Theme.Text(b, 10, "regular", TC.textDim)
+        t:SetPoint("TOPLEFT", 34, y)
+        t:SetWidth(w - 52)
+        t:SetWordWrap(true)
+        t:SetJustifyV("TOP")
+        t:SetText(T(ln[1], ln[2]))
+        y = y - 30
     end
-    b:SetScript("OnEnter", function(self)
-        if not self._selected then edge:SetColor(TC.borderHi, 1); Theme.SetColor(fill, TC.hover) end
-    end)
-    b:SetScript("OnLeave", function(self) self:SetSelected(self._selected) end)
+    if p.recommended then
+        local badge = Theme.Badge(b, T("Conseillé", "Recommended"), O.GOLD)
+        badge:SetPoint("TOP", 0, 8)
+    end
+    function b:SetSelected(on)
+        self.selected = on
+        edge:SetColor(on and O.GOLD or TC.border, 1)
+        edge:SetThickness(on and 2 or 1)
+        orn:SetAlpha(on and 1 or 0.35)
+        glow:SetShown(on)
+        emblem:SetVertexColor(on and 1 or O.GOLD[1], on and 0.9 or O.GOLD[2], on and 0.6 or O.GOLD[3], on and 1 or 0.8)
+    end
+    b:SetScript("OnEnter", function(self) if not self.selected then orn:SetAlpha(0.7); edge:SetColor(O.BRONZE, 1) end end)
+    b:SetScript("OnLeave", function(self) self:SetSelected(self.selected) end)
+    b:SetSelected(false)
     return b
 end
 
-pages.look = {
-    title = L["ins_look_title"],
-    icon  = ICON_PATH .. "icon_skins.tga",
-    build = function(c, p)
-        local y = -6
-        y = Info(c, L["ins_look_intro"], y)
-
-        -- Cadres d'unité : trois cartes
-        y = Sec(c, L["ins_look_frames"], y)
-        local MARGIN, GAP = 14, 10
-        local cw = math.floor((CONTENT_W - MARGIN * 2 - GAP * 2) / 3)
-        local styleCards = {}
-        local function PaintStyles()
-            local cur = dbGet("unitFrames.style", "tmf") or "tmf"
-            for _, card in ipairs(styleCards) do card:SetSelected(card.value == cur) end
+local function StepWelcome()
+    state.step = "welcome"
+    SetProgress("welcome")
+    local s = NewStage()
+    local intro = Para(s, T("Installe-toi près du feu. Choisis comment tu veux commencer : tout pourra se changer ensuite dans le Grimoire (/tmf), élément par élément.",
+        "Sit down by the fire. Choose how you want to start: everything can be changed later in the Grimoire (/tmf), element by element."), 12, TC.text, W_ - 160)
+    intro:SetPoint("TOP", 0, 0)
+    local gap = 18
+    local cw = math.floor((W_ - 80 - gap * 2) / 3)
+    local cards = {}
+    for i, p in ipairs(PATHS) do
+        local c = PathCard(s, p, cw, 290)
+        c:SetPoint("TOPLEFT", (i - 1) * (cw + gap), -50)
+        c:SetScript("OnClick", function(self)
+            for _, o in ipairs(cards) do o:SetSelected(o == self) end
+            state.path = p.key
+            Sound("IG_MAINMENU_OPTION_CHECKBOX_ON")
+            nav.next:SetEnabledState(true)
+        end)
+        c:SetScript("OnDoubleClick", function(self) self:Click(); if nav.nextFn then nav.nextFn() end end)
+        if state.path == p.key then c:SetSelected(true) end
+        if Theme.Animated() then
+            c:SetAlpha(0)
+            C_Timer.After(0.12 * i, function() Theme.FadeTo(c, 1, 0.3) end)
         end
-        for i, st in ipairs(LOOK_STYLES) do
-            local card = LookCard(c, cw, 62)
-            card:SetPoint("TOPLEFT", MARGIN + (i - 1) * (cw + GAP), y)
-            card.value = st.value
-            local name = card:CreateFontString(nil, "OVERLAY")
-            name:SetFont(FONT_BOLD, 14, ""); name:SetPoint("TOPLEFT", 12, -10)
-            name:SetTextColor(1, 0.82, 0, 1); name:SetText(st.name)
-            local d = card:CreateFontString(nil, "OVERLAY")
-            d:SetFont(FONT, 10, ""); d:SetPoint("TOPLEFT", 12, -32); d:SetPoint("RIGHT", -10, 0)
-            d:SetJustifyH("LEFT"); d:SetWordWrap(true)
-            d:SetTextColor(TX[1], TX[2], TX[3], 0.85); d:SetText(L[st.desc])
-            card:SetScript("OnClick", function()
-                dbSet("unitFrames.style", st.value)
-                PaintStyles()
-            end)
-            styleCards[i] = card
-        end
-        y = y - 62 - 14
-
-        -- Couleur des motifs : quatre choix et un aperçu teinté en direct
-        y = Sec(c, L["ins_look_colour"], y)
-        local FC = TomoMod_ForeverChrome
-        local previewW, previewH = 250, 112
-        local preview = CreateFrame("Frame", nil, c)
-        preview:SetSize(previewW, previewH)
-        preview:SetPoint("TOPRIGHT", -MARGIN - 8, y - 10)
-        if FC then
-            FC.Frame(preview, { group = "installer", outset = 4, edge = 8, corner = 26, crest = true,
-                crestWidth = 96, crestY = 8, fill = true, fillAlpha = 0.95, glintDelay = 4 })
-            local plateHost = CreateFrame("Frame", nil, preview)
-            plateHost:SetSize(170, 30); plateHost:SetPoint("TOP", 0, -26)
-            plateHost:SetFrameLevel(preview:GetFrameLevel() + 20)
-            FC.Plate(plateHost, "ARTWORK", nil, "installer")
-            local t = plateHost:CreateFontString(nil, "OVERLAY")
-            t:SetFont(FONT_BOLD, 12, ""); t:SetPoint("CENTER"); t:SetTextColor(1, 0.82, 0, 1)
-            t:SetText("TomoMod Forever")
-            local dv = preview:CreateTexture(nil, "ARTWORK")
-            dv:SetSize(200, 10); dv:SetPoint("TOP", 0, -68)
-            FC.Track(dv, "divider", "installer", 0.9)
-            FC.SetGroupTint("installer", CurrentColour())
-        end
-
-        local colourBtns = {}
-        local function PaintColours()
-            local cur = CurrentColour()
-            for _, b in ipairs(colourBtns) do b:SetSelected(b.value == cur) end
-        end
-        local by = y - 6
-        for _, col in ipairs(LOOK_COLOURS) do
-            local b = LookCard(c, 250, 28)
-            b:SetPoint("TOPLEFT", MARGIN + 8, by)
-            b.value = col.value
-            local sw = b:CreateTexture(nil, "OVERLAY")
-            sw:SetSize(14, 14); sw:SetPoint("LEFT", 8, 0)
-            local rgb = (FC and FC.TintColor(col.value)) or (FC and FC.C.bronze) or { 0.62, 0.42, 0.21 }
-            if col.value == "forever" and FC then rgb = FC.C.bronze end
-            sw:SetColorTexture(rgb[1], rgb[2], rgb[3], 1)
-            local lbl = b:CreateFontString(nil, "OVERLAY")
-            lbl:SetFont(FONT_BOLD, 11, ""); lbl:SetPoint("LEFT", sw, "RIGHT", 8, 0)
-            lbl:SetTextColor(TX[1], TX[2], TX[3], 1); lbl:SetText(L[col.label])
-            b:SetScript("OnClick", function()
-                ApplyColour(col.value)
-                PaintColours()
-            end)
-            colourBtns[#colourBtns + 1] = b
-            by = by - 32
-        end
-        y = math.min(by, y - previewH - 20) - 6
-        y = Info(c, L["ins_look_colour_info"], y)
-
-        p.Refresh = function() PaintStyles(); PaintColours() end
-        PaintStyles(); PaintColours()
-        return y
-    end,
-}
-
--- ── Récap / Reload ─────────────────────────────────────────
-pages.recap = {
-    title = L["ins_recap_title"],
-    icon  = ICON_PATH .. "icon_general.tga",
-    build = function(c, p)
-        local logo = c:CreateTexture(nil, "OVERLAY")
-        logo:SetSize(52, 52); logo:SetPoint("TOP", 0, -22)
-        logo:SetTexture(LOGO_TEX); logo:SetVertexColor(A[1], A[2], A[3], 1)
-
-        local check = c:CreateFontString(nil, "OVERLAY")
-        check:SetFont(FONT_BOLD, 22, ""); check:SetPoint("TOP", 0, -86)
-        check:SetTextColor(A[1], A[2], A[3], 1); check:SetText(L["ins_done_check"])
-
-        local presetLbl = c:CreateFontString(nil, "OVERLAY")
-        presetLbl:SetFont(FONT, 13, ""); presetLbl:SetPoint("TOP", 0, -120)
-        presetLbl:SetTextColor(TX[1], TX[2], TX[3], 1)
-
-        local desc = c:CreateFontString(nil, "OVERLAY")
-        desc:SetFont(FONT, 11, ""); desc:SetPoint("TOPLEFT", 50, -152); desc:SetPoint("TOPRIGHT", -50, -152)
-        desc:SetJustifyH("LEFT"); desc:SetSpacing(4); desc:SetWordWrap(true)
-        desc:SetTextColor(TX[1], TX[2], TX[3], 0.82)
-        desc:SetText(L["ins_recap_desc"] .. "\n\n" .. T(
-            "Après le rechargement, |cffffd100/tmf edit|r (ou le bouton Mode édition des réglages) place et aligne chaque élément à la souris.",
-            "After the reload, |cffffd100/tmf edit|r (or the Edit mode button in the settings) places and aligns every element with the mouse."))
-
-        BigBtn(c, L["ins_done_reload"], -240, function()
-            if TomoModForeverDB and TomoModForeverDB.installer then TomoModForeverDB.installer.completed = true end
-            ReloadUI()
-        end, true, 280)
-
-        -- Rafraîchit le libellé de preset à l'entrée
-        local lookLbl = c:CreateFontString(nil, "OVERLAY")
-        lookLbl:SetFont(FONT, 11, ""); lookLbl:SetPoint("TOP", presetLbl, "BOTTOM", 0, -6)
-        lookLbl:SetTextColor(DM[1], DM[2], DM[3], 1)
-
-        p.Refresh = function()
-            if selectedPreset == "custom" then
-                presetLbl:SetText(L["ins_recap_custom"])
-            else
-                local def  = P and P.Get and P.Get(selectedPreset)
-                local name = def and L["preset_" .. def.key .. "_name"] or selectedPreset
-                presetLbl:SetText(string.format(L["ins_recap_preset"], name))
-            end
-            local styleName = ({ tmf = "TMF", forever = "Forever", animation = "Animation" })[dbGet("unitFrames.style", "tmf") or "tmf"] or "TMF"
-            local colourName = L["tint_" .. CurrentColour()] or CurrentColour()
-            lookLbl:SetText(string.format(L["ins_look_recap"], styleName, colourName))
-        end
-
-        return -300
-    end,
-}
-
--- ============================================================
--- PAGE PANEL FACTORY (conteneur scrollable + build)
--- ============================================================
-local function GetOrBuildPage(key)
-    if pagePanels[key] then return pagePanels[key] end
-
-    local SCROLL_W, SCROLL_PAD = 5, 8
-    local p = CreateFrame("Frame", nil, contentHost)
-    p:Hide()
-    p:SetAllPoints(contentHost)
-
-    local track = p:CreateTexture(nil, "BACKGROUND")
-    track:SetWidth(SCROLL_W)
-    track:SetPoint("TOPRIGHT",    -SCROLL_PAD, -SCROLL_PAD)
-    track:SetPoint("BOTTOMRIGHT", -SCROLL_PAD,  SCROLL_PAD)
-    track:SetColorTexture(0.12, 0.12, 0.16, 0.70)
-    track:Hide()
-
-    local thumbF = CreateFrame("Frame", nil, p)
-    thumbF:SetWidth(SCROLL_W)
-    local thumbTex = thumbF:CreateTexture(nil, "OVERLAY")
-    thumbTex:SetAllPoints(); thumbTex:SetColorTexture(A[1], A[2], A[3], 0.75)
-    thumbF:Hide()
-
-    local sf = CreateFrame("ScrollFrame", nil, p)
-    sf:SetPoint("TOPLEFT", 0, 0)
-    sf:SetPoint("BOTTOMRIGHT", -SF_INSET, 0)
-    p._sf = sf
-
-    local c = CreateFrame("Frame", nil, sf)
-    c:SetWidth(CONTENT_W); c:SetHeight(1)
-    sf:SetScrollChild(c)
-
-    local finalY = pages[key] and pages[key].build and pages[key].build(c, p) or -10
-    c:SetHeight(math.max(math.abs(finalY) + 20, 100))
-
-    local function Upd()
-        local sfH  = sf:GetHeight() or 0
-        local cH   = c:GetHeight()  or 0
-        local maxS = cH - sfH
-        if maxS <= 0 then track:Hide(); thumbF:Hide(); return end
-        track:Show(); thumbF:Show()
-        local trkH  = sfH - 2 * SCROLL_PAD
-        local ratio = sfH / cH
-        local thH   = math.max(20, math.floor(trkH * ratio))
-        thumbF:SetHeight(thH)
-        local cur = sf:GetVerticalScroll()
-        local thY = (maxS > 0) and (cur / maxS) * (trkH - thH) or 0
-        thumbF:ClearAllPoints()
-        thumbF:SetPoint("TOPRIGHT", p, "TOPRIGHT", -SCROLL_PAD, -(SCROLL_PAD + thY))
+        cards[i] = c
     end
-    p._upd = Upd
+    SetNav(nil, T("Continuer", "Continue"), function() Show("path") end, state.path ~= nil)
+end
 
-    sf:EnableMouseWheel(true)
-    sf:SetScript("OnMouseWheel", function(self, delta)
-        local cur = self:GetVerticalScroll()
-        self:SetVerticalScroll(math.max(0, math.min(cur - delta * 36, self:GetVerticalScrollRange())))
-        Upd()
+-- ---------------------------------------------------------------------
+-- STEP 2a: Complete
+-- ---------------------------------------------------------------------
+local function StepFull(s)
+    local n = 0
+    for _, e in ipairs(Hub.List()) do if Hub.IsSwitch(e) then n = n + 1 end end
+    local emblem = s:CreateTexture(nil, "ARTWORK")
+    emblem:SetSize(110, 110)
+    emblem:SetPoint("TOP", 0, -10)
+    emblem:SetTexture(O.Tex("emblem_full"))
+    emblem:SetVertexColor(1, 0.86, 0.5, 1)
+    local t = O.Title(s, 22, TC.title)
+    t:SetPoint("TOP", emblem, "BOTTOM", 0, -14)
+    t:SetJustifyH("CENTER")
+    t:SetText(string.format(T("%d éléments vont s'allumer", "%d elements will light up"), n))
+    local p = Para(s, T("Le HUD Forever, les cadres de groupe et de raid, les plaques de nom, la discussion, les sacs, le suivi des quêtes, le codex, les outils du marchand, l'hôtel des ventes, les jeux de vol... Tout TomoMod Forever. Chaque élément s'éteint ensuite d'un clic dans le Grimoire.",
+        "The Forever HUD, party and raid frames, nameplates, chat, bags, the quest tracker, the codex, merchant tools, the auction house, flight games... All of TomoMod Forever. Every element can be turned off later with one click in the Grimoire."), 12, TC.textDim, 620)
+    p:SetPoint("TOP", t, "BOTTOM", 0, -14)
+end
+
+-- ---------------------------------------------------------------------
+-- STEP 2b: Discovery (five questions)
+-- ---------------------------------------------------------------------
+local function Choice(parent, q, w)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetSize(w, 50)
+    local bg = f:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(0.04, 0.035, 0.03, 0.78)
+    Theme.Border(f, TC.border)
+    local e = Hub.BY_KEY[q.key]
+    local sock = O.Socket(f, 36)
+    sock:SetPoint("LEFT", 8, 0)
+    sock:SetIcon(e and Hub.Icon(e))
+    local text = Theme.Text(f, 12, "semi", TC.text)
+    text:SetPoint("LEFT", sock, "RIGHT", 10, 0)
+    text:SetPoint("RIGHT", f, "RIGHT", -330, 0)
+    text:SetWordWrap(true)
+    text:SetText(T(q.qfr, q.qen))
+    local no = Theme.Button(f, T(q.nfr, q.nen), "secondary", 150, 30)
+    no:SetPoint("RIGHT", -10, 0)
+    local yes = Theme.Button(f, T(q.yfr, q.yen), "secondary", 150, 30)
+    yes:SetPoint("RIGHT", no, "LEFT", -8, 0)
+    local function Paint()
+        local v = state.choices[q.key]
+        if v == nil then v = q.default end
+        yes:SetKind(v and "primary" or "secondary")
+        no:SetKind(v and "secondary" or "primary")
+        sock:SetDim(not v)
+    end
+    yes:SetScript("OnClick", function() state.choices[q.key] = true; Sound("IG_MAINMENU_OPTION_CHECKBOX_ON"); Paint() end)
+    no:SetScript("OnClick", function() state.choices[q.key] = false; Sound("IG_MAINMENU_OPTION_CHECKBOX_OFF"); Paint() end)
+    Paint()
+    return f
+end
+
+local function StepDiscover(s)
+    local p = Para(s, T("L'essentiel sera allumé pour toi. Réponds à ces questions, le reste (codex, voyages, confort...) est déjà prêt et s'ajuste plus tard.",
+        "The essentials will be lit for you. Answer these questions; the rest (codex, travels, comfort...) is already set and can be adjusted later."), 12, TC.text, W_ - 160)
+    p:SetPoint("TOP", 0, 0)
+    local y = -46
+    for i, q in ipairs(Hub.DISCOVER_CHOICES) do
+        if Hub.BY_KEY[q.key] and Hub.IsAvailable(Hub.BY_KEY[q.key]) then
+            local c = Choice(s, q, W_ - 120)
+            c:SetPoint("TOP", 0, y)
+            if Theme.Animated() then
+                c:SetAlpha(0)
+                C_Timer.After(0.08 * i, function() Theme.FadeTo(c, 1, 0.25) end)
+            end
+            y = y - 58
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------
+-- STEP 2c: Custom (every element, one seal each)
+-- ---------------------------------------------------------------------
+local function StepCustom(s)
+    if not state.custom then state.custom = Hub.Snapshot() end
+    local p = Para(s, T("Allume ce que tu veux garder. Survole un élément pour savoir ce qu'il fait.",
+        "Light what you want to keep. Hover an element to see what it does."), 12, TC.text, W_ - 160)
+    p:SetPoint("TOP", 0, 0)
+    local host = CreateFrame("Frame", nil, s)
+    host:SetPoint("TOPLEFT", 0, -28)
+    host:SetPoint("BOTTOMRIGHT", 0, 0)
+    local bg = host:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(0.03, 0.025, 0.02, 0.72)
+    Theme.Border(host, TC.border)
+    local scroll = TomoMod_Widgets.CreateScrollPanel(host)
+    local child = scroll.child
+    local COLS, ROW_H = 3, 40
+    local colW = math.floor((W_ - 80 - 30) / COLS)
+    local y = -8
+    for _, ch in ipairs(Hub.CHAPTERS) do
+        local list = {}
+        for _, e in ipairs(Hub.List(ch.key)) do if Hub.IsSwitch(e) then list[#list + 1] = e end end
+        if #list > 0 then
+            local h = O.Title(child, 15, ch.color and { ch.color[1], ch.color[2], ch.color[3], 1 } or TC.title)
+            h:SetPoint("TOPLEFT", 12, y)
+            h:SetText(Hub.ChapterName(ch))
+            local all = Theme.Button(child, T("Tout", "All"), "ghost", 54, 20, function()
+                for _, e in ipairs(list) do state.custom[e.key] = true end
+                Show("path")
+            end)
+            all:SetPoint("LEFT", h, "RIGHT", 10, 0)
+            local none = Theme.Button(child, T("Rien", "None"), "ghost", 54, 20, function()
+                for _, e in ipairs(list) do state.custom[e.key] = false end
+                Show("path")
+            end)
+            none:SetPoint("LEFT", all, "RIGHT", 2, 0)
+            y = y - 26
+            for i, e in ipairs(list) do
+                local col = (i - 1) % COLS
+                if col == 0 and i > 1 then y = y - ROW_H end
+                local r = CreateFrame("Frame", nil, child)
+                r:SetSize(colW - 6, ROW_H - 4)
+                r:SetPoint("TOPLEFT", 10 + col * colW, y)
+                r:EnableMouse(true)
+                local sock = O.Socket(r, 30)
+                sock:SetPoint("LEFT", 2, 0)
+                sock:SetIcon(Hub.Icon(e))
+                local seal = O.Seal(r, 26, function(want) state.custom[e.key] = want; sock:SetDim(not want) end)
+                seal:SetPoint("RIGHT", -4, 0)
+                local n = Theme.Text(r, 11, "semi", TC.text)
+                n:SetPoint("LEFT", sock, "RIGHT", 8, 0)
+                n:SetPoint("RIGHT", seal, "LEFT", -6, 0)
+                n:SetText(Hub.Name(e))
+                local on = state.custom[e.key] and true or false
+                seal:SetOn(on)
+                sock:SetDim(not on)
+                r:SetScript("OnEnter", function(self) Theme.Tooltip(self, Hub.Name(e), Hub.Desc(e), "ANCHOR_TOP") end)
+                r:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+            end
+            y = y - ROW_H - 10
+        end
+    end
+    child:SetHeight(math.abs(y) + 10)
+    if scroll.UpdateScroll then scroll.UpdateScroll() end
+end
+
+local function StepPath()
+    state.step = "path"
+    SetProgress("path")
+    local s = NewStage()
+    if state.path == "full" then StepFull(s)
+    elseif state.path == "discover" then StepDiscover(s)
+    else StepCustom(s) end
+    SetNav(function() Show("welcome") end, T("Continuer", "Continue"), function() Show("look") end)
+end
+
+-- ---------------------------------------------------------------------
+-- STEP 3: the look (colour of the patterns, side of the Grimoire)
+-- ---------------------------------------------------------------------
+local function Swatch(parent, c, selected, onClick)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(150, 74)
+    local bg = b:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(0.04, 0.035, 0.03, 0.85)
+    local edge = Theme.Border(b, selected and O.GOLD or TC.border)
+    edge:SetThickness(selected and 2 or 1)
+    local chip = b:CreateTexture(nil, "ARTWORK")
+    chip:SetSize(40, 22)
+    chip:SetPoint("TOP", 0, -12)
+    local rgb = c.rgb
+    if not rgb then
+        local _, cls = UnitClass("player")
+        local cc = cls and RAID_CLASS_COLORS and RAID_CLASS_COLORS[cls]
+        rgb = cc and { cc.r, cc.g, cc.b } or { 0.6, 0.6, 0.6 }
+    end
+    chip:SetColorTexture(rgb[1], rgb[2], rgb[3], 1)
+    local t = Theme.Text(b, 10, "semi", selected and TC.title or TC.text)
+    t:SetPoint("BOTTOM", 0, 10)
+    t:SetWidth(140)
+    t:SetJustifyH("CENTER")
+    t:SetText((L and L[c.label]) or c.value)
+    b:SetScript("OnClick", onClick)
+    return b
+end
+
+local function StepLook()
+    state.step = "look"
+    SetProgress("look")
+    local s = NewStage()
+    local h = O.Title(s, 18, TC.title)
+    h:SetPoint("TOP", 0, 0)
+    h:SetJustifyH("CENTER")
+    h:SetText(T("Couleur des motifs", "Colour of the patterns"))
+    local p = Para(s, T("Moulures, coins et plaques de la discussion, de la minicarte et du compteur de dégâts. Le changement se voit tout de suite derrière le feu.",
+        "Mouldings, corners and plates of the chat, the minimap and the damage meter. The change shows at once behind the fire."), 11, TC.textDim, 620)
+    p:SetPoint("TOP", h, "BOTTOM", 0, -8)
+    local cur = dbGet("chatV4.chromeColor", "forever") or "forever"
+    local total = #COLOURS * 150 + (#COLOURS - 1) * 12
+    for i, c in ipairs(COLOURS) do
+        local sw = Swatch(s, c, cur == c.value, function()
+            ApplyColour(c.value)
+            Sound("IG_MAINMENU_OPTION_CHECKBOX_ON")
+            Show("look")
+        end)
+        sw:SetPoint("TOPLEFT", s, "TOP", -total / 2 + (i - 1) * 162, -70)
+    end
+
+    local h2 = O.Title(s, 18, TC.title)
+    h2:SetPoint("TOP", 0, -178)
+    h2:SetJustifyH("CENTER")
+    h2:SetText(T("Place du Grimoire", "Place of the Grimoire"))
+    local p2 = Para(s, T("Le Grimoire (/tmf) s'ouvre contre un bord de l'écran : ton jeu reste visible pendant les réglages.",
+        "The Grimoire (/tmf) opens against an edge of the screen: your game stays visible while you set things."), 11, TC.textDim, 620)
+    p2:SetPoint("TOP", h2, "BOTTOM", 0, -8)
+    local gui = TMF.GuiDB and TMF.GuiDB() or (DB() and DB().configGUI) or {}
+    local side = gui.side == "left" and "left" or "right"
+    local left = Theme.Button(s, T("À gauche", "On the left"), side == "left" and "primary" or "secondary", 180, 32, function()
+        gui.side = "left"; Show("look")
     end)
-    sf:SetScript("OnShow",        function(self) C_Timer.After(0, Upd) end)
-    sf:SetScript("OnSizeChanged", function(self, w) if w and w > 10 then c:SetWidth(w) end; Upd() end)
+    left:SetIcon("arrow_left", 12)
+    left:SetPoint("TOPRIGHT", s, "TOP", -6, -248)
+    local right = Theme.Button(s, T("À droite", "On the right"), side == "right" and "primary" or "secondary", 180, 32, function()
+        gui.side = "right"; Show("look")
+    end)
+    right:SetIcon("arrow_right", 12)
+    right:SetPoint("TOPLEFT", s, "TOP", 6, -248)
 
-    pagePanels[key] = p
-    return p
+    SetNav(function() Show("path") end, T("Continuer", "Continue"), function() Show("done") end)
 end
 
--- ============================================================
--- CHROME UPDATE (dots, counter, step title, nav buttons)
--- ============================================================
--- [2.0] A segmented progress bar: one segment per step, gold up to the
--- current one.
-function INS._LayoutDots()
-    local n = #flow
-    local GAP, MARGIN = 6, 24
-    local segW = math.floor((PANEL_W - MARGIN * 2 - GAP * (n - 1)) / n)
-    for i = 1, MAX_DOTS do
-        local dot = stepDots[i]
-        if not dot then break end
-        if i <= n then
-            dot:Show()
-            dot:ClearAllPoints()
-            dot:SetSize(segW, i == currentIndex and 4 or 3)
-            dot:SetPoint("LEFT", dot:GetParent(), "LEFT", MARGIN + (i - 1) * (segW + GAP), 0)
-            if i == currentIndex then
-                dot:SetColorTexture(TC.accentHi[1], TC.accentHi[2], TC.accentHi[3], 1)
-            elseif i < currentIndex then
-                dot:SetColorTexture(A[1], A[2], A[3], 0.85)
-            else
-                dot:SetColorTexture(BD[1], BD[2], BD[3], 1)
-            end
-        else
-            dot:Hide()
+-- ---------------------------------------------------------------------
+-- STEP 4: done
+-- ---------------------------------------------------------------------
+local function CountLit()
+    local n, total = 0, 0
+    for _, e in ipairs(Hub.List()) do
+        if Hub.IsSwitch(e) then
+            total = total + 1
+            local v
+            if state.path == "full" then v = true
+            elseif state.path == "discover" then
+                v = state.choices[e.key]
+                if v == nil then
+                    for _, q in ipairs(Hub.DISCOVER_CHOICES) do if q.key == e.key then v = q.default end end
+                end
+                if v == nil then v = e.essential end
+            else v = state.custom and state.custom[e.key] end
+            if v then n = n + 1 end
         end
     end
+    return n, total
 end
 
-local function UpdateChrome()
-    local key  = flow[currentIndex]
-    local page = pages[key]
-
-    INS._LayoutDots()
-
-    if stepLabel then
-        stepLabel:SetText(string.format(L["ins_step_counter"], currentIndex, #flow))
-    end
-    if frame._stepTitle then
-        if page and page.showStepTitle == false then
-            frame._stepTitle:SetText("")
-            if frame._stepIcon then frame._stepIcon:Hide() end
-        else
-            frame._stepTitle:SetText(page and page.title or "")
-            if frame._stepIcon then
-                frame._stepIcon:Show()
-                frame._stepIcon:SetTexture(page and page.icon)
-                frame._stepIcon:SetVertexColor(A[1], A[2], A[3], 1)
-            end
+local function Finish()
+    local choices = state.path == "custom" and state.custom or state.choices
+    if state.path == "discover" then
+        for _, q in ipairs(Hub.DISCOVER_CHOICES) do
+            if choices[q.key] == nil then choices[q.key] = q.default end
         end
     end
-
-    prevBtn:SetShown(currentIndex > 1)
-
-    local isRecap = (key == "recap")
-    nextBtn:SetShown(not isRecap)
-    skipBtn:SetShown(not isRecap)
-    if not isRecap then
-        local nextKey = flow[currentIndex + 1]
-        nextBtn:SetText(nextKey == "recap" and L["ins_btn_finish"] or L["ins_btn_next"])
+    Hub.ApplySetup(state.path or "discover", choices)
+    local ins = DB() and DB().installer
+    if type(ins) == "table" then
+        ins.completed = true
+        ins.seenV2 = true
+        ins.path = state.path
     end
+    ReloadUI()
 end
 
--- ============================================================
--- NAVIGATION
--- ============================================================
-function INS.GoTo(index)
+local function StepDone()
+    state.step = "done"
+    SetProgress("done")
+    local s = NewStage()
+    local n, total = CountLit()
+    local t = O.Title(s, 26, TC.title)
+    t:SetPoint("TOP", 0, -20)
+    t:SetJustifyH("CENTER")
+    t:SetText(T("Le feu est prêt", "The fire is ready"))
+    local d = O.Divider(s, 320)
+    d:SetPoint("TOP", t, "BOTTOM", 0, -10)
+    local p = Para(s, string.format(T("%d éléments sur %d vont s'allumer. L'interface va se recharger pour tout mettre en place.\n\nOuvre ton Grimoire avec /tmf : un sceau par élément, et chaque carte fait briller l'élément à l'écran quand tu la survoles.",
+        "%d of %d elements will light up. The interface will reload to set everything up.\n\nOpen your Grimoire with /tmf: one seal per element, and every card makes the element glow on screen when you hover it."), n, total), 12, TC.text, 600)
+    p:SetPoint("TOP", d, "BOTTOM", 0, -16)
+    SetNav(function() Show("look") end, T("Allumer le feu", "Light the fire"), Finish)
+end
+
+-- ---------------------------------------------------------------------
+-- Router
+-- ---------------------------------------------------------------------
+Show = function(step)
     if not frame then return end
-    index = math.max(1, math.min(#flow, index))
-    local key = flow[index]
-
-    for _, p in pairs(pagePanels) do
-        p:Hide()
-        if p._sf then p._sf:SetVerticalScroll(0) end
-    end
-
-    local panel = GetOrBuildPage(key)
-    panel:Show()
-    currentIndex = index
-
-    if key == "picker" and panel.Select  then panel.Select(selectedPreset) end
-    if key == "resolution" and panel.Refresh then panel.Refresh() end
-    if key == "recap"  and panel.Refresh then panel.Refresh() end
-    if key == "look"   and panel.Refresh then panel.Refresh() end
-
-    if panel._upd then C_Timer.After(0, panel._upd) end
-    UpdateChrome()
+    if GameTooltip then GameTooltip:Hide() end
+    if step == "welcome" then StepWelcome()
+    elseif step == "path" then StepPath()
+    elseif step == "look" then StepLook()
+    else StepDone() end
 end
 
-function INS.Next()
-    local key  = flow[currentIndex]
-    local page = pages[key]
-    if page and page.onNext then page.onNext() end
-    RebuildFlow()  -- onNext (picker) peut avoir changé selectedPreset
-    INS.GoTo(currentIndex + 1)
-end
-
-function INS.Prev()
-    INS.GoTo(currentIndex - 1)
-end
-
--- ============================================================
--- FRAME CONSTRUCTION
--- ============================================================
-local function BuildFrame()
+-- ---------------------------------------------------------------------
+-- Window: the night camp
+-- ---------------------------------------------------------------------
+local function Create()
+    if frame then return end
     dimmer = CreateFrame("Frame", nil, UIParent)
     dimmer:SetFrameStrata("DIALOG")
     dimmer:SetAllPoints(UIParent)
     dimmer:EnableMouse(true)
-    local dimTex = dimmer:CreateTexture(nil, "BACKGROUND")
-    dimTex:SetAllPoints(); dimTex:SetColorTexture(0, 0, 0, 0.60)
+    local dim = dimmer:CreateTexture(nil, "BACKGROUND")
+    dim:SetAllPoints()
+    dim:SetColorTexture(0, 0, 0, 0.72)
     dimmer:Hide()
 
-    frame = CreateFrame("Frame", "TomoModInstallerFrame", UIParent)
-    frame:SetSize(PANEL_W, PANEL_H)
-    frame:SetPoint("CENTER")
+    frame = CreateFrame("Frame", "TomoModInstallerFrame", dimmer)
+    frame:SetSize(W_, H_)
+    frame:SetPoint("CENTER", 0, 10)
     frame:SetFrameStrata("DIALOG")
-    frame:SetFrameLevel(150)
-    Theme.Panel(frame, TC.bg, TC.borderHi)
-    Theme.Shadow(frame, 22, 0.9)
-    frame:SetMovable(true); frame:EnableMouse(true)
+    frame:SetFrameLevel(dimmer:GetFrameLevel() + 5)
+    frame:EnableMouse(true)
+    frame:SetMovable(true)
+    frame:SetClampedToScreen(true)
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-    frame:Hide()
-    -- Escape is captured by the window itself (never UISpecialFrames: see
-    -- TomoMod_Utils.CloseOnEscape for the taint story).
-    TomoMod_Utils.CloseOnEscape(_G["TomoModInstallerFrame"])
+    TomoMod_Utils.CloseOnEscape(frame, function() INS.Hide() end)
+    Theme.Shadow(frame, 26, 0.95)
 
-    -- ── HEADER ─────────────────────────────────────────────
-    local hBar = CreateFrame("Frame", nil, frame)
-    hBar:SetPoint("TOPLEFT", 1, -1); hBar:SetPoint("TOPRIGHT", -1, -1); hBar:SetHeight(HEADER_H)
-    Theme.Fill(hBar, TC.panel, "BACKGROUND", -7)
-    local hAccent = hBar:CreateTexture(nil, "ARTWORK")
-    hAccent:SetTexture(WHITE); hAccent:SetHeight(2)
-    hAccent:SetPoint("TOPLEFT"); hAccent:SetPoint("TOPRIGHT")
-    hAccent:SetColorTexture(A[1], A[2], A[3], 0.9)
+    -- night sky over the whole window, ground at the bottom
+    local sky = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+    sky:SetAllPoints()
+    sky:SetTexture(O.Tex("camp_scene"))
+    local veil = frame:CreateTexture(nil, "BACKGROUND", nil, -6)
+    veil:SetAllPoints()
+    veil:SetColorTexture(0, 0, 0, 0.38)
+    O.Frame(frame, { corner = 48, inset = 3 })
 
-    local hLogo = hBar:CreateTexture(nil, "OVERLAY")
-    hLogo:SetSize(30, 30); hLogo:SetPoint("LEFT", 14, 0)
-    hLogo:SetTexture(Theme.LOGO)
-    local hTitle = hBar:CreateFontString(nil, "OVERLAY")
-    hTitle:SetFont(FONT_BOLD, 14, ""); hTitle:SetPoint("LEFT", hLogo, "RIGHT", 10, 0)
-    hTitle:SetTextColor(TX[1], TX[2], TX[3], 1)
-    hTitle:SetText(L["ins_header_title"])
+    -- the fire
+    -- The fire's light stays inside the window (the glow is larger than
+    -- the room under the fire).
+    local clip = CreateFrame("Frame", nil, frame)
+    clip:SetPoint("TOPLEFT", 3, -3)
+    clip:SetPoint("BOTTOMRIGHT", -3, 3)
+    if clip.SetClipsChildren then clip:SetClipsChildren(true) end
+    clip:SetFrameLevel(frame:GetFrameLevel())
+    local fireHost = CreateFrame("Frame", nil, clip)
+    fireHost:SetSize(140, 120)
+    fireHost:SetPoint("BOTTOM", 0, 7)
+    local halo = O.Glow(fireHost, 380, { 1, 0.5, 0.15, 0.55 }, "BACKGROUND", 2)
+    halo:SetPoint("CENTER", fireHost, "BOTTOM", 0, 30)
+    local logs = fireHost:CreateTexture(nil, "ARTWORK", nil, 1)
+    logs:SetTexture(O.Tex("logs"))
+    logs:SetSize(110, 55)
+    logs:SetPoint("BOTTOM", 0, 0)
+    local flames = fireHost:CreateTexture(nil, "ARTWORK", nil, 3)
+    flames:SetTexture(FLAMES)
+    flames:SetBlendMode("ADD")
+    flames:SetSize(92, 92)
+    flames:SetPoint("BOTTOM", 0, 18)
+    local embers = O.Embers(fireHost, 22, 120, 260)
+    embers:SetPoint("BOTTOM", 0, 30)
+    local t0 = GetTime()
+    fireHost:SetScript("OnUpdate", function()
+        local e = GetTime() - t0
+        if Theme.Animated() then
+            local i = math.floor(e * FLAME_FPS) % FLAME_FRAMES
+            local col, row = i % FLAME_COLS, math.floor(i / FLAME_COLS)
+            flames:SetTexCoord(col / FLAME_COLS, (col + 1) / FLAME_COLS, row / FLAME_COLS, (row + 1) / FLAME_COLS)
+            halo:SetAlpha(0.45 + 0.12 * math.sin(e * 7) + 0.06 * math.sin(e * 13))
+        else
+            flames:SetTexCoord(0, 1 / FLAME_COLS, 0, 1 / FLAME_COLS)
+        end
+    end)
 
-    local closeBtn = Theme.IconButton(hBar, "close", 30, function()
-        if TomoModForeverDB and TomoModForeverDB.installer then TomoModForeverDB.installer.completed = true end
-        INS.Hide()
-    end, L["ins_btn_skip"])
-    closeBtn:SetPoint("RIGHT", -10, 0)
+    -- title
+    local logo = frame:CreateTexture(nil, "ARTWORK")
+    logo:SetSize(46, 46)
+    logo:SetPoint("TOPLEFT", 28, -22)
+    logo:SetTexture(Theme.LOGO)
+    local title = O.Title(frame, 26, TC.title)
+    title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 12, -2)
+    title:SetText(T("Le Feu de camp", "The Campfire"))
+    local sub = Theme.Text(frame, 11, "regular", TC.textDim)
+    sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
+    sub:SetText(T("Installation de TomoMod Forever", "TomoMod Forever setup") .. "  " .. tostring(TMF.version or ""))
+    local close = Theme.IconButton(frame, "close", 30, function() INS.Hide() end, T("Fermer", "Close"),
+        T("Tu pourras revenir au feu avec /tmf install.", "You can come back to the fire with /tmf install."))
+    close:SetPoint("TOPRIGHT", -16, -16)
 
-    stepLabel = hBar:CreateFontString(nil, "OVERLAY")
-    stepLabel:SetFont(FONT_BOLD, 10, ""); stepLabel:SetPoint("RIGHT", closeBtn, "LEFT", -12, 0)
-    stepLabel:SetTextColor(DM[1], DM[2], DM[3], 1)
-
-    -- ── PROGRESS ───────────────────────────────────────────
-    local dotHost = CreateFrame("Frame", nil, frame)
-    dotHost:SetPoint("TOPLEFT", 0, -HEADER_H); dotHost:SetPoint("TOPRIGHT", 0, -HEADER_H); dotHost:SetHeight(DOTS_H)
-    for i = 1, MAX_DOTS do
-        local dot = dotHost:CreateTexture(nil, "OVERLAY")
-        dot:SetTexture(WHITE)
-        dot:SetSize(9, 3)
-        dot:SetPoint("LEFT", dotHost, "LEFT", 0, 0)
-        dot:SetColorTexture(BD[1], BD[2], BD[3], 1)
-        dot:Hide()
-        stepDots[i] = dot
+    -- footer: back, progress embers, next
+    nav.back = Theme.Button(frame, T("Retour", "Back"), "secondary", 140, 34, function() if nav.backFn then nav.backFn() end end)
+    nav.back:SetIcon("chev_left", 11)
+    nav.back:SetPoint("BOTTOMLEFT", 36, 34)
+    nav.next = Theme.Button(frame, T("Continuer", "Continue"), "primary", 180, 34, function() if nav.nextFn then nav.nextFn() end end)
+    nav.next:SetPoint("BOTTOMRIGHT", -36, 34)
+    nav.back:SetFrameLevel(frame:GetFrameLevel() + 6)
+    nav.next:SetFrameLevel(frame:GetFrameLevel() + 6)
+    nav.dots = {}
+    for i = 1, 4 do
+        local d = frame:CreateTexture(nil, "OVERLAY")
+        d:SetTexture(O.Tex("glow"))
+        d:SetBlendMode("ADD")
+        d:SetSize(8, 8)
+        d:SetPoint("TOP", frame, "TOP", (i - 2.5) * 22, -34)
+        nav.dots[i] = d
     end
 
-    -- ── STEP TITLE ─────────────────────────────────────────
-    local stFrame = CreateFrame("Frame", nil, frame)
-    stFrame:SetPoint("TOPLEFT", 0, -(HEADER_H + DOTS_H)); stFrame:SetPoint("TOPRIGHT", 0, -(HEADER_H + DOTS_H))
-    stFrame:SetHeight(TITLE_H)
-
-    local stepIcon = stFrame:CreateTexture(nil, "OVERLAY")
-    stepIcon:SetSize(20, 20); stepIcon:SetPoint("LEFT", 24, 0)
-    frame._stepIcon = stepIcon
-    local stepTitleLbl = stFrame:CreateFontString(nil, "OVERLAY")
-    stepTitleLbl:SetFont(FONT_BOLD, 17, ""); stepTitleLbl:SetPoint("LEFT", stepIcon, "RIGHT", 10, 0)
-    stepTitleLbl:SetTextColor(TX[1], TX[2], TX[3], 1)
-    frame._stepTitle = stepTitleLbl
-
-    local stLine = frame:CreateTexture(nil, "ARTWORK")
-    stLine:SetTexture(WHITE)
-    stLine:SetHeight(Theme.Px(frame))
-    stLine:SetPoint("TOPLEFT", 16, -(HEADER_H + DOTS_H + TITLE_H)); stLine:SetPoint("TOPRIGHT", -16, -(HEADER_H + DOTS_H + TITLE_H))
-    stLine:SetColorTexture(BD[1], BD[2], BD[3], 1)
-
-    -- ── CONTENT HOST ───────────────────────────────────────
-    contentHost = CreateFrame("Frame", nil, frame)
-    contentHost:SetPoint("TOPLEFT", 0, -(HEADER_H + DOTS_H + TITLE_H + 1))
-    contentHost:SetPoint("BOTTOMRIGHT", 0, NAV_H)
-    contentHost:SetClipsChildren(true)
-
-    -- ── NAV BAR ────────────────────────────────────────────
-    local navBar = CreateFrame("Frame", nil, frame)
-    navBar:SetPoint("BOTTOMLEFT", 1, 1); navBar:SetPoint("BOTTOMRIGHT", -1, 1); navBar:SetHeight(NAV_H)
-    Theme.Fill(navBar, TC.panel, "BACKGROUND", -7)
-    local navLine = navBar:CreateTexture(nil, "ARTWORK")
-    navLine:SetTexture(WHITE)
-    navLine:SetHeight(Theme.Px(navBar)); navLine:SetPoint("TOPLEFT"); navLine:SetPoint("TOPRIGHT")
-    navLine:SetColorTexture(BD[1], BD[2], BD[3], 1)
-
-    prevBtn = Theme.Button(navBar, L["ins_btn_prev"], "secondary", 140, 34, function() INS.Prev() end)
-    prevBtn:SetIcon("chev_left", 11)
-    prevBtn:SetPoint("LEFT", 16, 0)
-
-    nextBtn = Theme.Button(navBar, L["ins_btn_next"], "primary", 170, 34, function() INS.Next() end)
-    nextBtn:SetPoint("RIGHT", -16, 0)
-
-    skipBtn = Theme.Button(navBar, L["ins_btn_skip"], "ghost", 150, 26, function()
-        if TomoModForeverDB and TomoModForeverDB.installer then TomoModForeverDB.installer.completed = true end
-        INS.Hide()
+    frame:SetScript("OnHide", function()
+        if GameTooltip then GameTooltip:Hide() end
     end)
-    skipBtn:SetPoint("CENTER")
 end
 
--- ============================================================
--- PUBLIC API
--- ============================================================
+-- ---------------------------------------------------------------------
+-- Public API
+-- ---------------------------------------------------------------------
 function INS.Show()
-    if not frame then BuildFrame() end
-    -- Repart d'un état neuf : on reconstruit les pages depuis la DB
-    -- actuelle (évite des cases en cache divergeant de la DB).
-    for _, p in pairs(pagePanels) do p:Hide() end
-    pagePanels = {}
-    selectedPreset = "complet"
-    RebuildFlow()
+    Create()
+    state = { step = "welcome", path = nil, choices = {}, custom = nil }
+    local C = TomoMod_Config
+    if C and C.Hide then C.Hide() end
     dimmer:Show()
     frame:Show()
-    INS.GoTo(1)
+    if Theme.Animated() then
+        frame:SetAlpha(0)
+        Theme.FadeTo(frame, 1, 0.35)
+    end
+    Sound("IG_CHARACTER_INFO_OPEN")
+    Show("welcome")
 end
 
 function INS.Hide()
     if dimmer then dimmer:Hide() end
-    if frame  then frame:Hide()  end
+    -- Closing without finishing is a choice too: the fire is not offered
+    -- again at every login.
+    local ins = DB() and DB().installer
+    if type(ins) == "table" and not ins.completed then
+        ins.completed = true
+        if TMF.Print then TMF.Print(T("Le feu de camp t'attend avec /tmf install.", "The campfire waits for you with /tmf install.")) end
+    end
 end
+
+--- Jump to a step, optionally with a path chosen ("full", "discover",
+--- "custom"). Used by the diagnostics and by the tests.
+function INS.GoTo(step, path)
+    if not frame then return end
+    if path then state.path = path end
+    Show(step)
+end
+
+function INS.Finish() Finish() end
 
 function INS.Toggle()
-    if frame and frame:IsShown() then INS.Hide() else INS.Show() end
+    if dimmer and dimmer:IsShown() then INS.Hide() else INS.Show() end
 end
-
--- First-run auto-opening is bootstrapped from Core/OptionsLoader.lua.
--- This file is LoadOnDemand and therefore cannot reliably own PLAYER_LOGIN.

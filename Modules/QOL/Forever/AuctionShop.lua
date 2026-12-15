@@ -46,8 +46,9 @@ end
 local function P(msg) print("|cffffd100TomoModForever|r " .. msg) end
 
 local function Expert()
-    local g = TomoModForeverDB and TomoModForeverDB.configGUI
-    return type(g) == "table" and g.expert == true
+    -- [2.1.0] No more simple / expert mode: the module's own switch in
+    -- the module list decides alone.
+    return true
 end
 
 --- Turned on, the reagent tab wanted, and the settings in expert mode.

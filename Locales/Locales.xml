@@ -44,5 +44,7 @@
     <Script file="Locale_201.lua" />
     <!-- 2.0.2: fixes (world map in combat, Cooldown Manager clicks, totem bar), feats scroll bar. -->
     <Script file="Locale_202.lua" />
+    <!-- 2.1.0: the Grimoire, the Campfire, one HUD, lighter textures. -->
+    <Script file="Locale_210.lua" />
     <Script file="Locale_Compat.lua" />
 </Ui>

@@ -14,7 +14,7 @@ local ADDON_FONT_BOLD = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppi
 local TEX_RING        = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Waypoint\\Ring"
 local TEX_ARROW       = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Waypoint\\arrow-neutral"
 local TEX_NAV_ARROW   = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Waypoint\\arrow-forever.tga"
-local TEX_BEAM_ATLAS  = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Waypoint\\Waypoint"
+local TEX_BEAM_ATLAS  = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Waypoint\\WaypointAtlas.tga"
 local TEX_BEAM_MASK   = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Waypoint\\Mask-Beam"
 local TEX_SOLID       = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\solid"
 

@@ -37,17 +37,15 @@
 1. Download the release archive.
 2. Copy the two folders into the Forever client's `Interface\AddOns\` folder:
    - `TomoModForever`
-   - `TomoModForever_Options` (the settings window, loaded when you open it)
+   - `TomoModForever_Options` (the Grimoire and the Campfire, loaded when you open them)
 3. Start the game and enable both on the character select screen.
 
 > Do not run **TomoMod** and **TomoModForever** at the same time: they share their Lua globals. TMF keeps its own settings (`TomoModForeverDB`), so the two never overwrite each other's profiles.
 
 ## First steps
 
-- On first login, the **installer** walks you through the essentials: the frame style, the full HUD look, the chat, bags and the main options. You can run it again with `/tmf install`.
-- `/tmf` opens the settings. They come in two modes:
-  - **Simple** (default): the options a new player needs, in plain words.
-  - **Expert**: every option, plus the advanced modules (TMF action bars, DoT finish, auction house, graphics, diagnostics, new ranks…). Switch at the top of the window; the change applies at once.
+- On first login, the **Campfire** sets you up in three ways: **Complete** (every element lit), **Discovery** (the essentials, plus five simple questions: frames, chat, bags, quest tracker, auto quests) or **Custom** (every element, one seal each). Then the colour of the patterns and the side of the Grimoire. Run it again with `/tmf install`.
+- `/tmf` opens the **Grimoire**, docked on the edge of the screen so the game stays visible. One chapter per family (Hero, Group, Combat, Adventure, Interface, Comfort, Trade, Tools), one card per element with a seal to light it or put it out. Hovering a card makes the real element glow on screen. Each element's sheet folds its advanced options under *More settings*.
 - `/tmf layout` enters **layout mode** to move and size every element. Elements snap to each other, and `/tmf help` lists every command.
 - After each update, a **What's new** window lists the changes in your language.
 
@@ -55,10 +53,8 @@
 
 ## Interface
 
-### Unit frames, in three styles
-- **TMF**: the default style, clean bars with class colours, auras, cast and absorb display.
-- **Forever**: a compact style dressed in the game's own Forever plate and ring art, with state decorations. The portrait is optional and only available in this style.
-- **Animation**: an animated HUD built on arcs (health, power, threat, castbar) around the character, with a central animation. Its settings (out-of-combat opacity, size of the parts) sit under *Shared style*.
+### Unit frames: the Forever HUD
+- One look, dressed in the game's own Forever plate, portrait ring and level disc, with state decorations (elite and rare dragon, quest mark, combat swords, resting and threat glow). Width and scale are set per frame.
 
 Player, target, target of target, pet (with **loyalty and diet** for hunters), focus, boss frames, and the shaman **totem bar**.
 
@@ -72,9 +68,9 @@ Player, target, target of target, pet (with **loyalty and diet** for hunters), f
 - **Castbars**: player, target and focus, with spark animations and an interrupt-ready colour.
 - **Resources**: combo points, mana, rage, energy, with a soft glow.
 - **Threat bar**.
-- **DoT finish** (expert, idea from *Does It Die*): tells you when your damage over time will kill the target on its own, so you can stop casting. It works without the combat log and with Forever's secret values.
+- **DoT finish** (idea from *Does It Die*): tells you when your damage over time will kill the target on its own, so you can stop casting. It works without the combat log and with Forever's secret values.
 - **Cooldown manager** and **spell bars**: your cooldowns as icons or bars, with proc glows and key binds.
-- **Action bars** (expert, inspired by AishCore): TMF's own bars, off by default, with linked sets (bar 1 settings shared by bars 2 and 3), a magnet in layout mode for bars 1 to 8, and skins for Blizzard's bars when they are off. `/kb` opens quick key binding: hover a button, press a key.
+- **Action bars** (inspired by AishCore): TMF's own bars, an element of their own, off by default, with linked sets (bar 1 settings shared by bars 2 and 3), a magnet in layout mode for bars 1 to 8, and skins for Blizzard's bars when they are off. `/kb` opens quick key binding: hover a button, press a key.
 - **Combat text**, **cursor ring**, **Bloodlust sound**, **screen edge alerts**.
 
 ---
@@ -85,7 +81,7 @@ Player, target, target of target, pet (with **loyalty and diet** for hunters), f
 - **Camp HUD**: near a campfire, a round HUD lets you sit with one click and shows what the camp gives you (`/tmf camp`).
 - **Missing buffs**: what your group is missing from your class.
 - **Trainer reminder**: every even level, a discreet reminder with the class trainer's icon, name and the cost of your new spells.
-- **New ranks**: when you learn a new rank, the old one on your bars is updated (ask first or automatic). Expert.
+- **New ranks**: when you learn a new rank, the old one on your bars is updated (ask first or automatic).
 - **Bag space**: an animated alert when your bags fill up, and **triage** that numbers the cheapest items to drop first (`/tmf triage`).
 - **Notifications**: quest completed or turned in, rare loot, reputation, discovery, spells learned.
 - **Quest items**: highlighted in TMF's bags (gold edge or icon) so you never sell what a quest needs.
@@ -93,7 +89,7 @@ Player, target, target of target, pet (with **loyalty and diet** for hunters), f
 - **Gathering tips**: herb and ore tooltips show the skill the node needs, coloured by your chance to raise your skill.
 - **Quest rewards**: a purse marks the choice that sells for the most at a vendor.
 - **Adventure comforts** (some inspired by Leatrix Plus): accept resurrections, maximum camera zoom, hide screen effects (drunk, death), *Learn all* at trainers, hide red error messages.
-- **Graphics** (expert): Forever-friendly CVar presets, all off by default.
+- **Graphics**: Forever-friendly CVar presets, all off by default.
 
 ## Dungeons and quests
 
@@ -127,7 +123,7 @@ Player, target, target of target, pet (with **loyalty and diet** for hunters), f
 - **Companion status** (`/cs`): pet and summon state for pet classes.
 - **Fishing**: one key equips the pole, applies a lure and casts, then reels in. A double right-click casts, and your weapons are put back on a few seconds after you stop. The fishing level of each zone is shown.
 - **Alts** (`/tmfalts`, ported from TomoSync, without the retail Warband bank): how many of an item each of your characters owns, shown in tooltips.
-- **Auction house** (expert only):
+- **Auction house** (an element of its own, off by default):
   - **Scanner**: a panel beside the auction house with a *Scan* button, an animated progress bar and the age of the last scan. Prices then appear in item tooltips.
   - **TMF shopping tab**: a tab at the bottom of the auction house. From a profession recipe, *Find the reagents* adds the recipe; the tab shows each reagent needed, in your bags and missing, with its price, and buys the missing ones at the lowest price after a confirmation.
 
@@ -174,7 +170,7 @@ Records are kept per character. A favourite game can open directly without the c
 |---|---|
 | `/tmf` | Opens the settings |
 | `/tmf help` | Lists every command |
-| `/tmf install` | Runs the installer again |
+| `/tmf install` | Opens the Campfire (setup) again |
 | `/tmf layout` | Layout mode |
 | `/tmf modules` | Turns modules on and off |
 | `/tmf backup`, `/tmf context`, `/tmf resolution` | Profile backups, context profiles, resolution presets |
@@ -186,7 +182,7 @@ Records are kept per character. A favourite game can open directly without the c
 | `/tmfboat` | Boat and zeppelin timers |
 | `/tmfrare` | Rares |
 | `/tmfalts` | Items on your alts |
-| `/tmfdot` | DoT finish (expert) |
+| `/tmfdot` | DoT finish |
 | `/tmffeed` | Feed your pet (hunter) |
 | `/tml` | Mail |
 | `/tdm` | Damage meter |

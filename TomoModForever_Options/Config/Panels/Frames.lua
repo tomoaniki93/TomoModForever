@@ -105,25 +105,55 @@ local function BuildUnitPage(page, u)
 
     -- ---- Size ---------------------------------------------------------
     local c = page:Card(T("Taille", "Size"))
-    local FOREVER_UNITS = { player = true, target = true, focus = true, targettarget = true, pet = true, focustarget = true }
-    if TomoModForeverDB.unitFrames.style == "forever" and FOREVER_UNITS[unit] then
-        c:Info(T("Style Forever actif : ces tailles sont celles du style TMF. Les tailles Forever se règlent dans Cadres > Style commun > Tailles Forever.",
-                 "Forever look on: these sizes are the TMF look's. The Forever sizes are set in Frames > Shared style > Forever sizes."))
-    end
-    c:Slider(T("Largeur", "Width"), p .. "width", 60, 500, 1, ap)
-    c:Slider(T("Hauteur de la barre de vie", "Health bar height"), p .. "healthHeight", 8, 80, 1, ap)
-    if unit == "player" then
-        c:Slider(T("Hauteur de la barre de mana / énergie", "Mana / energy bar height"), p .. "powerHeight", 0, 30, 1, ap, nil,
-            T("0 = pas de barre. Si ta ressource est affichée au centre de l'écran, cette barre n'apparaît pas (voir plus bas).",
-              "0 = no bar. If your resource is shown in the middle of the screen, this bar is not drawn (see below)."))
+    local FOREVER_UNITS = { player = true, target = true, focus = true, targettarget = true, pet = true }
+    if FOREVER_UNITS[unit] then
+        -- [2.1.0] One HUD (Forever): the art keeps its proportions, width
+        -- stretches the middle of the plate, scale grows the whole frame.
+        local UFm = TomoMod_UnitFrames
+        local def = (UFm and UFm.FOREVER_ART_DEFAULTS and UFm.FOREVER_ART_DEFAULTS[unit]) or { width = 170, scale = 1 }
+        local function ArtSize(key, toUI, fromUI)
+            return {
+                get = function()
+                    local t = TomoModForeverDB.unitFrames.foreverArtSizes
+                    local u = type(t) == "table" and t[unit]
+                    return toUI((u and u[key]) or def[key])
+                end,
+                set = function(v)
+                    local uf = TomoModForeverDB.unitFrames
+                    uf.foreverArtSizes = type(uf.foreverArtSizes) == "table" and uf.foreverArtSizes or {}
+                    uf.foreverArtSizes[unit] = uf.foreverArtSizes[unit] or {}
+                    uf.foreverArtSizes[unit][key] = fromUI(v)
+                end,
+                default = toUI(def[key]),
+            }
+        end
+        local same = function(v) return v end
+        c:Slider(T("Largeur", "Width"), ArtSize("width", same, same), 60, 400, 1, "ufall")
+        c:Slider(T("Échelle", "Scale"), ArtSize("scale",
+            function(v) return math.floor(v * 100 + 0.5) end,
+            function(v) return v / 100 end), 40, 250, 5, "ufall", "%d %%")
+        c:Button(T("Taille par défaut", "Default size"), function()
+            local t = TomoModForeverDB.unitFrames.foreverArtSizes
+            if type(t) == "table" then t[unit] = nil end
+            K.Apply("ufall")
+            K.RefreshPage()
+        end)
     else
-        c:Slider(T("Hauteur de la barre de ressource", "Resource bar height"), p .. "powerHeight", 0, 30, 1, ap, nil,
-            T("0 = pas de barre de ressource.", "0 = no resource bar."))
-    end
-    if s.infoBarHeight ~= nil then
-        c:Slider(T("Hauteur de la barre d'infos", "Info bar height"), p .. "infoBarHeight", 0, 30, 1, ap, nil,
-            T("Bande sous le cadre avec la vie et la ressource en texte. 0 = masquée.",
-              "Strip under the frame with health and resource as text. 0 = hidden."))
+        c:Slider(T("Largeur", "Width"), p .. "width", 60, 500, 1, ap)
+        c:Slider(T("Hauteur de la barre de vie", "Health bar height"), p .. "healthHeight", 8, 80, 1, ap)
+        if unit == "player" then
+            c:Slider(T("Hauteur de la barre de mana / énergie", "Mana / energy bar height"), p .. "powerHeight", 0, 30, 1, ap, nil,
+                T("0 = pas de barre. Si ta ressource est affichée au centre de l'écran, cette barre n'apparaît pas (voir plus bas).",
+                  "0 = no bar. If your resource is shown in the middle of the screen, this bar is not drawn (see below)."))
+        else
+            c:Slider(T("Hauteur de la barre de ressource", "Resource bar height"), p .. "powerHeight", 0, 30, 1, ap, nil,
+                T("0 = pas de barre de ressource.", "0 = no resource bar."))
+        end
+        if s.infoBarHeight ~= nil then
+            c:Slider(T("Hauteur de la barre d'infos", "Info bar height"), p .. "infoBarHeight", 0, 30, 1, ap, nil,
+                T("Bande sous le cadre avec la vie et la ressource en texte. 0 = masquée.",
+                  "Strip under the frame with health and resource as text. 0 = hidden."))
+        end
     end
     c:Done()
 
@@ -361,18 +391,13 @@ K.RegisterPage({
     section = SECTION,
     label = T("Barre de menace", "Threat bar"),
     kw = "menace threat aggro tank barre bar jauge gauge fragile perdu slipping lost",
-    -- Expert mode only, and only for the TMF and Forever looks: the
-    -- Animation look has its own gauge (Frames > Animation HUD).
-    visible = function()
-        local uf = TomoModForeverDB and TomoModForeverDB.unitFrames
-        return K.Expert() and uf and uf.style ~= "animation"
-    end,
+    visible = function() return K.Expert() end,
     fallback = "uf_style",
     build = function(parent)
         return K.Page(parent, function(page)
             page:Hero(T("Barre de menace", "Threat bar"),
-                T("La jauge de menace du HUD Animation, en barre. En combat, en groupe ou avec un familier : du vert au rouge quand ta menace monte.",
-                  "The Animation HUD's threat gauge, as a bar. In combat, in a group or with a pet: green to red as your threat climbs."),
+                T("Ta menace en barre. En combat, en groupe ou avec un familier : du vert au rouge quand ta menace monte.",
+                  "Your threat as a bar. In combat, in a group or with a pet: green to red as your threat climbs."),
                 "TomoMod_ThreatBarFrame", T("Barre", "Bar"))
 
             local c = page:Card(T("Affichage", "Display"))
@@ -423,45 +448,6 @@ K.RegisterPage({
 -- ---------------------------------------------------------------------
 -- Shared look of every unit frame
 -- ---------------------------------------------------------------------
--- Animation look (AnimHUD): settings live in unitFrames.animation.
-local function AnimRefresh()
-    local AH = TomoMod_AnimHUD
-    if AH and AH.Refresh then AH.Refresh() end
-end
-
-local function A(key) return "unitFrames.animation." .. key end
-
---- The main Animation-look settings, shared by the Shared style page and
---- the Animation HUD page.
-local function AnimLookControls(c)
-    local AH = TomoMod_AnimHUD
-    local uf = TomoModForeverDB.unitFrames
-    local themes = {}
-    for _, th in ipairs((AH and AH.themes) or {}) do
-        themes[#themes + 1] = { text = T(th.fr, th.en), value = th.key }
-    end
-    c:Seg(T("Thème", "Theme"), A("theme"), themes, AnimRefresh, 4,
-        T("Classe : chaque classe a ses couleurs, au repos et en combat.", "Class: each class has its own colours, idle and in combat."))
-    c:Slider(T("Taille du HUD", "HUD size"), A("scale"), 0.6, 1.6, 0.05, AnimRefresh, "%.2f",
-        T("Tout le halo : arcs, anneaux, incantations, menace, combo, auras et textes.", "The whole halo: arcs, rings, casts, threat, combo, auras and texts."))
-    c:Slider(T("Taille des textes", "Text size"), A("textScale"), 0.6, 1.8, 0.05, AnimRefresh, "%.2f",
-        T("Noms, valeurs, chrono et noms des sorts, par rapport à la taille du HUD.", "Names, values, timer and spell names, relative to the HUD size."))
-    c:Slider(T("Taille des auras", "Aura size"), A("auraScale"), 0.5, 2.0, 0.05, AnimRefresh, "%.2f",
-        T("Icônes des buffs et débuffs, par rapport à la taille du HUD.", "Buff and debuff icons, relative to the HUD size."))
-    c:Slider(T("Opacité hors combat", "Opacity out of combat"), {
-        get = function() return math.floor((tonumber(uf.animation and uf.animation.oocAlpha) or 0.35) * 100 + 0.5) end,
-        set = function(v)
-            uf.animation = type(uf.animation) == "table" and uf.animation or {}
-            uf.animation.oocAlpha = v / 100
-        end,
-        default = 35,
-    }, 0, 100, 5, AnimRefresh, "%d %%",
-        T("Le halo se réveille tout seul quand tu cibles quelque chose ou qu'il te manque de la vie.",
-          "The halo wakes up on its own when you target something or are missing health."))
-    c:Slider(T("Quantité de braises", "Ember amount"), A("emberAmount"), 0.2, 1.3, 0.1, AnimRefresh, "%.1f")
-    c:Toggle(T("Valeurs de vie et de ressource", "Health and power values"), A("texts"), AnimRefresh)
-end
-
 K.RegisterPage({
     key = "uf_style",
     section = SECTION,
@@ -474,63 +460,8 @@ K.RegisterPage({
                 T("Texture et police utilisées par tous les cadres d'unité.", "Texture and font used by every unit frame."),
                 "TomoMod_UF_player", T("Joueur", "Player"))
             local c = page:Card(T("Apparence", "Look"))
-            -- Choosing the look rebuilds the page: the Forever sizes card only
-            -- shows with the Forever look.
-            c:Seg(T("Style des cadres", "Frame style"), {
-                get = function() return TomoModForeverDB.unitFrames.style or "tmf" end,
-                set = function(v)
-                    local changed = TomoModForeverDB.unitFrames.style ~= v
-                    TomoModForeverDB.unitFrames.style = v
-                    if changed then
-                        -- Animation look: the halo takes over (or gives back)
-                        -- the frames and cast bars; deferred to the end of
-                        -- combat by AnimHUD itself.
-                        local AH = TomoMod_AnimHUD
-                        if AH and AH.Sync then AH.Sync() end
-                        -- [1.4.3] The threat bar is for the TMF and
-                        -- Forever looks only (Animation has its gauge).
-                        local TBar = TomoMod_ThreatBar
-                        if TBar and TBar.ApplySettings then TBar.ApplySettings() end
-                        K.RefreshPage()
-                    end
-                end,
-                default = "tmf",
-            }, {
-                { text = "TMF", value = "tmf" },
-                { text = "Forever", value = "forever" },
-                { text = "Animation", value = "animation" },
-            }, "ufall", 3)
-            c:Info(T("TMF : le style par défaut. Forever : bandeau de nom aux couleurs de la classe (ou de la réaction pour les PNJ), vie et ressource centrées, cadre bronze et or, médaillon de niveau. S'applique au joueur, à la cible, à la cible de la cible, au familier et au focus.",
-                     "TMF: the default look. Forever: name strip in the class colour (reaction colour for NPCs), centred health and power, bronze and gold border, level medallion. Applies to the player, target, target of target, pet and focus."))
-            c:Info(T("Animation : un halo animé autour du personnage remplace les cadres du joueur, de la cible, de la cible de la cible et du familier, ainsi que leurs barres d'incantation TMF. Le focus et les boss gardent le style TMF. Quand ce style est choisi, la page Cadres > HUD Animation apparaît dans le menu.",
-                     "Animation: an animated halo around your character replaces the player, target, target of target and pet frames, and their TMF cast bars. Focus and boss frames keep the TMF look. When this look is chosen, the Frames > Animation HUD page shows in the menu."))
-            c:Info(T("Avec le style Animation, les ressources au centre sont masquées : le halo affiche déjà ta vie, ta puissance et tes points de combo. Elles reviennent avec les styles TMF et Forever.",
-                     "With the Animation look, the centered resources are hidden: the halo already shows your health, power and combo points. They come back with the TMF and Forever looks."))
-            -- [1.3.6] Two skins for the Forever look: the game's own art, or
-            -- the classic flat strip.
-            if TomoModForeverDB.unitFrames.style == "forever" then
-                c:Seg(T("Habillage Forever", "Forever skin"), {
-                    get = function() return TomoModForeverDB.unitFrames.foreverArt ~= false and "art" or "classic" end,
-                    set = function(v)
-                        local on = v == "art"
-                        local changed = (TomoModForeverDB.unitFrames.foreverArt ~= false) ~= on
-                        TomoModForeverDB.unitFrames.foreverArt = on
-                        if changed then K.RefreshPage() end
-                    end,
-                    default = "art",
-                }, {
-                    { text = T("Officiel (art du jeu)", "Official (game art)"), value = "art" },
-                    { text = T("Classique", "Classic"), value = "classic" },
-                }, "ufall", 2)
-                c:Info(T("Officiel : la plaque bronze, l'anneau de portrait et le médaillon de niveau de WoW Forever, avec le dragon des élites et des rares, la marque de quête, le crâne des cibles trop fortes, et sur ton cadre les épées de combat et une lueur rouge (combat), dorée (repos) ou de menace. Classique : le bandeau plat de TMF.",
-                         "Official: WoW Forever's bronze plate, portrait ring and level disc, with the elite and rare dragon, the quest mark, the skull for targets far above you, and on your frame the combat swords and a red (combat), gold (resting) or threat glow. Classic: TMF's flat strip."))
-                if TomoModForeverDB.unitFrames.foreverArt == false then
-                    c:Toggle(T("Forever : afficher le portrait", "Forever: show the portrait"), "unitFrames.foreverPortrait", "ufall",
-                        T("Portrait rond à côté du joueur, de la cible et du focus, avec le niveau posé dessus.",
-                          "Round portrait beside the player, target and focus, with the level on it."))
-                end
-            end
-
+            c:Info(T("Un seul HUD : le style Forever, avec la plaque bronze, l'anneau de portrait et le médaillon de niveau de WoW Forever, le dragon des élites et des rares, la marque de quête, le crâne des cibles trop fortes, et sur ton cadre les épées de combat et une lueur rouge (combat), dorée (repos) ou de menace.",
+                     "One HUD: the Forever look, with WoW Forever's bronze plate, portrait ring and level disc, the elite and rare dragon, the quest mark, the skull for targets far above you, and on your frame the combat swords and a red (combat), gold (resting) or threat glow."))
             c:Select(T("Texture des barres", "Bar texture"), "unitFrames.texture", K.TEXTURES, "ufall")
             c:Select(T("Police", "Font"), {
                 get = function() return TomoModForeverDB.unitFrames.fontFamily or TomoModForeverDB.unitFrames.font end,
@@ -544,8 +475,8 @@ K.RegisterPage({
             -- of the Player / Target... pages are those of the TMF look).
             -- [1.3.6] Official skin: width and scale per frame (the art keeps
             -- its proportions, only its middle stretches).
-            if TomoModForeverDB.unitFrames.style == "forever" and TomoModForeverDB.unitFrames.foreverArt ~= false then
-                c = page:Card(T("Tailles Forever", "Forever sizes"))
+            do
+                c = page:Card(T("Tailles", "Sizes"))
                 c:Info(T("L'art garde ses proportions : la largeur étire le milieu de la plaque, l'échelle agrandit tout le cadre, anneau compris. Choisis le cadre à régler.",
                          "The art keeps its proportions: width stretches the middle of the plate, scale grows the whole frame, ring included. Pick the frame to size."))
                 local gui = K.GuiDB()
@@ -599,75 +530,6 @@ K.RegisterPage({
                 end)
                 c:Done()
             end
-            if TomoModForeverDB.unitFrames.style == "forever" and TomoModForeverDB.unitFrames.foreverArt == false then
-                c = page:Card(T("Tailles Forever", "Forever sizes"))
-                c:Info(T("Le style Forever a ses propres tailles : les curseurs des pages Joueur, Cible... règlent le style TMF. Choisis le cadre à régler.",
-                         "The Forever look has its own sizes: the sliders of the Player, Target... pages set the TMF look. Pick the frame to size."))
-                local gui = K.GuiDB()
-                local UNITS = {
-                    { text = T("Joueur", "Player"), value = "player" },
-                    { text = T("Cible", "Target"), value = "target" },
-                    { text = T("Focus", "Focus"), value = "focus" },
-                    { text = T("Cible cible", "Target target"), value = "targettarget" },
-                    { text = T("Familier", "Pet"), value = "pet" },
-                }
-                c:Seg(T("Cadre", "Frame"), {
-                    get = function() return gui.foreverSizeUnit or "player" end,
-                    set = function(v)
-                        local changed = gui.foreverSizeUnit ~= v
-                        gui.foreverSizeUnit = v
-                        if changed then K.RefreshPage() end
-                    end,
-                    default = "player",
-                }, UNITS, nil, 5)
-                local unit = gui.foreverSizeUnit or "player"
-                local UFm = TomoMod_UnitFrames
-                local def = (UFm and UFm.FOREVER_DEFAULT_SIZES and UFm.FOREVER_DEFAULT_SIZES[unit]) or {}
-                local function Size(key, fallback)
-                    return {
-                        get = function()
-                            local t = TomoModForeverDB.unitFrames.foreverSizes
-                            local u = type(t) == "table" and t[unit]
-                            return (u and u[key]) or def[key] or fallback
-                        end,
-                        set = function(v)
-                            local uf = TomoModForeverDB.unitFrames
-                            uf.foreverSizes = type(uf.foreverSizes) == "table" and uf.foreverSizes or {}
-                            uf.foreverSizes[unit] = uf.foreverSizes[unit] or {}
-                            uf.foreverSizes[unit][key] = v
-                        end,
-                        default = def[key] or fallback,
-                    }
-                end
-                c:Slider(T("Largeur", "Width"), Size("width", 170), 80, 400, 1, "ufall")
-                c:Slider(T("Hauteur du bandeau de nom", "Name strip height"), Size("name", 14), 8, 30, 1, "ufall")
-                c:Slider(T("Hauteur de la vie", "Health height"), Size("health", 16), 6, 60, 1, "ufall")
-                c:Slider(T("Hauteur de la ressource", "Power height"), Size("power", 9), 0, 30, 1, "ufall",
-                    nil, T("0 : pas de barre de ressource dans ce style.", "0: no power bar in this look."))
-                c:Button(T("Tailles par défaut pour ce cadre", "Default sizes for this frame"), function()
-                    local t = TomoModForeverDB.unitFrames.foreverSizes
-                    if type(t) == "table" then t[unit] = nil end
-                    K.Apply("ufall")
-                    K.RefreshPage()
-                end)
-                c:Done()
-            end
-            -- Animation look: its main settings right here, like the Forever
-            -- sizes; everything else on the Animation HUD page.
-            if TomoModForeverDB.unitFrames.style == "animation" then
-                c = page:Card(T("Style Animation", "Animation look"))
-                AnimLookControls(c)
-                c:Button(T("Déplacer les éléments", "Move the elements"), function()
-                    local AH = TomoMod_AnimHUD
-                    if AH and AH.ToggleMover then AH.ToggleMover() end
-                end, 240)
-                c:Button(T("Tous les réglages du HUD", "All HUD settings"), function()
-                    local C = TomoMod_Config
-                    if C and C.SwitchCategory then C.SwitchCategory("uf_anim") end
-                end, 240, T("Arcs, signes, auras, animation centrale.", "Arcs, signs, auras, centre animation."))
-                c:Done()
-            end
-
             c = page:Card(T("Animations", "Animations"))
             c:Toggle(T("Traînée rouge quand un cadre perd de la vie", "Red trail when a frame loses health"), "unitFrames.healthTrail", "ufall",
                 T("Le morceau de vie perdu reste affiché en rouge un instant puis s'écoule.", "The lost chunk of health stays red for a moment, then drains away."))
@@ -687,112 +549,6 @@ K.RegisterPage({
         end)
     end,
 })
-
--- ---------------------------------------------------------------------
--- Animation look (Modules/Interface/AnimHUD, from Braise): helpers above
--- the Shared style page, which also shows the main settings.
--- ---------------------------------------------------------------------
-
-K.RegisterPage({
-    key = "uf_anim",
-    section = SECTION,
-    label = T("HUD Animation", "Animation HUD"),
-    -- [1.3.6] Only listed while the Animation look is the chosen style.
-    visible = function()
-        local uf = TomoModForeverDB and TomoModForeverDB.unitFrames
-        return uf and uf.style == "animation"
-    end,
-    fallback = "uf_style",
-    kw = "animation braise halo arc arcs hud anneau anneaux braises menace combo incantation cast onde",
-    build = function(parent)
-        return K.Page(parent, function(page)
-            local AH = TomoMod_AnimHUD
-            page:Hero(T("HUD Animation", "Animation HUD"),
-                T("Le style Animation : des arcs autour du personnage pour ta vie, ta ressource, ta cible et ton familier, la menace, les points de combo, les incantations, et une animation au centre qui respire hors combat et s'embrase en combat.",
-                  "The Animation look: arcs around your character for your health, power, target and pet, threat, combo points, casts, and a centre animation that breathes out of combat and ignites in combat."))
-
-            local c = page:Card(T("Style", "Look"))
-            local uf = TomoModForeverDB.unitFrames
-            if AH and AH.BraiseLoaded and AH.BraiseLoaded() then
-                c:Info(T("L'addon Braise est chargé : il affiche déjà son halo, le style Animation reste en retrait pour ne pas en dessiner un second. Désactive Braise pour utiliser celui de TMF.",
-                         "The Braise addon is loaded: it already draws its halo, so the Animation look stands down rather than draw a second one. Turn Braise off to use TMF's."))
-            elseif not uf.enabled then
-                c:Info(T("Les cadres d'unité TomoMod sont désactivés : le HUD Animation aussi. Active-les depuis l'Accueil.",
-                         "TomoMod unit frames are turned off, and so is the Animation HUD. Turn them on from Home."))
-            else
-                c:Info(T("Style Animation actif. Les barres d'incantation TMF du joueur, de la cible et du familier sont remplacées par les arcs d'incantation.",
-                         "Animation look on. The TMF cast bars of the player, target and pet are replaced by the cast arcs."))
-                c:Button(T("Déplacer les éléments", "Move the elements"), function()
-                    if AH and AH.ToggleMover then AH.ToggleMover() end
-                end, 240, T("Une poignée par élément, une au centre pour tout le HUD. Clic droit sur une poignée : la remettre en place. Aussi : /tmf anim.",
-                            "One handle per element, one in the centre for the whole HUD. Right-click a handle: put it back. Also: /tmf anim."))
-                c:Button(T("Combat de démonstration", "Demo fight"), function()
-                    if AH and AH.Demo then AH.Demo() end
-                end, 240, T("Joue l'entrée et la sortie de combat. Aussi : /tmf anim test.",
-                            "Plays the combat start and end. Also: /tmf anim test."))
-            end
-            c:Done()
-
-            c = page:Card(T("Apparence", "Look"))
-            AnimLookControls(c)
-            c:Done()
-
-            c = page:Card(T("Arcs", "Arcs"))
-            c:Toggle(T("Cible (arcs extérieurs)", "Target (outer arcs)"), A("target"), AnimRefresh)
-            c:Toggle(T("Familier (arcs intérieurs)", "Pet (inner arcs)"), A("pet"), AnimRefresh)
-            c:Toggle(T("Cible de la cible (au-dessus du nom de la cible)", "Target of target (above the target's name)"), A("tot"), AnimRefresh)
-            c:Toggle(T("Clic sur les arcs (cibler, menu, infobulle)", "Click the arcs (target, menu, tooltip)"), A("click"), AnimRefresh,
-                T("Clic gauche : cibler. Clic droit : menu de l'unité. Survol : infobulle. Appliqué à la sortie du combat.",
-                  "Left-click: target. Right-click: unit menu. Hover: tooltip. Applied when combat ends."))
-            c:Toggle(T("Garder le cadre TMF du familier", "Keep the TMF pet frame"), A("keepPetFrame"), AnimRefresh,
-                T("Utile aux chasseurs : le cadre TMF montre l'humeur du familier.", "Handy for hunters: the TMF frame shows the pet's mood."))
-            c:Toggle(T("Garder le cadre TMF de la cible de la cible", "Keep the TMF target-of-target frame"), A("keepToTFrame"), AnimRefresh)
-            c:Done()
-
-            c = page:Card(T("Signes", "Signs"))
-            c:Toggle(T("Arcs d'incantation (toi et ta cible)", "Cast arcs (you and your target)"), A("cast"), AnimRefresh)
-            c:Toggle(T("Jauge de menace (en groupe ou avec un familier)", "Threat gauge (in a group or with a pet)"), A("threat"), AnimRefresh)
-            c:Toggle(T("Je suis tank (garder l'aggro est bon)", "I am the tank (holding aggro is good)"), A("tankMode"), AnimRefresh)
-            c:Toggle(T("Points de combo", "Combo points"), A("combo"), AnimRefresh)
-            c:Toggle(T("Tes buffs et débuffs (à gauche du halo)", "Your buffs and debuffs (left of the halo)"), A("auraPlayer"), AnimRefresh)
-            c:Seg(T("Tes auras", "Your auras"), A("auraPlayerMode"), {
-                { text = T("Buffs et débuffs", "Buffs and debuffs"), value = "all" },
-                { text = T("Débuffs seulement", "Debuffs only"),     value = "debuffs" },
-            }, AnimRefresh, 2,
-                T("Débuffs seulement : tes buffs ne s'affichent plus à gauche du halo, seuls les effets néfastes restent.",
-                  "Debuffs only: your buffs no longer show left of the halo, only the harmful effects stay."))
-            c:Toggle(T("Buffs et débuffs de la cible (à droite du halo)", "Target buffs and debuffs (right of the halo)"), A("auraTarget"), AnimRefresh)
-            c:Done()
-
-            c = page:Card(T("Animation centrale", "Centre animation"))
-            c:Toggle(T("Anneaux qui tournent", "Turning rings"), A("ring"), AnimRefresh)
-            c:Toggle(T("Braises", "Embers"), A("embers"), AnimRefresh)
-            c:Toggle(T("Braises à la façon de la classe", "Embers move the way your class does"), A("classEmbers"), AnimRefresh,
-                T("Étincelles du guerrier, feuilles du druide, statique du chaman...", "Warrior sparks, druid leaves, shaman static..."))
-            c:Toggle(T("Onde de choc et lames en début et fin de combat", "Shockwave and blades on combat start and end"), A("transitions"), AnimRefresh)
-            c:Toggle(T("Chrono de combat", "Combat timer"), A("timer"), AnimRefresh)
-            c:Done()
-
-            c = page:Card(T("Réinitialiser", "Reset"), { adv = true })
-            c:Danger(T("Réglages et positions par défaut", "Default settings and positions"), function()
-                if AH and AH.Reset then AH.Reset() end
-                K.RefreshPage()
-            end, 260)
-            c:Done()
-        end)
-    end,
-})
-
--- ---------------------------------------------------------------------
--- Castbars
--- ---------------------------------------------------------------------
-local CAST_UNITS = {
-    { key = "player", fr = "Joueur", en = "Player" },
-    { key = "target", fr = "Cible",  en = "Target" },
-    { key = "focus",  fr = "Focalisation", en = "Focus", adv = true },
-    { key = "pet",    fr = "Familier", en = "Pet", adv = true },
-    { key = "boss",   fr = "Boss", en = "Boss", adv = true },
-}
 
 K.RegisterPage({
     key = "castbar",

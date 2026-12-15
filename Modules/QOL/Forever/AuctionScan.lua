@@ -247,8 +247,9 @@ end
 
 -- Everything about the auction house is expert mode only (1.4.4).
 local function Expert()
-    local g = TomoModForeverDB and TomoModForeverDB.configGUI
-    return type(g) == "table" and g.expert == true
+    -- [2.1.0] No more simple / expert mode: the module's own switch in
+    -- the module list decides alone.
+    return true
 end
 
 --- Turned on and the settings in expert mode.

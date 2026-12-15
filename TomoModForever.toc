@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## 
 ## Title: |cffFFD100Tomo|r|cffF2EBDBMod|r |cffC9A252Forever|r
-## Notes: A complete, animated interface for WoW: Forever, with an edit mode, a setup wizard and simple / expert settings.
-## Notes-frFR: Une interface complète et animée pour WoW : Forever, avec mode édition, assistant et réglages simple / expert.
+## Notes: A complete, animated interface for WoW: Forever. A Grimoire on the screen edge with one seal per element, a Campfire setup, an edit mode.
+## Notes-frFR: Une interface complète et animée pour WoW : Forever. Un Grimoire au bord de l'écran avec un sceau par élément, un Feu de camp pour l'installation, un mode édition.
 ## Category: |cffC9A252HUD|r
 ## 
 ## SavedVariables: TomoModForeverDB, TomoModForeverCompanionDB, TomoModForeverDamageMeterDB, TomoModForeverFlightDB, TomoModForeverMailDB, TomoModForeverAltsDB, TomoModForeverAHDB
@@ -10,7 +10,7 @@
 ## SavedVariablesPerCharacter: TomoModForeverCharDB
 ## X-oUF: TomoMod_oUF
 ## Author: TomoAniki
-## Version: 2.0.2
+## Version: 2.1.0
 ## IconTexture: Interface\AddOns\TomoModForever\Assets\Textures\Logo64.tga
 
 ## =====================

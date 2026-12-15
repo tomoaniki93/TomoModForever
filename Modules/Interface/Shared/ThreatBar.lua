@@ -48,8 +48,9 @@ local function Flag(v) if Secret(v) then return false end return v and true or f
 
 --- The settings window is in expert mode (the only place it is offered).
 function TB.Expert()
-    local g = TomoModForeverDB and TomoModForeverDB.configGUI
-    return type(g) == "table" and g.expert == true
+    -- [2.1.0] No more simple / expert mode: the module's own switch in
+    -- the module list decides alone.
+    return true
 end
 
 --- The unit frames use a look without its own gauge (TMF or Forever).

@@ -31,6 +31,8 @@
     <Script file="ModuleManifest.lua" />
     <Script file="ModuleLifecycle.lua" />
     <Script file="ModuleReloadUI.lua" />
+    <!-- 2.1.0: every element with one switch (Grimoire, Campfire). -->
+    <Script file="ModuleHub.lua" />
     <Script file="LayoutEngine.lua" />
     <Script file="ResolutionPresets.lua" />
     <Script file="ProfileSafety.lua" />

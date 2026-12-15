@@ -356,18 +356,6 @@ Slash.Add({ words = { "way" }, family = "modules", args = "[x y [name] | clear]"
         if WP and WP.HandleSlashCommand then WP.HandleSlashCommand(rawRest) end
     end })
 
-Slash.Add({ words = { "anim" }, family = "modules", args = "[test]",
-    desc = T("HUD Animation : déplacer, démonstration", "Animation HUD: move, demo"),
-    run = function(rest)
-        local AH = _G.TomoMod_AnimHUD
-        if not AH then return end
-        if rest == "debug" or rest == "diag" then AH.Debug()
-        elseif rest == "test" or rest == "demo" then
-            if AH.active then AH.Demo() else TMF.Print(L["msg_anim_off"]) end
-        else
-            AH.ToggleMover()
-        end
-    end })
 
 Slash.Add({ words = { "ranks", "rangs" }, family = "modules", desc = T("nouveaux rangs de sorts", "new spell ranks"),
     run = function(rest) Call("TomoMod_SpellRanks", "Slash", rest ~= "" and rest or nil) end })

@@ -1,17 +1,16 @@
 ## Interface: 16001
 ## Title: |cffFFD100Tomo|r|cffF2EBDBMod|r |cffC9A252Forever|r |cffC9A252Options|r
-## Notes: The TomoModForever settings window. Loaded on demand the first time it opens.
-## Notes-frFR: La fenêtre des réglages de TomoModForever, chargée à la première ouverture.
+## Notes: The TomoModForever Grimoire (settings) and Campfire (setup). Loaded on demand the first time it opens.
+## Notes-frFR: Le Grimoire (réglages) et le Feu de camp (installation) de TomoModForever, chargés à la première ouverture.
 ## Author: TomoAniki
 ## Category: |cffC9A252HUD|r
 ## IconTexture: Interface\AddOns\TomoModForever\Assets\Textures\Logo64.tga
-## Version: 2.0.2
+## Version: 2.1.0
 ## LoadOnDemand: 1
 ## Dependencies: TomoModForever
 
 Config\Widgets.lua
 Config\Kit.lua
-Config\Presets.lua
 Config\Panels\General.lua
 Config\Panels\CooldownManager.lua
 Config\Panels\QOL.lua
@@ -22,7 +21,6 @@ Config\Panels\Profiles.lua
 Config\Panels\DamageMeter.lua
 Config\Panels\Changelog.lua
 Config\Panels\Diagnostics.lua
-Config\Panels\Home.lua
 Config\Panels\Frames.lua
 Config\Panels\Groups.lua
 Config\Panels\Plates.lua
@@ -30,5 +28,7 @@ Config\Panels\SpellBars.lua
 Config\Panels\ActionBars.lua
 Config\Panels\Forever.lua
 Config\Panels\EditMode.lua
+Config\Panels\Preferences.lua
+Config\Ornate.lua
 Config\ConfigUI.lua
 Config\Installer.lua

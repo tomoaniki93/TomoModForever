@@ -562,25 +562,37 @@ groupWatch:SetScript("OnEvent", function() K.RefreshPartyPreview() end)
 -- ---------------------------------------------------------------------
 -- Simple / expert mode
 -- ---------------------------------------------------------------------
-function K.Expert() return K.GuiDB().expert == true end
+-- [2.1.0] The global simple / expert mode is gone. Each page keeps its
+-- advanced groups folded under "More settings" (Grimoire sheet header,
+-- or the notice at the end of the page); unfolding is remembered per
+-- page. Outside a page build (visibility checks, callbacks) everything
+-- counts as shown, so no page is hidden from the Grimoire any more.
+function K.Expert()
+    local key = K._buildingPage
+    if not key then return true end
+    local adv = K.GuiDB().advPages
+    return type(adv) == "table" and adv[key] == true
+end
+
+function K.AdvancedShown(key)
+    local adv = K.GuiDB().advPages
+    return type(adv) == "table" and adv[key] == true
+end
+
+function K.SetAdvanced(key, on)
+    if not key then return end
+    local g = K.GuiDB()
+    if type(g.advPages) ~= "table" then g.advPages = {} end
+    g.advPages[key] = on and true or nil
+    local C = TomoMod_Config
+    if C and C.InvalidateCategory then C.InvalidateCategory(key) end
+end
+
+--- Kept for old callers: unfolds (or folds) the page being shown.
 function K.SetExpert(v)
-    K.GuiDB().expert = v and true or false
-    if TomoMod_Config and TomoMod_Config.InvalidatePanels then TomoMod_Config.InvalidatePanels() end
-    -- [1.4.0] Some pages are expert-only: the sidebar lists them or not.
-    if TomoMod_Config and TomoMod_Config.RelayoutNav then TomoMod_Config.RelayoutNav() end
-    -- [1.4.1] TMF action bars are expert-only: taken over or given back
-    -- (after a /reload) when the mode changes.
-    local AB = TomoMod_ActionBars
-    if AB and AB.ApplySettings then AB.ApplySettings() end
-    -- [1.4.3] DoT finish is expert-only too: started or stopped at once.
-    local DK = TomoMod_DotKill
-    if DK and DK.ApplySettings then DK.ApplySettings() end
-    -- [1.4.3] So is the threat bar of the TMF and Forever looks.
-    local TBar = TomoMod_ThreatBar
-    if TBar and TBar.ApplySettings then TBar.ApplySettings() end
-    -- [1.4.4] Everything about the auction house is expert-only as well.
-    local AS = TomoMod_AuctionScan
-    if AS and AS.ApplySettings then AS.ApplySettings() end
+    local C = TomoMod_Config
+    local key = C and C.CurrentPage and C.CurrentPage()
+    if key then K.SetAdvanced(key, v) end
 end
 
 -- ---------------------------------------------------------------------
@@ -798,7 +810,7 @@ function P:Card(title, opts)
     -- the simple mode leaves out.
     if opts.adv and title and title ~= "" then
         local Theme = TomoMod_Theme
-        local badge = Theme.Badge(card, T("Expert", "Expert"), Theme.C.info)
+        local badge = Theme.Badge(card, T("Avancé", "Advanced"), Theme.C.info)
         badge:SetPoint("TOPRIGHT", card, "TOPRIGHT", -12, -11)
     end
     self.cards = self.cards or {}
@@ -847,7 +859,7 @@ function P:Hero(title, text, locate, locateLabel)
         local btn = Theme.Button(f, T("Montre-moi", "Show me"), "secondary", nil, 28, function()
             K.Locate(locate, locateLabel or title)
         end)
-        btn:SetIcon("target", 13)
+        btn:SetIcon("eye", 13)
         btn:SetPoint("TOPRIGHT", -2, -4)
         W.SetTooltip(btn, T("Fait clignoter l'élément réel à l'écran.", "Pulses the real element on screen."))
     end
@@ -884,12 +896,13 @@ end
 -- panels (General, Skins). Returns the new y; nothing when hidden is 0.
 function K.AdvancedNotice(parent, y, hidden)
     if not hidden or hidden <= 0 then return y end
+    local key = K._buildingPage
     local card, cy = W.CreateCard(parent, nil, y)
     local _, ny = W.CreateInfoText(card.inner, string.format(T(
-        "%d groupe(s) de réglages avancés sont masqués pour garder la page simple.",
-        "%d advanced setting group(s) are hidden to keep this page simple."), hidden), cy)
-    local btn, ny2 = W.CreateButton(card.inner, T("Passer en mode expert", "Switch to expert mode"), 220, ny, function()
-        K.SetExpert(true)
+        "%d groupe(s) de réglages avancés sont repliés pour garder cette page simple.",
+        "%d advanced setting group(s) are folded to keep this page simple."), hidden), cy)
+    local btn, ny2 = W.CreateButton(card.inner, T("Plus de réglages", "More settings"), 220, ny, function()
+        K.SetAdvanced(key, true)
     end)
     if btn.SetKind then btn:SetKind("primary") end
     return W.FinalizeCard(card, ny2)

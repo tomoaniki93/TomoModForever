@@ -27,7 +27,7 @@ _G.TomoModForever = TMF
 TMF.name = ADDON_NAME or "TomoModForever"
 
 local GetMeta = (C_AddOns and C_AddOns.GetAddOnMetadata) or _G.GetAddOnMetadata
-TMF.version = (GetMeta and GetMeta(TMF.name, "Version")) or "2.0.2"
+TMF.version = (GetMeta and GetMeta(TMF.name, "Version")) or "2.1.0"
 
 local LOCALE = (GetLocale and GetLocale()) or "enUS"
 TMF.locale = LOCALE

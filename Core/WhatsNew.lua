@@ -58,6 +58,17 @@ local PANEL_H = 540
 local CHANGELOG
 CHANGELOG = {
     {
+        version = "2.1.0",
+        highlights = {
+            L["wn_210_grimoire"],
+            L["wn_210_campfire"],
+            L["wn_210_more"],
+            L["wn_210_hud"],
+            L["wn_210_meter"],
+            L["wn_210_light"],
+        },
+    },
+    {
         version = "2.0.2",
         highlights = {
             L["wn_202_map"],
@@ -661,7 +672,7 @@ local function CreateFrame_WN()
     end)
     frame._edit:SetIcon("move", 14)
     frame._edit:SetPoint("LEFT", 14, 0)
-    frame._wizard = Theme.Button(foot, T("Lancer l'assistant", "Run the wizard"), "secondary", nil, 34, function()
+    frame._wizard = Theme.Button(foot, T("Feu de camp", "Campfire"), "secondary", nil, 34, function()
         WN.Hide()
         TMF.OpenInstaller(true)
     end)

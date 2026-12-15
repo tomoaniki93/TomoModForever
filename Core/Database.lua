@@ -79,6 +79,11 @@ TomoMod_Defaults = {
         completed = false,
         step      = 1,
     },
+    -- [2.1.0] The embedded damage meter can be switched off from the module
+    -- list (read by Modules/DamageMeter/Core/Database.lua at ADDON_LOADED).
+    damageMeter = {
+        enabled = true,
+    },
     cinematicSkip = {
         enabled = false,
         viewedCinematics = {},
@@ -913,7 +918,7 @@ TomoMod_Defaults = {
     -- (Shared/DotKill.lua, idea from "Does It Die"). Learnt ticks live per
     -- character in TomoModForeverCharDB.dotKill.
     dotKill = {
-        enabled = true,
+        enabled = false,          -- [2.1.0] off until switched on (module list, setup)
         target  = true,
         plates  = true,
         skull   = true,
@@ -926,7 +931,7 @@ TomoMod_Defaults = {
     -- [1.4.3] Threat bar for the TMF and Forever looks (Shared/ThreatBar.lua):
     -- the Animation HUD's threat gauge as a plain bar. Expert mode only.
     threatBar = {
-        enabled  = true,
+        enabled  = false,          -- [2.1.0] off until switched on (module list, setup)
         tankMode = false,          -- holding aggro is good: calm when on top
         -- pos = { point, relativePoint, x, y } once moved (Layout mode)
     },
@@ -934,7 +939,7 @@ TomoMod_Defaults = {
     -- [1.4.4] Auction house scan and prices in tooltips (AuctionScan.lua).
     -- Prices live in TomoModForeverAHDB, account wide, per auction house.
     auctionScan = {
-        enabled  = true,
+        enabled  = false,          -- [2.1.0] off until switched on (module list, setup)
         panel    = true,          -- the Scan panel beside the auction house
         tooltip  = true,          -- lowest buyout per unit in item tooltips
         quantity = true,          -- how many were up
@@ -1346,27 +1351,11 @@ TomoMod_Defaults = {
     -- =====================
     unitFrames = {
         enabled = true,
-        style = "tmf",            -- "tmf" (default look) | "forever" (ForeverStyle.lua) | "animation" (AnimHUD)
+        style = "forever",        -- [2.1.0] one HUD: the Forever look (the TMF and Animation looks are gone)
         foreverPortrait = false,  -- Forever look: round portrait beside player / target / focus
         foreverSizes = {},        -- Forever look: [unit] = { width, name, health, power } over the defaults
         foreverArt = true,        -- [1.3.6] Forever look drawn with the game's own art (false: classic skin)
         foreverArtSizes = {},     -- [1.3.6] official skin: [unit] = { width, scale } over the defaults
-        -- Animation look (Modules/Interface/AnimHUD, from Braise): the halo
-        -- replaces the player / target / ToT / pet frames and their cast bars.
-        animation = {
-            target = true, pet = true, tot = true,
-            auraPlayer = true, auraTarget = true,
-            auraPlayerMode = "all",   -- [2.0] "debuffs": your debuffs only
-            cast = true, combo = true, click = true, texts = true,
-            ring = true, embers = true, classEmbers = true,
-            threat = true, tankMode = false,
-            transitions = true, timer = true,
-            keepPetFrame = false, keepToTFrame = false,
-            scale = 1.0, textScale = 1.0, auraScale = 1.0,
-            oocAlpha = 0.35, emberAmount = 1.0,
-            x = 0, y = 0, theme = "classe",
-            offsets = {},
-        },
         totems = { enabled = true, size = 28, spacing = 4, showEmpty = false },  -- shaman totem bar (TotemBar.lua)
         hideBlizzardFrames = true,
         texture = ADDON_TEXTURE,
@@ -2482,6 +2471,27 @@ local function TomoMod_RunMigrations()
         local ins = TomoModForeverDB.installer
         if type(ins) == "table" and ins.completed then ins.seenV2 = false end
     end
+
+    -- 2.1.0: the simple / expert mode is gone; every module has its own
+    -- switch in the module list. Four modules used to run only in expert
+    -- mode: a player who was in simple mode never had them, so they start
+    -- switched off rather than appearing out of nowhere. The new setup
+    -- (campfire) is offered once from the What's new window.
+    if not done.v210Hub then
+        done.v210Hub = true
+        local g = TomoModForeverDB.configGUI
+        local wasExpert = type(g) == "table" and g.expert == true
+        if not wasExpert then
+            for _, k in ipairs({ "threatBar", "dotKill", "auctionScan" }) do
+                local t = TomoModForeverDB[k]
+                if type(t) == "table" then t.enabled = false end
+            end
+            local bs = TomoModForeverDB.barSkin
+            if type(bs) == "table" and type(bs.layout) == "table" then bs.layout.enabled = false end
+        end
+        local ins = TomoModForeverDB.installer
+        if type(ins) == "table" and ins.completed then ins.seenV2 = false end
+    end
 end
 
 -- =====================================
@@ -2523,7 +2533,21 @@ end
 
 -- Point d'entree unique appele par l'init, les resets et les profils : un
 -- domaine ajoute plus tard se branche ici et nulle part ailleurs.
+-- [2.1.0] One HUD: the Forever look with the game's own art. The TMF and
+-- Animation looks are gone, so any profile (old, imported, swapped) is
+-- brought onto it here, the funnel every route into the live DB passes.
+function TomoMod_EnforceForeverHUD()
+    local uf = TomoModForeverDB and TomoModForeverDB.unitFrames
+    if type(uf) ~= "table" then return false end
+    local changed = uf.style ~= "forever" or uf.foreverArt == false or uf.animation ~= nil
+    uf.style = "forever"
+    uf.foreverArt = true
+    uf.animation = nil
+    return changed
+end
+
 function TomoMod_NormalizeAllElements()
+    pcall(TomoMod_EnforceForeverHUD)
     local a = TomoMod_NormalizeUFElements()
     local b = TomoMod_NormalizeNPElements()
     -- The one funnel every route into the live DB already passes through:
