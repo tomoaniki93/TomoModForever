@@ -15,7 +15,6 @@
 
 local Theme = TomoMod_Theme
 local TC = Theme.C
-local TMF = TomoModForever
 
 TomoMod_Ornate = TomoMod_Ornate or {}
 local O = TomoMod_Ornate

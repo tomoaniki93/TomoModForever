@@ -654,7 +654,7 @@ end
 --- raised above.
 function DM.PlaceBeside(other)
     if not (win and other) then return end
-    local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+    local sw = UIParent:GetWidth()
     local l, r, t = other:GetLeft(), other:GetRight(), other:GetTop()
     if not (l and r and t and sw) then return end
     local s = (other:GetEffectiveScale() or 1) / (UIParent:GetEffectiveScale() or 1)

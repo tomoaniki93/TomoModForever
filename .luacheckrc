@@ -47,6 +47,7 @@ unused_args = false
 -- ClickCastFrames / ScriptErrorsFrame registries, SlashCmdList, FCF_* chat funcs).
 -- Add a line here whenever you introduce a new TomoMod_* module global.
 globals = {
+    "TomoMod_EnforceForeverHUD", "TomoMod_Ornate", "TomoMod_Hub",   -- 2.1.0
     "TomoMod_ProfileSafety", "TomoMod_InflateBounded",
     "TomoMod_Toasts", "TomoMod_QuestTooltip",   -- 1.3.6
     "TomoMod_ManaBar", "TomoMod_GatherTips", "TomoMod_QuestReward", "TomoMod_Fishing", "TomoMod_MapMarkers",
