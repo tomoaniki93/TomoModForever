@@ -54,13 +54,10 @@ jobs:
         run: python3 Tools/build_release.py --check
 
       # Hard gate: missing values, uninitialized locals and invalid control flow.
-      # The remaining lint backlog remains visible in the advisory step below.
       - name: Critical Lua diagnostics
         run: luacheck . --only 221 321 511 512 521 531
 
-      # Advisory for now: surfaces the static-analysis backlog without failing
-      # the build. Flip `continue-on-error` to false once the backlog is cleared
-      # to make luacheck a hard gate too.
+      # Hard gate since 2.1.0: the backlog is cleared, the whole tree must
+      # stay at 0 warning / 0 error.
       - name: luacheck
-        continue-on-error: true
         run: luacheck .

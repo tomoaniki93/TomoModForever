@@ -13,7 +13,6 @@ TM:RegisterModule("Contacts", Contacts)
 
 local flyout         = nil
 local contactButton  = nil
-local isMailOpen     = false
 local activeTab      = "GUILD"
 
 -- Guild cache
@@ -678,7 +677,6 @@ function Contacts:OnInitialize() end
 
 local rosterWatcher
 function Contacts:OnMailShow()
-    isMailOpen = true
     guildCacheTime = 0
     self:CreateUI()
     if IsInGuild() then
@@ -699,7 +697,6 @@ function Contacts:OnMailShow()
 end
 
 function Contacts:OnMailHide()
-    isMailOpen = false
     if flyout then flyout:Hide() end
     if rosterWatcher then rosterWatcher:UnregisterEvent("GUILD_ROSTER_UPDATE") end
     RestoreShowOffline()

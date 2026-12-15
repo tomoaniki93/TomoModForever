@@ -447,7 +447,6 @@ end
 -- DURATION UPDATER TICKER
 -- =====================================
 
-local auraDurationTicker
 function TomoMod_UFElements.StartAuraDurationUpdater(frames)
     -- TWW: the Cooldown frame's built-in countdown numbers self-update C-side
     -- via SetCooldownFromDurationObject, so no Lua ticker is needed anymore.

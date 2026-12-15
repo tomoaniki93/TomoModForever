@@ -1,4 +1,4 @@
-local ADDON_NAME, TomoMod = ...
+local _, TomoMod = ...
 
 -- [MERGE] Standalone, `ns` was this addon's own private table. Embedded, the
 -- vararg hands over TomoMod's, which every other file in the suite shares --
@@ -126,16 +126,6 @@ function ns.CreateMeterWindow(cfg)
     ----------------------------------------------------------------------
 
     local borderColor = ns.BORDER_COLOR
-    local function MakeBorder(anchor1, frame1, rel, anchor2, frame2, rel2, width, height)
-        local t = window:CreateTexture(nil, "OVERLAY")
-        t:SetTexture(ns.FLAT)
-        t:SetVertexColor(unpack(borderColor))
-        if width then t:SetWidth(width) end
-        if height then t:SetHeight(height) end
-        t:SetPoint(anchor1, frame1, rel)
-        if anchor2 then t:SetPoint(anchor2, frame2, rel2) end
-        return t
-    end
     -- Top
     local topBorder = window:CreateTexture(nil, "OVERLAY")
     topBorder:SetTexture(ns.FLAT); topBorder:SetVertexColor(unpack(borderColor))
@@ -903,7 +893,6 @@ function ns.CreateMeterWindow(cfg)
         end
 
         -- Class-tinted, dimmer-than-player bar so sub-rows recede visually
-        local cc = data.classFilename and RAID_CLASS_COLORS[data.classFilename]
         -- Fill goes through ns.ClassColor so a light skin can darken it; the
         -- name keeps the untouched class colour, since its black outline
         -- already carries it against any background.
@@ -989,7 +978,6 @@ function ns.CreateMeterWindow(cfg)
         end
 
         -- Class color
-        local color = RAID_CLASS_COLORS[elementData.classFilename]
         local r, g, b = ns.ClassColor(elementData.classFilename)
         button.bar:SetStatusBarColor(r, g, b, 1.0)
 

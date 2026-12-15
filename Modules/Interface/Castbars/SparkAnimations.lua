@@ -8,10 +8,7 @@ local SA = TomoMod_CastbarSpark
 
 local GetTime   = GetTime
 local math_sin  = math.sin
-local math_cos  = math.cos
-local math_abs  = math.abs
 local math_max  = math.max
-local math_min  = math.min
 local math_pi   = math.pi
 local math_random = math.random
 local math_fmod = math.fmod
@@ -205,7 +202,7 @@ function SA.Update(spark, db, progress, barWidth, elapsed)
     local fn = SA.Styles[style]
     if not fn then fn = SA.Styles["Comet"] end
 
-    local ok, err = pcall(fn, spark, db, progress, barWidth, elapsed)
+    local ok = pcall(fn, spark, db, progress, barWidth, elapsed)
     if not ok then
         pcall(SA.Styles["Comet"], spark, db, progress, barWidth, elapsed)
     end

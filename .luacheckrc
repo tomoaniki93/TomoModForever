@@ -37,6 +37,7 @@ ignore = {
     "611",  -- line contains trailing whitespace
     "612",  -- line contains trailing whitespace in a comment
     "614",  -- trailing whitespace in a string
+    "211/_", -- `_` placeholders for skipped return values (`local name, _, tex, _, _, flag = UnitCastingInfo(u)`)
 }
 
 unused_args = false
@@ -48,6 +49,14 @@ unused_args = false
 -- Add a line here whenever you introduce a new TomoMod_* module global.
 globals = {
     "TomoMod_EnforceForeverHUD", "TomoMod_Ornate", "TomoMod_Hub",   -- 2.1.0
+    -- Forever modules (1.2 to 2.0) that never got their line here:
+    "TomoMod_MissingBuffs", "TomoMod_ResourceGlow", "TomoMod_FlightSolitaire", "TomoMod_SpellRanks",
+    "TomoMod_TrainerData", "TomoMod_TrainerReminder", "TomoMod_TransportTimes", "TomoMod_TransportTimesData",
+    "TomoMod_Triage", "TomoMod_RareData", "TomoMod_RareData_Dungeons",
+    "TomoMod_Mail", "TomoMod_MailConfig", "TomoMod_MailDB_Defaults", "TomoMod_MailLocale", "TomoModForeverMailDB",
+    "SLASH_TOMOMODEDIT1", "SLASH_TOMOMODBOAT1", "SLASH_TOMOMODRARE1", "SLASH_TOMOMODMAIL1", "SLASH_TOMOMODMAIL2",
+    -- Blizzard frame whose display mode the auction shop resets.
+    "AuctionHouseFrame",
     "TomoMod_ProfileSafety", "TomoMod_InflateBounded",
     "TomoMod_Toasts", "TomoMod_QuestTooltip",   -- 1.3.6
     "TomoMod_ManaBar", "TomoMod_GatherTips", "TomoMod_QuestReward", "TomoMod_Fishing", "TomoMod_MapMarkers",

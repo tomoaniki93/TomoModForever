@@ -476,7 +476,6 @@ local suppressActive  = false     -- whether ScriptErrorsFrame is suppressed
 local consoleFrame    = nil       -- the UI frame (lazy-created)
 local consoleDirty    = false     -- deferred-refresh pending
 local trackerReminderShown = false -- chat reminder is once per session
-local L               = nil       -- locale table
 
 -- Environment snapshot (captured once at login)
 local envSnapshot = {}
@@ -607,11 +606,11 @@ local function CaptureEnvironment()
     local addons = {}
     local numAddons = C_AddOns and C_AddOns.GetNumAddOns and C_AddOns.GetNumAddOns() or GetNumAddOns()
     for i = 1, numAddons do
-        local name, _, _, loadable, reason
+        local name
         if C_AddOns and C_AddOns.GetAddOnInfo then
-            name, _, _, loadable, reason = C_AddOns.GetAddOnInfo(i)
+            name = C_AddOns.GetAddOnInfo(i)
         else
-            name, _, _, loadable, reason = GetAddOnInfo(i)
+            name = GetAddOnInfo(i)
         end
         local loaded = C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(i)
                     or (IsAddOnLoaded and IsAddOnLoaded(i))
@@ -2296,7 +2295,6 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         local addon = ...
         if addon == ADDON_NAME then
             EnsureDB()
-            L = TomoMod_L
             -- Read real addon version from TOC metadata
             local getMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
             VERSION = getMetadata and getMetadata(ADDON_NAME, "Version") or "?"

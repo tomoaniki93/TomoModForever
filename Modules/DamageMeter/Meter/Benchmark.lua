@@ -720,7 +720,7 @@ local function EnsureFrame()
     autoDummy:SetPoint("LEFT", previous, "RIGHT", 8, 0)
     autoDummy:SetScript("OnClick", function()
         local db = EnsureDB()
-        if db then db.benchmarkAutoDummy = not (db.benchmarkAutoDummy ~= false) end
+        if db then db.benchmarkAutoDummy = (db.benchmarkAutoDummy == false) end
         UpdateUI()
     end)
     frame._autoDummyButton = autoDummy

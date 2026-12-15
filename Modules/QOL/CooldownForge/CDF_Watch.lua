@@ -505,7 +505,7 @@ end
 -- linkedSpellIDs on each cooldown entry. Reading THAT is why nothing here is
 -- hardcoded: the map is rebuilt from the client, so it follows every patch
 -- and every talent change on its own.
-local auraLinks, auraLinksBuilt, auraCandidates
+local auraLinks, auraLinksBuilt
 -- [G5] Why these two are tracked: if the client ever renames the category API,
 -- every guard below fails softly and the map comes out empty -- which looks
 -- exactly like "this ability simply has no linked buff". Counting what was
@@ -514,7 +514,7 @@ local auraLinkAPI, auraLinkCount = false, 0
 
 local function BuildAuraLinks()
     auraLinksBuilt = true
-    auraLinks, auraCandidates = {}, {}
+    auraLinks = {}
     auraLinkAPI, auraLinkCount = false, 0
     local CV = C_CooldownViewer
     if not (CV and CV.GetCooldownViewerCategorySet and CV.GetCooldownViewerCooldownInfo) then
@@ -563,7 +563,7 @@ end
 -- Talent and spec changes re-point overrides, so the map is dropped rather
 -- than patched.
 function CDF.InvalidateAuraLinks()
-    auraLinksBuilt, auraLinks, auraCandidates = nil, nil, nil
+    auraLinksBuilt, auraLinks = nil, nil
     auraLinkAPI, auraLinkCount = false, 0
 end
 

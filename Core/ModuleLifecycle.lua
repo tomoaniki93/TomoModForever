@@ -387,8 +387,7 @@ local PROMPT_DEBOUNCE = 0.35   -- long enough to absorb a burst of clicks
 
 local function NotifyWatchers()
     for i = 1, #watchers do
-        local ok = pcall(watchers[i], reloadN)
-        if not ok then end   -- a broken banner must not block the engine
+        pcall(watchers[i], reloadN)   -- a broken banner must not block the engine
     end
 end
 

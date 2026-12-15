@@ -271,10 +271,6 @@ local function ShowAll(fv, on)
     if fv.portrait and not on then fv.portrait:Hide() end
 end
 
-local function HasPower(frame)
-    return frame.power and frame.power:IsShown() and (frame.power:GetHeight() or 0) > 0
-end
-
 -- ---------------------------------------------------------------------
 -- Hooks
 -- ---------------------------------------------------------------------

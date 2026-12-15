@@ -19,7 +19,6 @@ local U    = TomoMod_Utils
 local FONT      = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
 local FONT_BOLD = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-SemiBold.ttf"
 local ACCENT    = T.accent       -- { r, g, b, a }
-local BG        = T.bg
 local BG_LIGHT  = T.bgLight
 local BORDER    = T.border
 local TEXT      = T.text
@@ -317,7 +316,6 @@ local function ShowImportPopup(onImport)
 
     -- [PERF v2] Debounce preview : on attend 0.3s après la dernière frappe
     -- avant de lancer le décodage. Évite de décoder à chaque caractère collé.
-    local _previewTimer = nil
     local _previewGeneration = 0
 
     -- Une chaîne d'export fait ~50 000 caractères. Collée dans l'EditBox,
@@ -776,7 +774,6 @@ local function BuildImportExportTab(parent)
     local _, ny = W.CreateSectionHeader(c, L["section_export"], y); y = ny
     local _, ny = W.CreateInfoText(c, L["info_export"], y); y = ny
 
-    local exportBtnRef  -- référence pour désactiver pendant l'export
     local _, ny = W.CreateButton(c, L["btn_export"], 240, y, function()
         -- [PERF v2] Export asynchrone pour éviter le freeze
         P.ExportAsync(function(str, err)

@@ -29,7 +29,6 @@ local BORDER_CLR = { 0.380, 0.290, 0.170 }
 local GUILD_CLR  = { 0.788, 0.635, 0.322 }
 
 local gsub = string.gsub
-local find = string.find
 
 -- =====================================
 -- SETTINGS
@@ -84,7 +83,6 @@ end
 -- SKIN BACKGROUND & BORDER
 -- =====================================
 
-local skinnedTooltips = setmetatable({}, { __mode = "k" })
 
 local function SkinTooltipBackground(tooltip)
     if not tooltip then return end

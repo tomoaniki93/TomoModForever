@@ -15,17 +15,14 @@ local GetTime           = GetTime
 local math_max          = math.max
 local math_min          = math.min
 local math_floor        = math.floor
-local math_sin          = math.sin
 local string_format     = string.format
 local UnitCastingInfo   = UnitCastingInfo
 local UnitChannelInfo   = UnitChannelInfo
-local UnitClass         = UnitClass
 local IsPlayerSpell     = IsPlayerSpell
 local GetNetStats       = GetNetStats
 local UnitName          = UnitName
 local UnitNameFromGUID  = UnitNameFromGUID
 local UnitGUID          = UnitGUID
-local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 local MAX_EMPOWER_STAGES = 4
 local MAX_CHANNEL_TICKS  = 20
@@ -48,7 +45,6 @@ local _sparkArgs = {
     sparkTailAlpha = 0.6,
 }
 
-local ADDON_PATH = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Castbars\\"
 
 -- =====================================
 -- LSM
@@ -1175,7 +1171,6 @@ function CB.CreateGCDSpark()
     -- No player bar in the Animation look: no GCD spark under it either.
     if TomoMod_AnimHUD and TomoMod_AnimHUD.HidesCastbar and TomoMod_AnimHUD.HidesCastbar("player") then return end
 
-    local playerBar = CB.castbars["player"]
     local unitS     = db.player
     local gcdH      = db.gcdHeight or 4
     local tex       = CB.ResolveBarTexture(db)

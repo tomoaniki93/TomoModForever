@@ -53,6 +53,15 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 - **Fixed** - Buttons whose label is wider than their width (long French reset labels in Profiles) grow instead of spilling over their edges (`W.CreateButton`).
 - **Fixed** - Codex: opening a dungeon's map while the codex is open placed the map over the codex and the two windows interleaved (codex list drawn over the map). The map now opens beside the codex (right, else left, else the codex slides to the left edge), both windows are toplevel and a click raises one whole (`DungeonMap.PlaceBeside`).
 
+#### Clean lint (CI)
+
+- **Changed** - `luacheck .` goes from 204 warnings to **0 warning / 0 error**, and the CI step is now a hard gate (`continue-on-error` removed).
+  - 21 module globals and slash commands of the Forever modules (Mail, Rares, Trainer, Transports, Triage, Solitaire, Spell ranks...) declared in `.luacheckrc`, plus `AuctionHouseFrame`.
+  - Dead code removed: unused upvalue caches, constants and colours, unused helpers (BagBridge native slot skinning, Minimap tracking menus, the Movers hover cog, Profiles `DeepMerge`, DamageMeter `MakeBorder`, ForeverStyle `HasPower`, Curveball `ShowRect`), values computed and never read (spell breakdown totals, AFK message buffers, mail "is open" flag, CDF aura candidates).
+  - Calls with an effect keep running, only their unused result is dropped (health border edges, merchant item frames, bag DB setup, cooldown manager ticker).
+  - The empty branches of the Animation look (`_animHidden`, gone with AnimHUD) and of the quest tracker scroll test are folded into the conditions next to them.
+  - `"211/_"` ignored: `_` stays the placeholder for skipped return values.
+
 #### Version
 
 - **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`) in six languages (`Locales\Locale_210.lua`).

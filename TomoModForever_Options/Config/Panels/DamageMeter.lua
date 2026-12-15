@@ -211,7 +211,7 @@ function TomoMod_ConfigPanel_DamageMeter(parent)
           end },
     }, cy)
 
-    y = W.FinalizeCard(card, cy)
+    W.FinalizeCard(card, cy)
 
     if scroll.UpdateScroll then scroll.UpdateScroll() end
     return scroll

@@ -9,8 +9,6 @@
 TomoMod_PartyHoTs = TomoMod_PartyHoTs or {}
 local HoT = TomoMod_PartyHoTs
 
-local pcall, ipairs = pcall, ipairs
-local issecretvalue = issecretvalue
 
 -- =====================================
 -- SHARED SPELL DATA
@@ -21,8 +19,6 @@ local issecretvalue = issecretvalue
 local AD = TomoMod_AuraData
 
 HoT.HEALER_HOTS      = AD and AD.HEALER_HOTS or {}
-local SPELL_TO_CLASS = AD and AD.HOT_SPELL_TO_CLASS or {}
-local CLASS_HOT_COLORS = AD and AD.CLASS_HOT_COLORS or {}
 
 -- =====================================
 -- UPDATE HOTS FOR A UNIT FRAME

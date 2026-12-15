@@ -50,7 +50,6 @@ local FONT_BOLD = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Sem
 local ACCENT = { 0.788, 0.635, 0.322 }
 local NATIVE_BG = { 0.055, 0.060, 0.068 }
 local NATIVE_HEADER = { 0.122, 0.104, 0.080 }
-local NATIVE_SLOT = { 0.030, 0.036, 0.042 }
 
 local function AddBorder(parent, store, r, g, b, a)
     if store.border then return end
@@ -71,87 +70,6 @@ local function AddBorder(parent, store, r, g, b, a)
         tex:SetColorTexture(r, g, b, a)
         store.border[#store.border + 1] = tex
     end
-end
-
-local function SetBorderColor(store, r, g, b, a)
-    if not store or not store.border then return end
-    for _, tex in ipairs(store.border) do tex:SetColorTexture(r, g, b, a) end
-end
-
-local function CollectNativeSlots(frame)
-    local out, seen = {}, {}
-    local function add(button)
-        if not button or seen[button] or not button.GetObjectType then return end
-        if button:GetObjectType() ~= "Button" then return end
-        seen[button] = true
-        out[#out + 1] = button
-    end
-
-    if type(frame.Items) == "table" then
-        for _, button in pairs(frame.Items) do add(button) end
-    end
-
-    local frameName = frame.GetName and frame:GetName()
-    if frameName then
-        for i = 1, 80 do add(_G[frameName .. "Item" .. i]) end
-    end
-
-    local children = { frame:GetChildren() }
-    for _, child in ipairs(children) do
-        local name = child.GetName and child:GetName()
-        if name and name:match("Item%d+$") then add(child) end
-    end
-
-    return out
-end
-
-local function NativeSlotIcon(button)
-    return button.Icon or button.icon or (button.GetName and button:GetName() and _G[button:GetName() .. "IconTexture"])
-end
-
-local function SkinNativeSlot(button)
-    if not button then return end
-    local skin = button._TomoModSeparateBagSkin
-    if not skin then
-        skin = {}
-        button._TomoModSeparateBagSkin = skin
-
-        local normal = button.GetNormalTexture and button:GetNormalTexture()
-        if normal then
-            skin.normal = normal
-            skin.normalAlpha = normal:GetAlpha()
-        end
-
-        local bg = button:CreateTexture(nil, "BACKGROUND", nil, 7)
-        bg:SetPoint("TOPLEFT", 1, -1)
-        bg:SetPoint("BOTTOMRIGHT", -1, 1)
-        bg:SetColorTexture(NATIVE_SLOT[1], NATIVE_SLOT[2], NATIVE_SLOT[3], 0.98)
-        skin.bg = bg
-
-        AddBorder(button, skin, 1, 1, 1, 0.12)
-
-        button:HookScript("OnEnter", function(self)
-            SetBorderColor(self._TomoModSeparateBagSkin, ACCENT[1], ACCENT[2], ACCENT[3], 0.72)
-        end)
-        button:HookScript("OnLeave", function(self)
-            SetBorderColor(self._TomoModSeparateBagSkin, 1, 1, 1, 0.12)
-        end)
-    end
-
-    if skin.normal then skin.normal:SetAlpha(0) end
-    if skin.bg then skin.bg:Show() end
-    if skin.border then for _, tex in ipairs(skin.border) do tex:Show() end end
-
-    local icon = NativeSlotIcon(button)
-    if icon and icon.SetTexCoord then icon:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
-end
-
-local function RestoreNativeSlot(button)
-    local skin = button and button._TomoModSeparateBagSkin
-    if not skin then return end
-    if skin.normal then skin.normal:SetAlpha(skin.normalAlpha or 1) end
-    if skin.bg then skin.bg:Hide() end
-    if skin.border then for _, tex in ipairs(skin.border) do tex:Hide() end end
 end
 
 local function NativeTitle(frame)

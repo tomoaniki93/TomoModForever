@@ -5,7 +5,6 @@
 
 TomoMod_ReputationBar = TomoMod_ReputationBar or {}
 local RB = TomoMod_ReputationBar
-local L  = TomoMod_L
 
 -- Couleurs par standing (1=Hostile … 8=Exalted)
 local STANDING_COLORS = {
@@ -310,7 +309,6 @@ local function CreateReputationBar()
     -- Tooltip
     repBar:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        local db2 = TomoModForeverDB.reputationBar
         local data2
         if C_Reputation and C_Reputation.GetWatchedFactionData then
             data2 = C_Reputation.GetWatchedFactionData()

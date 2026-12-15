@@ -53,7 +53,6 @@ local BUTTONS = {
 
 local state  = setmetatable({}, { __mode = "k" })  -- button -> our layers
 local hooked = setmetatable({}, { __mode = "k" })
-local skinned = {}                                 -- list of buttons touched
 local pending = false
 
 local function DB()

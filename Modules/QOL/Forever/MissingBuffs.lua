@@ -17,7 +17,6 @@ TomoMod_MissingBuffs = TomoMod_MissingBuffs or {}
 local MB = TomoMod_MissingBuffs
 
 local FONT      = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
-local FONT_BOLD = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-SemiBold.ttf"
 local WHITE     = "Interface\\Buttons\\WHITE8x8"
 
 local IS_FR = GetLocale() == "frFR"
@@ -246,7 +245,7 @@ local function Button(i)
     local wig = b.icon:CreateAnimationGroup()
     wig:SetLooping("REPEAT")
     local steps = { 9, -18, 14, -8, 3 }
-    for i, deg in ipairs(steps) do
+    for si, deg in ipairs(steps) do
         local r = wig:CreateAnimation("Rotation")
         r:SetDegrees(deg)
         r:SetDuration(0.07)
@@ -332,7 +331,6 @@ function MB.Update()
     dirty = false
     if not container then return end
     if InCombatLockdown() then dirty = true return end
-    local db = DB()
     local list = Hidden() and {} or MB.Missing()
     if MB._preview then
         list = {

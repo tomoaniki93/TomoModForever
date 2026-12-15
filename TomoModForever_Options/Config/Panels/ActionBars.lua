@@ -153,7 +153,7 @@ local function LayoutCards(page)
     for _, d in ipairs(defs) do opts[#opts + 1] = { text = A.Label(d.key), value = d.key } end
     local isTotem = def and def.kind == "totem"
     local P = function(prop) return A.SettingPath(key, prop) end
-    local g, gid = A.GroupOf(key)
+    local _, gid = A.GroupOf(key)
 
     c = page:Card(T("Disposition", "Layout"), { adv = true })
     c:Seg(T("Barre à régler", "Bar to set up"), {

@@ -1,4 +1,4 @@
-﻿local ADDON_NAME, TomoMod = ...
+﻿local _, TomoMod = ...
 
 -- [MERGE] Standalone, `ns` was this addon's own private table. Embedded, the
 -- vararg hands over TomoMod's, which every other file in the suite shares --
@@ -977,7 +977,7 @@ local function PopulateSpells(frame, sourceGUID, meterType, sessionType, classFi
     local info = ns.TYPE_INFO[meterType]
     local rateKey = info and info.key
 
-    local spells, grandTotal = ns.GetSpellBreakdown(sessionType, meterType, sourceGUID)
+    local spells = ns.GetSpellBreakdown(sessionType, meterType, sourceGUID)
 
     frame._dataProvider:Flush()
 
@@ -1022,7 +1022,7 @@ end
 -- Public API
 ----------------------------------------------------------------------
 
-function ns.ShowSpellBreakdown(playerName, sourceGUID, meterType, sessionType, classFilename)
+function ns.ShowSpellBreakdown(_, sourceGUID, meterType, sessionType, classFilename)
     local frame = EnsureWindow()
 
     -- Apply opacity
@@ -1054,10 +1054,6 @@ function ns.ShowSpellBreakdown(playerName, sourceGUID, meterType, sessionType, c
                     -- carry a secret GUID, and comparing one in Lua errors out.
                     if g ~= nil and not issecretvalue(g) and g == sourceGUID then
                         classFilename = src.classFilename
-                        local n = src.name
-                        if n ~= nil and not issecretvalue(n) then
-                            playerName = ns.StripRealm(n) or n
-                        end
                         break
                     end
                 end
@@ -1122,9 +1118,9 @@ function ns.ShowTargetSpells(targetName, sourceCreatureID, sessionID)
     currentGUID = playerGUID
 
     -- Fetch the player's spell breakdown for this segment via DamageDone
-    local spells, grandTotal
+    local spells
     if sessionID and playerGUID then
-        spells, grandTotal = ns.GetSpellBreakdownBySegment(
+        spells = ns.GetSpellBreakdownBySegment(
             sessionID, Enum.DamageMeterType.DamageDone, playerGUID)
     end
 

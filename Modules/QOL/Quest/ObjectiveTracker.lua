@@ -1562,11 +1562,9 @@ local function Layout(model, inCombat)
                     entry = entry + 1
                     if maxQuests > 0 and drawnQuests >= maxQuests then
                         overflow = overflow + 1
-                    elseif entry <= state.scroll then
-                        -- scrolled past
-                    elseif full then
+                    elseif entry > state.scroll and full then
                         overflow = overflow + 1
-                    else
+                    elseif entry > state.scroll then   -- (entries above the scroll are skipped)
                         questUsed = questUsed + 1
                         local b = GetQuestBlock(questUsed)
                         b:SetWidth(inner - 2)

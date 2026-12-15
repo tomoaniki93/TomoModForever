@@ -32,7 +32,6 @@ local AI = TomoMod_AltItems
 local L  = TomoMod_L
 
 local PREFIX = "|cffffd100TomoModForever|r "
-local SLOTS = { "b", "k", "e", "m" }
 
 local function DB() return TomoModForeverDB and TomoModForeverDB.altItems end
 local function Secret(v) return type(issecretvalue) == "function" and issecretvalue(v) or false end

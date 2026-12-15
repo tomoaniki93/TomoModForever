@@ -57,7 +57,7 @@ local history = {}
 local moves, elapsed, started, won = 0, 0, false, false
 local autoTimer
 
-local win, body, frames, slots, hud = nil, nil, {}, {}, {}
+local win, body, frames, hud = nil, nil, {}, {}
 local dragging                  -- { ids, from, start x/y, offsets, moved }
 local lastClick, lastClickAt = nil, 0
 
@@ -497,7 +497,6 @@ local function Build()
     again:SetPoint("CENTER")
     again:SetText("O")
     again:SetAlpha(0.6)
-    slots.stock = st
     NewSlot(ColX(2), TOP_Y, nil)
     for f = 1, 4 do NewSlot(ColX(3 + f), TOP_Y, "A") end
     for t = 1, 7 do NewSlot(ColX(t), TAB_Y, RankText(13)) end

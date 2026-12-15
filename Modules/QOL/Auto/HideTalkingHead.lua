@@ -2,7 +2,6 @@
 -- Tomo : HideTalkingHead
 --------------------------------------------------
 
-local ADDON, Tomo = ...
 
 TomoMod_HideTalkingHead = TomoMod_HideTalkingHead or {}
 local HTH = TomoMod_HideTalkingHead

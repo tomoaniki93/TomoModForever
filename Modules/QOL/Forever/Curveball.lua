@@ -176,7 +176,6 @@ local function SetRect(r, x, y, z, hx, hy)
     SetLine(r[4], x1, y2, x1, y1)
 end
 
-local function ShowRect(r, on) for i = 1, 4 do r[i]:SetShown(on) end end
 
 -- ---------------------------------------------------------------------
 -- Building the window

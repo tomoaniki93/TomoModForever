@@ -54,10 +54,8 @@ local FONT            = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppi
 local BORDER_TEX      = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Nameplates\\border.png"
 local BORDER_CORNER   = 4
 local ICON_INSET      = 3
-local SPACING         = 1
 local TICK_RATE       = 0.25
-local GCD_SPELL_ID    = 61304
-local floor, abs, ceil = math.floor, math.abs, math.ceil
+local floor, ceil = math.floor, math.ceil
 
 -- V3.1 constants
 local PANDEMIC_THRESHOLD_DEFAULT = 0.3
@@ -142,7 +140,7 @@ local viewers = {}
 local cdViewers = {}
 local todoList = {}
 local isInitialized = false
-local mainFrame, updateFrame, tickerFrame
+local mainFrame, updateFrame
 local clientSceneActive = false
 
 -- V3.1: Sound alert state
@@ -1032,7 +1030,7 @@ local function InitViewers()
     end
 
     -- [PERF] C_Timer.NewTicker replaces OnUpdate accumulator — no per-frame Lua callback
-    tickerFrame = C_Timer.NewTicker(TICK_RATE, function()
+    C_Timer.NewTicker(TICK_RATE, function()
         TickerUpdate(TICK_RATE)
     end)
 
@@ -1298,7 +1296,7 @@ SlashCmdList["TOMOCDMDEBUG"] = function(msg)
                     if c:IsShown() then first = c; break end
                 end
                 if first then
-                    local pt, rel, rp, ox, oy = first:GetPoint()
+                    local pt, _, rp, ox, oy = first:GetPoint()
                     print("    First shown child point: " .. tostring(pt) .. " → " .. tostring(rp) .. " (" .. tostring(ox) .. ", " .. tostring(oy) .. ")")
                 end
             end

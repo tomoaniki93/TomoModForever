@@ -23,26 +23,12 @@ local UnitThreatPercentageOfLead  = UnitThreatPercentageOfLead
 local GetRaidTargetIndex          = GetRaidTargetIndex
 local SetRaidTargetIconTexture    = SetRaidTargetIconTexture
 local GetThreatStatusColor        = GetThreatStatusColor
-local pairs, wipe                 = pairs, wipe
+local pairs                       = pairs
 
 -- Table des frames par unit (remplie dans Initialize)
 local frames      = {}
 local isLocked    = true
 local initialized = false
-
--- =====================================
--- RAID ICON COORDS
--- =====================================
-local raidIconCoords = {
-    [1] = { 0,    0.25, 0,    0.25 },  -- Star
-    [2] = { 0.25, 0.5,  0,    0.25 },  -- Circle
-    [3] = { 0.5,  0.75, 0,    0.25 },  -- Diamond
-    [4] = { 0.75, 1,    0,    0.25 },  -- Triangle
-    [5] = { 0,    0.25, 0.25, 0.5  },  -- Moon
-    [6] = { 0.25, 0.5,  0.25, 0.5  },  -- Square
-    [7] = { 0.5,  0.75, 0.25, 0.5  },  -- Cross
-    [8] = { 0.75, 1,    0.25, 0.5  },  -- Skull
-}
 
 -- =====================================
 -- UPDATE FUNCTIONS
@@ -1118,10 +1104,7 @@ function UF.ToggleLock(silent)
     isLocked = not isLocked
 
     for unit, frame in pairs(frames) do
-        if frame._animHidden then
-            -- Look "Animation" (AnimHUD): this frame is replaced by the halo
-            -- and stays off; the halo has its own move mode.
-        elseif not isLocked then
+        if not isLocked then
             -- Déverrouillé: retirer RegisterUnitWatch pour garder la frame visible lors du drag
             if frame.SetLocked then frame:SetLocked(false) end
             UnregisterUnitWatch(frame)
@@ -1638,9 +1621,7 @@ function UF.SetEnabled(value)
     else
         for unit, frame in pairs(frames) do
             local settings = root[unit]
-            if frame and frame._animHidden then
-                -- replaced by the Animation look: stays off
-            elseif frame and settings and settings.enabled ~= false then
+            if frame and settings and settings.enabled ~= false then
                 if frame.Enable then frame:Enable()
                 else RegisterUnitWatch(frame) end
             elseif frame and frame.Disable then

@@ -1508,7 +1508,8 @@ end
 
 local function UpdateCountResourceBar(bar, resDef)
     if not bar then return end
-    local current, maxValue, partialFrac = 0, 1, 0
+    local current, maxValue
+    local partialFrac = 0
 
     if resDef.display == "aura" then
         local aura = C_UnitAuras.GetPlayerAuraBySpellID(resDef.spellID)

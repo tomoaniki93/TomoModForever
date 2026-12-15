@@ -122,7 +122,6 @@ end
 local function NewBar()
     local b = table.remove(pool)
     if b then return b end
-    local db = DB()
     b = CreateFrame("StatusBar", nil, anchor)
     b:SetStatusBarTexture(WHITE)
     b.bg = b:CreateTexture(nil, "BACKGROUND")

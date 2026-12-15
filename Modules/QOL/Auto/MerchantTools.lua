@@ -301,7 +301,7 @@ local function RegisterHooks()
 
         for i = 1, _G.MERCHANT_ITEMS_PER_PAGE do
             if not _G["MerchantItem" .. i] then
-                local frame = CreateFrame("Frame", "MerchantItem" .. i, _G.MerchantFrame, "MerchantItemTemplate")
+                CreateFrame("Frame", "MerchantItem" .. i, _G.MerchantFrame, "MerchantItemTemplate")
                 local altCurrency = _G["MerchantItem" .. i .. "AltCurrencyFrame"]
                 if altCurrency then altCurrency:Hide() end
             end

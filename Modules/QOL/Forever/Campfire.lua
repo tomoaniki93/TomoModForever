@@ -28,7 +28,6 @@ local CF = TomoMod_Campfire
 
 local FONT      = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
 local FONT_BOLD = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-SemiBold.ttf"
-local RING      = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Cursor\\Ring.tga"
 local GLOW      = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Cursor\\Glow.tga"
 local MASK      = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local FIRE_ICON = "Interface\\Icons\\Spell_Fire_Fire"
@@ -252,7 +251,6 @@ end
 
 local function CreateHUD()
     if hud then return hud end
-    local db = DB()
     hud = CreateFrame("Button", "TomoMod_CampfireHUD", UIParent)
     hud:SetSize(92, 92)
     hud:SetFrameStrata("MEDIUM")
@@ -680,7 +678,7 @@ function CF.Debug()
     else
         P("camp: none")
     end
-    local y, x = PlayerPos()
+    local y = PlayerPos()
     P("positions readable:", tostring(y ~= nil))
     local any = false
     for _, a in ipairs(PlayerBuffs()) do

@@ -38,7 +38,6 @@
 TomoMod_SpellRanks = TomoMod_SpellRanks or {}
 local SR = TomoMod_SpellRanks
 
-local FONT = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
 
 -- WoW: Forever palette
 local BRONZE = { 0.545, 0.420, 0.247 }
@@ -286,7 +285,6 @@ local function GetGlow(btn)
     g:SetFrameStrata("HIGH")
     g:SetPoint("TOPLEFT", btn, "TOPLEFT", -3, 3)
     g:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", 3, -3)
-    local edge = {}
     for i, pts in ipairs({
         { "TOPLEFT", "TOPRIGHT", nil, 2 }, { "BOTTOMLEFT", "BOTTOMRIGHT", nil, 2 },
         { "TOPLEFT", "BOTTOMLEFT", 2, nil }, { "TOPRIGHT", "BOTTOMRIGHT", 2, nil },
@@ -296,7 +294,6 @@ local function GetGlow(btn)
         t:SetPoint(pts[1]); t:SetPoint(pts[2])
         if pts[3] then t:SetWidth(pts[3]) end
         if pts[4] then t:SetHeight(pts[4]) end
-        edge[i] = t
     end
     local shine = g:CreateTexture(nil, "ARTWORK")
     shine:SetPoint("TOPLEFT", 3, -3)

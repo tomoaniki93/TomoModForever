@@ -24,7 +24,6 @@ local TB = TomoMod_TotemBar
 
 local SOLID  = "Interface\\Buttons\\WHITE8x8"
 local FONT   = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
-local BRONZE = { 0.545, 0.420, 0.247 }
 local GOLD   = { 0.788, 0.635, 0.322 }
 
 -- Element colours of the empty spots: fire, earth, water, air (totem slots 1-4).

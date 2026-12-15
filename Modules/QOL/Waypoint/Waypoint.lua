@@ -16,7 +16,6 @@ local TEX_ARROW       = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Wa
 local TEX_NAV_ARROW   = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Waypoint\\arrow-forever.tga"
 local TEX_BEAM_ATLAS  = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Waypoint\\WaypointAtlas.tga"
 local TEX_BEAM_MASK   = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\Waypoint\\Mask-Beam"
-local TEX_SOLID       = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\solid"
 
 -- ── Palette: WoW Forever ───────────────────────────────────────────────
 local TR, TG, TB = 0.788, 0.635, 0.322   -- antique gold #C9A252 (default, overridden by DB)
@@ -25,8 +24,6 @@ local YR, YG, YB = 1.000, 0.820, 0.000   -- golden yellow #FFD100 (distance)
 
 -- ── Layout ───────────────────────────────────────────────────────────
 local BEACON_SIZE    = 16     -- icon diameter (px, default; DB overrides)
-local BEAM_W         = 8      -- beam strip width
-local BEAM_H         = 500    -- beam strip height
 local ARROW_SIZE     = 38     -- navigator arrow
 local ORBIT_DEFAULT  = 175    -- px from screen centre to arrow (at zoom ~35)
 local CLAMP_EDGE     = 0.06   -- fraction of screen from edge = "clamped"

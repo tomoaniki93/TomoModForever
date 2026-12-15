@@ -240,7 +240,6 @@ local function BuildCVarOptimizerTab(parent)
     -- Palette locale (reprend T.accent du thème)
     local TEAL   = { TomoMod_Utils.BRAND[1], TomoMod_Utils.BRAND[2], TomoMod_Utils.BRAND[3] }
     local ORANGE = { 1.0,   0.65,  0.10  }
-    local RED    = { 0.9,   0.25,  0.25  }
     local DIM    = { 0.66,  0.62,  0.54  }
     local FONT   = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
     local FONT_B = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Bold.ttf"
@@ -264,7 +263,7 @@ local function BuildCVarOptimizerTab(parent)
     end)
     y = ny2
 
-    local revertAllBtn, ny3 = W.CreateButton(c, L["btn_cvar_revert_all"], 160, y, function()
+    local revertAllBtn = W.CreateButton(c, L["btn_cvar_revert_all"], 160, y, function()
         OPT.RevertAll()
         for _, child in ipairs(c.cvarRows or {}) do
             if child.Refresh then child:Refresh() end

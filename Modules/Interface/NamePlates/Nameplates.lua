@@ -68,16 +68,15 @@ local function HideBlizzardExtra(nameplate)
 end
 
 local UnitName, UnitLevel, UnitEffectiveLevel = UnitName, UnitLevel, UnitEffectiveLevel
-local UnitClass, UnitClassification = UnitClass, UnitClassification
+local UnitClassification = UnitClassification
 local UnitIsPlayer, UnitIsEnemy, UnitIsTapDenied = UnitIsPlayer, UnitIsEnemy, UnitIsTapDenied
 local UnitReaction, UnitThreatSituation = UnitReaction, UnitThreatSituation
 local UnitAffectingCombat = UnitAffectingCombat
-local UnitGroupRolesAssigned, UnitClassBase = UnitGroupRolesAssigned, UnitClassBase
 local issecretvalue = issecretvalue
 local GetInstanceInfo = GetInstanceInfo
 local UnitHealth, UnitHealthMax = UnitHealth, UnitHealthMax
 local UnitGetTotalAbsorbs = UnitGetTotalAbsorbs
-local UnitIsDeadOrGhost, UnitIsUnit, UnitCanAttack = UnitIsDeadOrGhost, UnitIsUnit, UnitCanAttack
+local UnitIsUnit, UnitCanAttack = UnitIsUnit, UnitCanAttack
 local GetThreatStatusColor = GetThreatStatusColor
 local GetRaidTargetIndex, SetRaidTargetIconTexture = GetRaidTargetIndex, SetRaidTargetIconTexture
 local C_NamePlate = C_NamePlate
@@ -402,7 +401,6 @@ local function CreatePlate(baseFrame)
 
     -- =========== THREAT BORDER (border.png 9-slice + background.png glow ADD) ===========
     -- Offset standard : même marge que le rounded border de la health bar
-    local THREAT_MARGIN = BORDER_CORNER
     local THREAT_GLOW   = GLOW_EXTEND + 2   -- légèrement plus large que le glow target
 
     -- ── 9-slice rounded border (border.png) ──
@@ -1830,7 +1828,6 @@ local function UpdateCastbar(plate, unit)
     -- Check channel / empowered
     -- UnitChannelInfo returns: name, displayName, texture, startTimeMS, endTimeMS,
     --   isTradeSkill, notInterruptible, spellID, _, numEmpowerStages
-    local chanNI, chanStages
     local chanName, _, chanTex, chanStart, chanEnd, _, cNI, _, _, cStages = UnitChannelInfo(unit)
     if type(chanName) ~= "nil" then
         -- Nouveau channel/empowered détecté : annuler l'animation d'interruption

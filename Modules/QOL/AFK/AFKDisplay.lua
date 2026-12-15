@@ -41,8 +41,6 @@ local modelFrame     -- 3D model container
 local afkTimer       -- elapsed seconds
 local whisperCount   = 0
 local guildCount     = 0
-local whisperMessages = {}
-local guildMessages   = {}
 local eventFrame      -- event listener frame
 local Y_POSITION      = 100
 
@@ -295,8 +293,6 @@ end
 local function ResetChatCounters()
     whisperCount = 0
     guildCount = 0
-    whisperMessages = {}
-    guildMessages = {}
     if display then
         display.leftBtn:SetText("Whispers: 0")
         display.rightBtn:SetText("Guild: 0")

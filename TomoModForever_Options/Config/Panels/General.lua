@@ -333,7 +333,7 @@ function TomoMod_ConfigPanel_General(parent)
 
     local _, cby = W.CreateTwoColumnRow(cardB.inner, cby,
         function(col)
-            local f, ny = W.CreateDropdown(col, L["opt_corner"], {
+            local _, ny = W.CreateDropdown(col, L["opt_corner"], {
                 { text = L["corner_topleft"],  value = "TOPLEFT"     },
                 { text = L["corner_topright"],  value = "TOPRIGHT"    },
                 { text = L["corner_bottomleft"],   value = "BOTTOMLEFT"  },
@@ -345,7 +345,7 @@ function TomoMod_ConfigPanel_General(parent)
             return ny
         end,
         function(col)
-            local f, ny = W.CreateSlider(col, L["opt_buttonbag_columns"], bagDB.columns or 5, 1, 10, 1, 0, function(v)
+            local _, ny = W.CreateSlider(col, L["opt_buttonbag_columns"], bagDB.columns or 5, 1, 10, 1, 0, function(v)
                 EnsureBag().columns = v
                 -- RelayoutBag : les boutons sont déjà dans bagFrame.content,
                 -- un rescan (ApplyBag) ne les retrouverait plus.

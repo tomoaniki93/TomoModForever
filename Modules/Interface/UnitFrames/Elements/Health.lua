@@ -16,8 +16,6 @@ local UnitAffectingCombat = UnitAffectingCombat
 local UnitClassification = UnitClassification
 local UnitLevel = UnitLevel
 local UnitThreatSituation = UnitThreatSituation
-local UnitGroupRolesAssigned = UnitGroupRolesAssigned
-local UnitClass = UnitClass
 local UnitIsDead = UnitIsDead
 local UnitIsGhost = UnitIsGhost
 local UnitIsConnected = UnitIsConnected
@@ -557,10 +555,10 @@ function TomoMod_UFElements.CreateThreatIndicator(parent)
         return t
     end
 
-    local top = MakeEdge("TOPLEFT", "TOPRIGHT", nil, 2)
-    local bot = MakeEdge("BOTTOMLEFT", "BOTTOMRIGHT", nil, 2)
-    local left = MakeEdge("TOPLEFT", "BOTTOMLEFT", 2, nil)
-    local right = MakeEdge("TOPRIGHT", "BOTTOMRIGHT", 2, nil)
+    MakeEdge("TOPLEFT", "TOPRIGHT", nil, 2)
+    MakeEdge("BOTTOMLEFT", "BOTTOMRIGHT", nil, 2)
+    MakeEdge("TOPLEFT", "BOTTOMLEFT", 2, nil)
+    MakeEdge("TOPRIGHT", "BOTTOMRIGHT", 2, nil)
 
     threat.edges = edges
     threat:Hide()

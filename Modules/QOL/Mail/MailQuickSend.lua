@@ -24,7 +24,7 @@ local function BuildNameCache()
     -- Alts
     local alts = TM.db.global.alts
     for _, entry in ipairs(alts) do
-        local p, r, f, lvl, class, guid = strsplit("|", entry)
+        local p, r, f, _, class, guid = strsplit("|", entry)
         if TM:IsMailableAlt(p, f, r, guid) then
             cachedNames[p:lower()] = { name = p, source = "alt", class = class }
         end

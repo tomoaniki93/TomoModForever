@@ -7,7 +7,6 @@
 
 local L = TomoMod_L
 local W = TomoMod_Widgets
-local T = W.Theme
 
 -- =====================================================================
 -- TAB: CHAT FRAME V4 — live Chat V4 controls

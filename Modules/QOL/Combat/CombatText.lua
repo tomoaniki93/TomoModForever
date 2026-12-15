@@ -7,7 +7,6 @@
 TomoMod_CombatText = TomoMod_CombatText or {}
 local CTX = TomoMod_CombatText
 
-local L = TomoMod_L
 
 local FONT_PATH = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-SemiBold.ttf"
 local FONT_SIZE = 26

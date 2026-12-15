@@ -408,7 +408,7 @@ function Bags.SetEnabled(value)
 end
 
 function Bags.ApplySettings()
-    local db = EnsureDB()
+    EnsureDB()
 
     local layout = Bags.Modules.Layout
     if layout and layout.ApplySettings then layout:ApplySettings() end

@@ -3,7 +3,6 @@
 -- Automatically sells gray items and repairs gear
 --------------------------------------------------
 
-local addonName = ...
 local f = CreateFrame("Frame")
 
 --------------------------------------------------

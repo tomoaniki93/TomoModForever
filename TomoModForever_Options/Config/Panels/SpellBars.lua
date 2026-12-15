@@ -201,7 +201,7 @@ K.RegisterPage({
                                              utility = T("Utilitaires", "Utility"),
                                              buff = T("Buffs suivis", "Tracked buffs") })[key]
                             local btn = W.CreateButton(parent, label, 130, y, function()
-                                local id, status = cdf.CreateBarFromViewer(nil, key)
+                                local id = cdf.CreateBarFromViewer(nil, key)
                                 if id then Select(id) else
                                     K.Toast(T("Liste Blizzard vide ou indisponible", "Blizzard list empty or unavailable"), 1, 0.55, 0.3)
                                 end

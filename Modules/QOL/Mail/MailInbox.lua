@@ -104,15 +104,15 @@ local function BuildInboxData()
     pcall(function() num = (GetInboxNumItems and GetInboxNumItems()) or 0 end)
 
     for index = 1, num do
-        local ok, packageIcon, stationeryIcon, sender, subject, money,
-              codAmount, daysLeft, itemCount, wasRead = pcall(GetInboxHeaderInfo, index)
+        local ok, _, _, sender, subject, money,
+              codAmount, daysLeft, _, wasRead = pcall(GetInboxHeaderInfo, index)
         if ok then
             sender  = sender  or ""
             subject = subject or ""
 
             local items, shown = {}, 0
             for j = 1, (ATTACHMENTS_MAX_RECEIVE or 16) do
-                local iok, iname, itemID, texture, count, quality = pcall(GetInboxItem, index, j)
+                local iok, _, _, texture, count, quality = pcall(GetInboxItem, index, j)
                 if iok and texture then
                     shown = shown + 1
                     if #items < 3 then

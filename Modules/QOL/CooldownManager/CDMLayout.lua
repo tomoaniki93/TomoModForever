@@ -436,7 +436,7 @@ local function LayoutBuffBar(viewer)
     local BAR_GAP   = s.spacing or (db and db.buffBarSpacing) or 2
     local barWidth  = s.barWidth or (db and db.buffBarWidth) or 120
 
-    local contentW, contentH = 0, 0
+    local contentW, contentH
 
     if direction == "HORIZONTAL" then
         -- Horizontal: bars side by side, left to right

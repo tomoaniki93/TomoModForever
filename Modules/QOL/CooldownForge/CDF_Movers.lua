@@ -12,9 +12,7 @@
 -- =====================================================================
 
 local CDF = TomoMod_CooldownForge
-local U   = TomoMod_Utils
 
-local FONT = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
 local max, floor = math.max, math.floor
 
 -- [L1] The edit-session machinery (grid, snap, generic overlays and the

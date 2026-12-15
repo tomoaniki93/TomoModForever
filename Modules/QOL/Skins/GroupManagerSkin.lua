@@ -46,7 +46,6 @@ local BG_INSET    = { 0.080, 0.067, 0.052, 1 }    -- sub-panel (marker body)
 local BD_SLOT     = { 0.137, 0.149, 0.176, 1 }    -- slot border
 local BD_INSET    = { 0.118, 0.129, 0.157, 1 }    -- sub-panel border
 local BD_PANEL_A  = 0.35                           -- accent border alpha (card / toggle)
-local HAIRLINE_A  = 0.07
 local TEXT_LIGHT  = { 0.89, 0.91, 0.925 }
 local TEXT_MUTE   = { 0.54, 0.57, 0.61 }
 

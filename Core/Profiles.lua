@@ -47,16 +47,6 @@ local function DeepCopy(src)
     return copy
 end
 
-local function DeepMerge(dst, src)
-    for k, v in pairs(src) do
-        if type(v) == "table" and type(dst[k]) == "table" then
-            DeepMerge(dst[k], v)
-        else
-            dst[k] = (type(v) == "table") and DeepCopy(v) or v
-        end
-    end
-end
-
 -- =====================================
 -- SNAPSHOT / APPLY
 -- =====================================

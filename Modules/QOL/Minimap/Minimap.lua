@@ -211,19 +211,6 @@ end
 -- (chemin 11.0+/12.0, inclut automatiquement Townsfolk + pistage Chasseur).
 -- Repli : reconstruire le menu via C_Minimap + MenuUtil si le natif est absent.
 
--- Ouvre le menu de pistage natif en simulant un clic sur le bouton Blizzard.
-local function OpenNativeTrackingMenu()
-    local cluster = MinimapCluster
-    local nativeBtn = cluster and cluster.Tracking and cluster.Tracking.Button
-    if not nativeBtn then return false end
-    -- Le bouton natif est masqué/désactivé par notre reskin : on le réveille
-    -- juste le temps de déclencher son OnMouseDown/OnClick, sans le ré-afficher.
-    local handler = nativeBtn:GetScript("OnMouseDown") or nativeBtn:GetScript("OnClick")
-    if not handler then return false end
-    local ok = pcall(handler, nativeBtn, "LeftButton")
-    return ok
-end
-
 -- Repli : lit la liste de pistage et bâtit un menu MenuUtil (système déjà
 -- utilisé ailleurs dans TomoMod). Gère la table structurée 11.0+ ET
 -- l'ancienne signature multi-valeurs.
@@ -236,29 +223,6 @@ local function ReadTrackingInfo(i)
         local name, texture, active, _, nested = C_Minimap.GetTrackingInfo(i)
         return name, texture, active, nested
     end
-end
-
-local function OpenFallbackTrackingMenu(anchor)
-    if not (MenuUtil and MenuUtil.CreateContextMenu and C_Minimap and C_Minimap.GetNumTrackingTypes) then
-        return false
-    end
-    MenuUtil.CreateContextMenu(anchor, function(_, root)
-        root:SetMinimumWidth(1)
-        root:CreateTitle(MINIMAP_TRACKING_TITLE or TRACKING or "Pistage")
-        local count = C_Minimap.GetNumTrackingTypes() or 0
-        for i = 1, count do
-            local name, _, _, nested = ReadTrackingInfo(i)
-            -- On n'affiche que les entrées de niveau racine (nested == -1 ou nil)
-            -- pour rester simple ; le menu natif gère les sous-catégories.
-            if name and (nested == nil or nested < 0) then
-                local idx = i
-                root:CreateCheckbox(name,
-                    function() local _, _, a = ReadTrackingInfo(idx); return a end,
-                    function() local _, _, a = ReadTrackingInfo(idx); C_Minimap.SetTracking(idx, not a); return MenuResponse and MenuResponse.Refresh end)
-            end
-        end
-    end)
-    return true
 end
 
 -- =====================================
@@ -1439,9 +1403,6 @@ function TomoMod_Minimap.CreateButtonBag()
     bagFrame:ClearAllPoints()
     bagFrame:SetPoint("RIGHT", Minimap, "LEFT", -4, 0)
 
-    -- Teinte
-    local r, g, b = 0.9, 0.9, 0.9
-    if TomoModForeverDB.minimap.borderColor == "class" then r, g, b = TomoMod_Utils.GetClassColor() end
     bagToggle.border:SetBackdropBorderColor(0, 0, 0, 0)
     bagToggle.ico:SetVertexColor(1, 1, 1, 1)
     ForeverButton(bagToggle, IsForever())

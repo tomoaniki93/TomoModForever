@@ -36,7 +36,6 @@ local R = Forge.Registry
 local floor, abs, max = math.floor, math.abs, math.max
 local tonumber, type, ipairs, pairs = tonumber, type, ipairs, pairs
 
-local WHITE8 = "Interface\\Buttons\\WHITE8x8"
 
 -- ---------------------------------------------------------------------
 -- Secret values
@@ -519,7 +518,7 @@ function CanvasMT:_DragStop(id)
 
     -- Measure from the ELEMENT: it is already on the snapped/guided preview
     -- position and the handle never leaves the Studio canvas.
-    local cfg, target, x, y = self:_Measure(id, el, true)
+    local cfg, _, x, y = self:_Measure(id, el, true)
     self:_ShowGuides(nil, false, false)
     if not cfg then return end
 

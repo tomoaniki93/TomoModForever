@@ -22,7 +22,7 @@ Forge.Assets = Forge.Assets or {}
 local A = Forge.Assets
 local R = Forge.Registry
 
-local type, pairs, ipairs, tostring = type, pairs, ipairs, tostring
+local type, pairs = type, pairs
 local tsort = table.sort
 
 A.HEADER  = "TOMOAF"

@@ -24,7 +24,6 @@ local BG_COLOR     = { 0.075, 0.063, 0.050, 0.98 }
 local BORDER_COLOR = { 0.788, 0.635, 0.322, 0.35 }
 local TEXT_COLOR   = { 0.88, 0.90, 0.92, 1 }
 local TEXT_DIM     = { 0.55, 0.55, 0.60, 1 }
-local SEPARATOR    = { 0.15, 0.15, 0.18, 1 }
 
 -- Button states
 local BTN_NORMAL   = { 0.09, 0.09, 0.12, 1 }
@@ -95,7 +94,6 @@ local function NukeTextures(frame, depth)
     -- Also recurse into unnamed child frames
     if frame.GetChildren then
         for _, child in pairs({ frame:GetChildren() }) do
-            local name = child:GetName()
             -- Only recurse into decorative sub-frames, not buttons
             if child.GetObjectType and child:GetObjectType() ~= "Button" then
                 NukeTextures(child, depth + 1)
@@ -566,7 +564,7 @@ local function PositionTomoModButton()
         if BLIZZARD_STORE         then group1[BLIZZARD_STORE]         = true end
         if GAMEMENU_EXTERNALEVENT then group1[GAMEMENU_EXTERNALEVENT] = true end
 
-        local h, offset = btn:GetHeight(), btn:GetHeight() + 8
+        local offset = btn:GetHeight() + 8
         local storeBtn, optionsBtn, sizeSet = nil, nil, false
 
         for poolBtn in GameMenuFrame.buttonPool:EnumerateActive() do
@@ -577,7 +575,7 @@ local function PositionTomoModButton()
                 local pw, ph = poolBtn:GetWidth(), poolBtn:GetHeight()
                 if pw > 10 and ph > 0 then
                     btn:SetSize(pw, ph)
-                    h, offset = ph, ph + 8
+                    offset = ph + 8
                     sizeSet = true
                 end
             end
@@ -619,7 +617,7 @@ local function PositionTomoModButton()
     local buttons = {}
     for _, child in ipairs({ GameMenuFrame:GetChildren() }) do
         if child:GetObjectType() == "Button" and child ~= btn then
-            local cx, cy = child:GetCenter()
+            local _, cy = child:GetCenter()
             local cw, ch = child:GetWidth(), child:GetHeight()
             if cy and cw and cw > 10 and ch and ch > 0 then
                 table.insert(buttons, { frame = child, y = cy, w = cw, h = ch })

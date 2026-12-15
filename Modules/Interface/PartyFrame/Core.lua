@@ -15,17 +15,14 @@ local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local UnitHealth       = UnitHealth
 local UnitHealthMax    = UnitHealthMax
 local UnitName         = UnitName
-local UnitClass        = UnitClass
 local UnitPowerType    = UnitPowerType
 local UnitPower        = UnitPower
 local UnitPowerMax     = UnitPowerMax
-local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local UnitGetTotalAbsorbs    = UnitGetTotalAbsorbs
-local UnitIsVisible    = UnitIsVisible
 local GetRaidTargetIndex = GetRaidTargetIndex
 local GetReadyCheckStatus = GetReadyCheckStatus
 local RegisterStateDriver = RegisterStateDriver
-local pairs, ipairs, wipe, pcall = pairs, ipairs, wipe, pcall
+local pairs, ipairs, pcall = pairs, ipairs, pcall
 local issecretvalue    = issecretvalue
 
 local ADDON_FONT    = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
@@ -49,20 +46,6 @@ PF.initialized = false
 -- ROLE SORT ORDER
 -- =====================================
 local ROLE_ORDER = { TANK = 1, HEALER = 2, DAMAGER = 3, NONE = 4 }
-
--- =====================================
--- RAID ICON COORDS
--- =====================================
-local raidIconCoords = {
-    [1] = { 0,    0.25, 0,    0.25 },  -- Star
-    [2] = { 0.25, 0.5,  0,    0.25 },  -- Circle
-    [3] = { 0.5,  0.75, 0,    0.25 },  -- Diamond
-    [4] = { 0.75, 1,    0,    0.25 },  -- Triangle
-    [5] = { 0,    0.25, 0.25, 0.5  },  -- Moon
-    [6] = { 0.25, 0.5,  0.25, 0.5  },  -- Square
-    [7] = { 0.5,  0.75, 0.25, 0.5  },  -- Cross
-    [8] = { 0.75, 1,    0.25, 0.5  },  -- Skull
-}
 
 -- =====================================
 -- POWER COLORS

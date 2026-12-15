@@ -16,24 +16,20 @@ local UnitIsDeadOrGhost   = UnitIsDeadOrGhost
 local UnitHealth          = UnitHealth
 local UnitHealthMax       = UnitHealthMax
 local UnitName            = UnitName
-local UnitClass           = UnitClass
 local UnitPowerType       = UnitPowerType
 local UnitPower           = UnitPower
 local UnitPowerMax        = UnitPowerMax
-local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local UnitGetTotalAbsorbs = UnitGetTotalAbsorbs
 local UnitInRange         = UnitInRange
 local GetRaidTargetIndex  = GetRaidTargetIndex
 local GetReadyCheckStatus = GetReadyCheckStatus
 local IsInRaid            = IsInRaid
-local IsInGroup           = IsInGroup
 local GetNumGroupMembers  = GetNumGroupMembers
 local RegisterStateDriver = RegisterStateDriver
 local UnitIsUnit          = UnitIsUnit
 local InCombatLockdown    = InCombatLockdown
 local pairs, ipairs, wipe, pcall = pairs, ipairs, wipe, pcall
 local issecretvalue       = issecretvalue
-local math_abs            = math.abs
 
 local ADDON_FONT    = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
 local ADDON_TEXTURE = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\tomoaniki"
@@ -50,20 +46,6 @@ RF.initialized  = false
 -- ROLE SORT ORDER
 -- =====================================
 local ROLE_ORDER = { TANK = 1, HEALER = 2, DAMAGER = 3, NONE = 4 }
-
--- =====================================
--- RAID ICON COORDS
--- =====================================
-local raidIconCoords = {
-    [1] = { 0,    0.25, 0,    0.25 },
-    [2] = { 0.25, 0.5,  0,    0.25 },
-    [3] = { 0.5,  0.75, 0,    0.25 },
-    [4] = { 0.75, 1,    0,    0.25 },
-    [5] = { 0,    0.25, 0.25, 0.5  },
-    [6] = { 0.25, 0.5,  0.25, 0.5  },
-    [7] = { 0.5,  0.75, 0.25, 0.5  },
-    [8] = { 0.75, 1,    0.25, 0.5  },
-}
 
 -- =====================================
 -- POWER COLORS

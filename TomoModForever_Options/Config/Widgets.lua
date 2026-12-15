@@ -2958,10 +2958,6 @@ function W.CreateButtonRow(parent, buttons, yOffset)
     frame:SetPoint("TOPLEFT",  16, yOffset)
     frame:SetPoint("TOPRIGHT", -16, yOffset)
 
-    local totalW = 0
-    for _, def in ipairs(buttons) do totalW = totalW + (def.width or 140) + GAP end
-    totalW = totalW - GAP
-
     local x = 0
     for _, def in ipairs(buttons) do
         local w = def.width or 140

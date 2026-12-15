@@ -33,7 +33,6 @@
 TomoMod_FlightTimer = TomoMod_FlightTimer or {}
 local FT = TomoMod_FlightTimer
 
-local FONT      = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-Medium.ttf"
 local FONT_BOLD = "Interface\\AddOns\\TomoModForever\\Assets\\Fonts\\Poppins-SemiBold.ttf"
 local SOLID     = "Interface\\Buttons\\WHITE8X8"
 

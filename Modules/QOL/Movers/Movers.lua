@@ -53,10 +53,6 @@ local moduleEntries = {}
 -- que chaque motif correspond a une frame reellement creee dans les sources et
 -- que chaque destination est une categorie qui existe.
 
-local COGS_TEX = "Interface\\AddOns\\TomoModForever\\Assets\\Textures\\icons\\cogs.tga"
-local GEAR_SCAN_INTERVAL = 0.05
-local layoutGearButton
-local layoutGearDriver
 
 -- Motifs de nom -> destination de configuration.
 --
@@ -162,123 +158,6 @@ local function OpenConfigRoute(route)
     end
 end
 M.OpenConfigRoute = OpenConfigRoute
-
-local function CurrentMouseFocus()
-    if GetMouseFoci then
-        local first = GetMouseFoci()
-        if type(first) == "table" and not first.GetParent then return first[1] end
-        return first
-    end
-    if GetMouseFocus then return GetMouseFocus() end
-end
-
--- Remonte la chaine de parents depuis la frame survolee. Une frame anonyme
--- (nom nil) est traversee sans etre testee : c'est le cas des habillages et
--- des textures posees sur un conteneur nomme.
-local function FindGearTarget()
-    if layoutGearButton and layoutGearButton:IsShown() and layoutGearButton:IsMouseOver() then
-        return layoutGearButton._target, layoutGearButton._route
-    end
-
-    local focus = CurrentMouseFocus()
-    local depth = 0
-    while focus and depth < 12 do
-        -- Minimap is Blizzard-named, but TomoMod owns its Layout V4 position.
-        -- Treat it as a normal selectable Layout target for the V4.1 nudger.
-        if focus == _G.Minimap then return focus, "general" end
-
-        if type(focus.GetName) == "function" then
-            local route = RouteForName(focus:GetName())
-            if route then return focus, route end
-        end
-        if type(focus.GetParent) ~= "function" then break end
-        focus = focus:GetParent()
-        depth = depth + 1
-    end
-end
-
-local function EnsureLayoutGear()
-    if layoutGearButton then return layoutGearButton end
-
-    local button = CreateFrame("Button", "TomoModLayoutConfigGear", UIParent)
-    button:SetSize(28, 28)
-    button:SetFrameStrata("TOOLTIP")
-    button:SetFrameLevel(900)
-    button:EnableMouse(true)
-    button:Hide()
-
-    local bg = button:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0.02, 0.02, 0.03, 0.88)
-
-    local icon = button:CreateTexture(nil, "ARTWORK")
-    icon:SetPoint("TOPLEFT", 3, -3)
-    icon:SetPoint("BOTTOMRIGHT", -3, 3)
-    icon:SetTexture(COGS_TEX)
-    button._icon = icon
-
-    local hl = button:CreateTexture(nil, "HIGHLIGHT")
-    hl:SetAllPoints()
-    hl:SetColorTexture(0.788, 0.635, 0.322, 0.22)
-
-    button:SetScript("OnEnter", function(self)
-        if GameTooltip then
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText((L and L["layout_configure"]) or "Configurer cet élément")
-            GameTooltip:Show()
-        end
-    end)
-    button:SetScript("OnLeave", function()
-        if GameTooltip then GameTooltip:Hide() end
-    end)
-    button:SetScript("OnClick", function(self)
-        OpenConfigRoute(self._route)
-    end)
-
-    layoutGearButton = button
-    return button
-end
-
-local function StartLayoutGearDriver()
-    local gear = EnsureLayoutGear()
-    if not layoutGearDriver then layoutGearDriver = CreateFrame("Frame") end
-    layoutGearDriver._elapsed = 0
-    layoutGearDriver:SetScript("OnUpdate", function(self, elapsed)
-        self._elapsed = self._elapsed + elapsed
-        if self._elapsed < GEAR_SCAN_INTERVAL then return end
-        self._elapsed = 0
-
-        local target, route = FindGearTarget()
-        if not target or not route or type(target.IsShown) ~= "function" or not target:IsShown() then
-            gear:Hide()
-            gear._target, gear._route = nil, nil
-            return
-        end
-
-        if TomoMod_LayoutV41 and TomoMod_LayoutV41.SelectFrame then
-            TomoMod_LayoutV41.SelectFrame(target)
-        end
-
-        if gear._target ~= target then
-            gear:ClearAllPoints()
-            gear:SetPoint("TOPRIGHT", target, "TOPRIGHT", 8, 8)
-        end
-        gear._target, gear._route = target, route
-        gear:Show()
-    end)
-    layoutGearDriver:Show()
-end
-
-local function StopLayoutGearDriver()
-    if layoutGearDriver then
-        layoutGearDriver:SetScript("OnUpdate", nil)
-        layoutGearDriver:Hide()
-    end
-    if layoutGearButton then
-        layoutGearButton:Hide()
-        layoutGearButton._target, layoutGearButton._route = nil, nil
-    end
-end
 
 -- =====================================
 -- REGISTRATION API
@@ -960,8 +839,6 @@ function M.SetUnlocked(unlock)
     end
 
     -- TomoLayout v1.2 owns selection and configuration from the mover itself.
-    -- The old hover scanner/cog stays stopped: no full-time mouse-focus search.
-    StopLayoutGearDriver()
 
     if TomoMod_LayoutV41 and TomoMod_LayoutV41.SetEditMode then
         local t = clock()
@@ -1032,7 +909,6 @@ function M.Initialize()
                     pendingRelock = true
                     if headerBar then headerBar:Hide() end
                     if gridFrame then gridFrame:Hide() end
-                    StopLayoutGearDriver()
                     if TomoMod_LayoutV41 and TomoMod_LayoutV41.SetEditMode then
                         TomoMod_LayoutV41.SetEditMode(false, headerBar)
                     end

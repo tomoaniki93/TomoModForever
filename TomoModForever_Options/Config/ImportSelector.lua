@@ -55,7 +55,6 @@ end
 
 local ACCENT    = Col("accent",     0.788, 0.635, 0.322)
 local BG        = Col("bg",         0.086, 0.071, 0.055, 0.97)
-local BG_LIGHT  = Col("bgLight",    0.110, 0.110, 0.140)
 local BG_MID    = Col("bgMid",      0.106, 0.088, 0.067)
 local BORDER    = Col("border",     0.380, 0.290, 0.170)
 local TEXT      = Col("text",       0.949, 0.922, 0.859)

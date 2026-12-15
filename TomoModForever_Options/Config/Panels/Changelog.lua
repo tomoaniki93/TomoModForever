@@ -70,7 +70,7 @@ function TomoMod_ConfigPanel_Changelog(parent)
         _, cy = W.CreateButtonRow(card.inner, row, cy)
     end
 
-    y = W.FinalizeCard(card, cy)
+    W.FinalizeCard(card, cy)
 
     if scroll.UpdateScroll then scroll.UpdateScroll() end
     return scroll
