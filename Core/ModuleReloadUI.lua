@@ -70,7 +70,7 @@ end
 -- it directly.
 -- ---------------------------------------------------------------------
 
-StaticPopupDialogs[POPUP] = {
+StaticPopupDialogs[POPUP] = TomoMod_SecureReload.HookPopup({
     text = "|cffffd100TomoModForever|r\n%s\n\n|cff888888%s|r",
     button1 = L("mod_reload_now", "Reload now"),
     button2 = L("mod_reload_later", "Later"),
@@ -95,9 +95,11 @@ StaticPopupDialogs[POPUP] = {
         Place()
         if C_Timer and C_Timer.After then C_Timer.After(0, Place) end
     end,
+    -- Off Forever the click lands here; on Forever the secure overlay of
+    -- button 1 reloads (SR.HookPopup below) after clearing the queue.
     OnAccept = function()
         LC.ClearReload()
-        ReloadUI()
+        TomoMod_SecureReload.Reload()
     end,
     OnCancel = function()
         -- Deliberately keeps the queue: "later" is not "never", and the
@@ -108,7 +110,7 @@ StaticPopupDialogs[POPUP] = {
     whileDead = true,
     hideOnEscape = true,
     preferredIndex = 3,
-}
+}, function() LC.ClearReload() end)
 
 --- Feeds the dialog its two lines at show time. StaticPopup_Show's
 --- arg1/arg2 fill the %s placeholders.
@@ -159,8 +161,9 @@ local function BuildBanner()
     reload:SetText(L("mod_reload_now", "Reload now"))
     reload:SetScript("OnClick", function()
         LC.ClearReload()
-        ReloadUI()
+        TomoMod_SecureReload.Reload()
     end)
+    TomoMod_SecureReload.Attach(reload, function() LC.ClearReload() end)
 
     local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
     close:SetSize(24, 24)

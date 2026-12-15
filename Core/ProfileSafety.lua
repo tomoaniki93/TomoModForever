@@ -280,7 +280,7 @@ function S.ConfirmRestore(id)
             for i, v in ipairs(TomoModForeverDB._profileBackups or {}) do if v == data then found = i; break end end
             local ok, why = false, "Sauvegarde introuvable"
             if found then ok, why = S.RestoreBackup(found) end
-            if ok then ReloadUI() else print("TomoMod : " .. tostring(why)) end
+            if ok then TomoMod_SecureReload.Reload() else print("TomoMod : " .. tostring(why)) end
         end,
     }
     StaticPopup_Show("TOMOMOD_BACKUP_RESTORE", (entry.time or "") .. " - " .. entry.reason, nil, entry)

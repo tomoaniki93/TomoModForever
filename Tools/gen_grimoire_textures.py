@@ -1,4 +1,4 @@
-"""Usage: python3 Tools/gen_grimoire_textures.py Assets/Textures/Grimoire  (needs numpy, pillow, cairocffi)"""
+"""Usage: python3 Tools/gen_grimoire_textures.py Assets/Textures/Grimoire [logs]  (needs numpy, pillow, cairocffi)"""
 """Generates the TMF 2.1.0 Grimoire / Campfire textures (RLE TGA)."""
 import sys, math, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -294,21 +294,36 @@ def camp_scene():
     save(im, 'camp_scene.tga')
 
 
-# 12. logs under the fire 128x64
+# 12. logs under the fire 128x64: two crossed logs with bark, cut ends
+# and a bed of glowing embers (no stones: they read as grey blobs in game)
 def logs():
     s, c = surf(128, 64)
-    for (x0, y0, x1, y1) in [(14, 50, 112, 34), (16, 34, 114, 52)]:
-        c.move_to(x0, y0); c.line_to(x1, y1); c.set_line_cap(cairo.LINE_CAP_ROUND)
-        c.set_source_rgb(0.20, 0.12, 0.07); c.set_line_width(13); c.stroke_preserve()
-        c.set_source_rgba(0.38, 0.24, 0.12, 1); c.set_line_width(7); c.stroke()
-    for i in range(9):
-        a = i * 2 * math.pi / 9
-        c.arc(64 + 46 * math.cos(a), 52 + 9 * math.sin(a), 6, 0, 2 * math.pi)
-        c.set_source_rgb(0.24, 0.22, 0.21); c.fill()
+    # ember bed
+    eg = cairo.RadialGradient(64, 50, 2, 64, 50, 40)
+    eg.add_color_stop_rgba(0, 1.0, 0.55, 0.15, 0.95); eg.add_color_stop_rgba(0.5, 0.75, 0.22, 0.05, 0.6)
+    eg.add_color_stop_rgba(1, 0.3, 0.08, 0.02, 0)
+    c.save(); c.scale(1, 0.35); c.arc(64, 50 / 0.35, 40, 0, 2 * math.pi); c.restore()
+    c.set_source(eg); c.fill()
+    c.set_line_cap(cairo.LINE_CAP_BUTT)
+    for (x0, y0, x1, y1) in [(12, 52, 110, 36), (18, 36, 116, 52)]:
+        c.move_to(x0, y0); c.line_to(x1, y1)
+        c.set_source_rgb(0.16, 0.09, 0.05); c.set_line_width(12); c.stroke()
+        c.move_to(x0, y0 - 2); c.line_to(x1, y1 - 2)
+        c.set_source_rgba(0.42, 0.27, 0.15, 1); c.set_line_width(5); c.stroke()
+        # glowing underside
+        c.move_to(x0 + 20, y0 + 3 + (y1 - y0) * 0.2); c.line_to(x1 - 20, y1 + 3 - (y1 - y0) * 0.2)
+        c.set_source_rgba(1, 0.45, 0.1, 0.55); c.set_line_width(2); c.stroke()
+        for (x, y) in [(x0, y0), (x1, y1)]:
+            c.arc(x, y, 6, 0, 2 * math.pi); c.set_source_rgb(0.55, 0.38, 0.22); c.fill()
+            c.arc(x, y, 3.2, 0, 2 * math.pi); c.set_source_rgba(0.35, 0.22, 0.12, 1); c.set_line_width(1); c.stroke()
     save(to_img(s), 'logs.tga')
 
 
-leather(); page(); corner(); ribbon(); seal_ring(); seal_rune(); socket(); divider(); bracket(); edges()
-radial('glow.tga', 128, 0.0, 2.2)
-emblem_book(); emblem_compass(); emblem_scroll(); camp_scene(); logs()
+import sys as _s
+if len(_s.argv) > 2 and _s.argv[2] == 'logs':
+    logs()
+else:
+    leather(); page(); corner(); ribbon(); seal_ring(); seal_rune(); socket(); divider(); bracket(); edges()
+    radial('glow.tga', 128, 0.0, 2.2)
+    emblem_book(); emblem_compass(); emblem_scroll(); camp_scene(); logs()
 print('ok', sorted(os.listdir(OUT)))

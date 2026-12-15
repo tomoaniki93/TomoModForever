@@ -124,6 +124,7 @@ end
 local nav = {}
 
 local function SetNav(backFn, nextText, nextFn, nextEnabled)
+    if nav.finish then nav.finish:Hide() end
     nav.back:SetShown(backFn ~= nil)
     nav.backFn = backFn
     nav.next:SetShown(nextText ~= nil)
@@ -214,7 +215,8 @@ local function PathCard(parent, p, w, h)
         t:SetWordWrap(true)
         t:SetJustifyV("TOP")
         t:SetText(T(ln[1], ln[2]))
-        y = y - 30
+        -- one or two lines: the next bullet follows the real height
+        y = y - math.max(24, (t:GetStringHeight() or 12) + 12)
     end
     if p.recommended then
         local badge = Theme.Badge(b, T("Conseillé", "Recommended"), O.GOLD)
@@ -513,7 +515,11 @@ local function CountLit()
     return n, total
 end
 
-local function Finish()
+-- Writes the chosen setup; the reload itself is the secure overlay of the
+-- final button (Forever protects ReloadUI from addon Lua).
+local function ApplyFinish()
+    if state.applied then return end
+    state.applied = true
     local choices = state.path == "custom" and state.custom or state.choices
     if state.path == "discover" then
         for _, q in ipairs(Hub.DISCOVER_CHOICES) do
@@ -527,7 +533,11 @@ local function Finish()
         ins.seenV2 = true
         ins.path = state.path
     end
-    ReloadUI()
+end
+
+local function Finish()
+    ApplyFinish()
+    TomoMod_SecureReload.Reload()
 end
 
 local function StepDone()
@@ -544,7 +554,8 @@ local function StepDone()
     local p = Para(s, string.format(T("%d éléments sur %d vont s'allumer. L'interface va se recharger pour tout mettre en place.\n\nOuvre ton Grimoire avec /tmf : un sceau par élément, et chaque carte fait briller l'élément à l'écran quand tu la survoles.",
         "%d of %d elements will light up. The interface will reload to set everything up.\n\nOpen your Grimoire with /tmf: one seal per element, and every card makes the element glow on screen when you hover it."), n, total), 12, TC.text, 600)
     p:SetPoint("TOP", d, "BOTTOM", 0, -16)
-    SetNav(function() Show("look") end, T("Allumer le feu", "Light the fire"), Finish)
+    SetNav(function() Show("look") end, nil, nil)
+    nav.finish:Show()
 end
 
 -- ---------------------------------------------------------------------
@@ -601,7 +612,7 @@ local function Create()
     -- whole fire. The glow is sized to stay inside the window instead.
     local fireHost = CreateFrame("Frame", nil, frame)
     fireHost:SetSize(140, 120)
-    fireHost:SetPoint("BOTTOM", 0, 8)
+    fireHost:SetPoint("BOTTOM", 0, 18)
     fireHost:SetFrameLevel(frame:GetFrameLevel() + 2)
     local halo = O.Glow(fireHost, 250, { 1, 0.5, 0.15, 0.6 }, "BACKGROUND", 2)
     halo:SetPoint("CENTER", fireHost, "BOTTOM", 0, 62)
@@ -652,6 +663,13 @@ local function Create()
     nav.next:SetPoint("BOTTOMRIGHT", -36, 34)
     nav.back:SetFrameLevel(frame:GetFrameLevel() + 6)
     nav.next:SetFrameLevel(frame:GetFrameLevel() + 6)
+    -- The last step's button reloads through a secure "/reload" overlay;
+    -- its own OnClick only runs when the overlay cannot (combat).
+    nav.finish = Theme.Button(frame, T("Allumer le feu", "Light the fire"), "primary", 180, 34, Finish)
+    nav.finish:SetPoint("BOTTOMRIGHT", -36, 34)
+    nav.finish:SetFrameLevel(frame:GetFrameLevel() + 6)
+    nav.finish:Hide()
+    TomoMod_SecureReload.Attach(nav.finish, ApplyFinish)
     -- Progress: four small gold diamonds under the title (solid, so they
     -- read at any UI scale).
     nav.dots = {}

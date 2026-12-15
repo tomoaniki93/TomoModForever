@@ -125,7 +125,7 @@ Slash.Add({ words = { "edit", "layout", "move", "unlock", "l", "sr", "uf" }, fam
         if rest == "reset" then
             -- /tmf uf reset (1.x)
             TomoMod_ResetModule("unitFrames")
-            ReloadUI()
+            TomoMod_SecureReload.Reload()
             return
         end
         TMF.EditMode.Toggle()
@@ -137,7 +137,7 @@ Slash.Add({ words = { "install", "installer", "assistant", "setup" }, family = "
 
 Slash.Add({ words = { "reset" }, family = "main",
     desc = T("remet tous les réglages par défaut (avec sauvegarde)", "resets every setting (a backup is made first)"),
-    run = function() if TomoMod_ResetDatabase() then ReloadUI() end end })
+    run = function() if TomoMod_ResetDatabase() then TomoMod_SecureReload.Reload() end end })
 
 -- =====================================================================
 -- PROFILES AND LAYOUT

@@ -36,21 +36,21 @@ end
 -- =====================================================================
 -- Popups
 -- =====================================================================
-StaticPopupDialogs["TOMOMOD_SPEC_RELOAD"] = {
+StaticPopupDialogs["TOMOMOD_SPEC_RELOAD"] = TomoMod_SecureReload.HookPopup({
     text = "|cffffd100TomoModForever|r\n" .. (L and L["msg_spec_changed_reload"] or "Spec changed. Reload UI to apply profile?"),
     button1 = OKAY or "OK",
     button2 = CANCEL or "Cancel",
-    OnAccept = function() ReloadUI() end,
+    OnAccept = function() TomoMod_SecureReload.Reload() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-}
+})
 
-StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] = StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] or {
+StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] = StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] or TomoMod_SecureReload.HookPopup({
     text = "|cffffd100TomoModForever|r\n" .. (L and L["msg_module_reload"] or "This change requires a UI reload to take effect.\nReload now?"),
     button1 = OKAY or "OK",
     button2 = CANCEL or "Cancel",
-    OnAccept = function() ReloadUI() end,
+    OnAccept = function() TomoMod_SecureReload.Reload() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-}
+})
 
 -- =====================================================================
 -- Boot order

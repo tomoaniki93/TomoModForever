@@ -746,7 +746,8 @@ local function CreateHeaderBar()
         { 0.10, 0.08, 0.04 }, { 0.7, 0.5, 0.1 }
     )
     rlBtn:SetPoint("RIGHT", headerBar, "RIGHT", -4, ROW1_Y)
-    rlBtn:SetScript("OnClick", function() ReloadUI() end)
+    rlBtn:SetScript("OnClick", function() TomoMod_SecureReload.Reload() end)
+    TomoMod_SecureReload.Attach(rlBtn)
 
     -- Lock (row 1, à gauche de RL)
     lockBtn = MakeBtn(headerBar, 100,

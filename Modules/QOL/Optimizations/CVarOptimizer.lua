@@ -272,17 +272,17 @@ local dialogRegistered = false
 local function RegisterDialog()
     if dialogRegistered then return end
     dialogRegistered = true
-    StaticPopupDialogs["TOMOMOD_CVAR_RELOAD"] = {
+    StaticPopupDialogs["TOMOMOD_CVAR_RELOAD"] = TomoMod_SecureReload.HookPopup({
         text = "|cffffd100TomoModForever — CVars|r\n\n"
             .. "Paramètres appliqués.\n\n"
             .. "|cffffaa00Un ReloadUI est recommandé pour activer certains changements.|r",
         button1 = "ReloadUI",
         button2 = "Plus tard",
-        OnAccept = function() ReloadUI() end,
+        OnAccept = function() TomoMod_SecureReload.Reload() end,
         timeout = 0,
         whileDead = true,
         hideOnEscape = true,
-    }
+    })
 end
 
 -- =====================================

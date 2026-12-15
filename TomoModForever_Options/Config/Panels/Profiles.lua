@@ -940,7 +940,7 @@ StaticPopupDialogs["TOMOMOD_IMPORT_CONFIRM"] = {
             P.ImportAsync(data.text, function(ok, err)
                 if ok then
                     print("|cffffd100TomoModForever|r " .. (L["msg_import_success"]))
-                    ReloadUI()
+                    TomoMod_SecureReload.Reload()
                 else
                     print("|cffff0000TomoMod|r " .. (err or L["profiles_import_failed"]))
                 end
@@ -950,15 +950,15 @@ StaticPopupDialogs["TOMOMOD_IMPORT_CONFIRM"] = {
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
 }
 
-StaticPopupDialogs["TOMOMOD_PROFILE_RELOAD"] = {
+StaticPopupDialogs["TOMOMOD_PROFILE_RELOAD"] = TomoMod_SecureReload.HookPopup({
     OnShow = function(self) U.RaiseAboveTomoUI(self) end,
     OnHide = function(self) U.RestoreTomoUILayer(self) end,
     text = L["popup_profile_reload"],
     button1 = L["popup_confirm"],
     button2 = L["popup_cancel"],
-    OnAccept = function() ReloadUI() end,
+    OnAccept = function() TomoMod_SecureReload.Reload() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-}
+})
 
 StaticPopupDialogs["TOMOMOD_RESET_MODULE"] = {
     OnShow = function(self) U.RaiseAboveTomoUI(self) end,

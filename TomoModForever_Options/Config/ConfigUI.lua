@@ -36,7 +36,7 @@ local C = TomoMod_Config
 
 local FONT = Theme.FONT
 
-StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] = StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] or {
+StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] = StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] or TomoMod_SecureReload.HookPopup({
     OnShow = function(self)
         local U = TomoMod_Utils
         if U and U.RaiseAboveTomoUI then U.RaiseAboveTomoUI(self) end
@@ -48,9 +48,9 @@ StaticPopupDialogs["TOMOMOD_MODULE_RELOAD"] = StaticPopupDialogs["TOMOMOD_MODULE
     text     = T("Recharger l'interface maintenant ?", "Reload the UI now?"),
     button1  = T("Recharger", "Reload"),
     button2  = T("Plus tard", "Later"),
-    OnAccept = function() ReloadUI() end,
+    OnAccept = function() TomoMod_SecureReload.Reload() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-}
+})
 
 -- =====================================================================
 -- LAYOUT
@@ -1517,7 +1517,8 @@ local function CreateWindow()
     profileBtn = Theme.Button(foot, T("Profil : ", "Profile: "), "ghost", nil, 26, function(self) ProfileMenu(self) end)
     profileBtn:SetIcon("profile", 13)
     profileBtn:SetPoint("LEFT", 0, -2)
-    reloadBtn = Theme.Button(foot, T("Recharger", "Reload"), "primary", nil, 26, function() ReloadUI() end)
+    reloadBtn = Theme.Button(foot, T("Recharger", "Reload"), "primary", nil, 26, function() TomoMod_SecureReload.Reload() end)
+    TomoMod_SecureReload.Attach(reloadBtn)
     reloadBtn:SetIcon("reload", 12)
     reloadBtn:SetPoint("RIGHT", 0, -2)
     reloadBtn:Hide()

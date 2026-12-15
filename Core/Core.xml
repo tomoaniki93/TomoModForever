@@ -15,6 +15,8 @@
     <!-- defaults, and before every module because each blocked module file -->
     <!-- opens with a guard that reads it. -->
     <Script file="Compat.lua" />
+    <!-- 2.1.0: reload buttons through a secure "/reload" macro (Forever protects ReloadUI). -->
+    <Script file="SecureReload.lua" />
     <Script file="Forge\Forge.lua" />
     <Script file="Forge\ForgeIO.lua" />
     <Script file="Forge\ForgeText.lua" />

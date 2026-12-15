@@ -378,16 +378,14 @@ local function BuildSettingsMenu()
         },
         {
             Localize("chat_v4_settings_reload", "Reload interface"),
-            function()
-                -- Forever protects Reload() from addon Lua. Let the player
-                -- submit the native slash command from the chat edit box.
-                if TomoMod_Compat and TomoMod_Compat.IsForever() then
-                    ChatFrame_OpenChat("/reload")
-                else
-                    ReloadUI()
-                end
-            end,
+            -- [2.1.0] Forever protects ReloadUI() from addon Lua, and the old
+            -- detour (typing "/reload" in the chat box for the player) got
+            -- blocked too once the chat path was tainted during a long
+            -- session. The row now carries a secure "/reload" macro button
+            -- (Core/SecureReload.lua); this function only runs in combat.
+            function() TomoMod_SecureReload.Reload() end,
             YELLOW_R, YELLOW_G, YELLOW_B,
+            true,
         },
     }
 
@@ -417,6 +415,9 @@ local function BuildSettingsMenu()
             menu:Hide()
             action()
         end)
+        if row[6] then
+            TomoMod_SecureReload.Attach(b, function() PlayClick(); menu:Hide() end)
+        end
     end
 
     return menu

@@ -53,6 +53,15 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 - **Fixed** - Buttons whose label is wider than their width (long French reset labels in Profiles) grow instead of spilling over their edges (`W.CreateButton`).
 - **Fixed** - Codex: opening a dungeon's map while the codex is open placed the map over the codex and the two windows interleaved (codex list drawn over the map). The map now opens beside the codex (right, else left, else the codex slides to the left edge), both windows are toplevel and a click raises one whole (`DungeonMap.PlaceBeside`).
 
+#### Reload buttons that keep working
+
+- **Fixed** - After a long play session the *Reload interface* entry of the chat sidebar could end in "action blocked by an addon". Forever protects `ReloadUI()` from addon Lua; the sidebar worked around it by typing `/reload` in the chat box for the player, but once the chat path had been touched by addon code during the session, that send was blocked too.
+- **New** - `Core/SecureReload.lua`: every TMF reload button carries an invisible secure button running the macro `/reload` (the path the game trusts: a real click, secure code). It is parented to UIParent, so no TMF window becomes protected; hidden when combat starts, re-placed when it ends.
+  - Covered: the chat sidebar, the Grimoire footer, the Campfire's *Light the fire* (the setup is written just before, in `PreClick`), the reload banner, the edit mode RL button.
+  - Every TMF dialog that reloads (module reload, spec change, profile, CVars, lifecycle prompt) gets the same on its first button (`SR.HookPopup`).
+  - Code paths without a click (`/tmf reset`, `/tmf uf reset`, profile import, backup restore, reset all) call `SR.Reload()`: at once outside Forever, a small dialog with a secure button on Forever, a message in combat.
+  - The chat sidebar no longer writes into the chat box at all.
+
 #### Clean lint (CI)
 
 - **Changed** - `luacheck .` goes from 204 warnings to **0 warning / 0 error**, and the CI step is now a hard gate (`continue-on-error` removed).
