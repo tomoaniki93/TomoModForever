@@ -87,9 +87,17 @@ end
 local INSTALLER_RETRY_DELAY = 2
 local INSTALLER_MAX_ATTEMPTS = 150
 local installerGeneration = 0
+-- [2.1.0] A new character's intro starts a few seconds after the login,
+-- once the loading screen is gone: the Campfire waits that long first, so
+-- it does not open behind the intro (see the cinematic guard below).
+local INTRO_GRACE = 8
+local loginAt
 
 local function InstallerBlocked()
     if _G.CinematicFrame and _G.CinematicFrame:IsShown() then return true end
+    -- A cinematic or the loading screen hides the whole interface.
+    if _G.UIParent and not _G.UIParent:IsShown() then return true end
+    if loginAt and GetTime() - loginAt < INTRO_GRACE and (UnitLevel("player") or 0) <= 1 then return true end
     if _G.MovieFrame and _G.MovieFrame:IsShown() then return true end
     if type(_G.InCinematic) == "function" then
         local ok, active = pcall(_G.InCinematic)
@@ -155,11 +163,34 @@ function TomoMod_OpenInstaller(manual)
     TryShowInstaller(1, generation)
 end
 
+-- [2.1.0] Started at the end of the first loading screen (not at
+-- PLAYER_LOGIN, which comes before it). A cinematic that starts while the
+-- Campfire is open puts it away without closing it for good: behind the
+-- hidden interface, the Escape that skips the intro used to close it, and
+-- closing counts as done, so a new player never saw it again. It comes
+-- back when the cinematic is over.
 local installerBoot = CreateFrame("Frame")
-installerBoot:RegisterEvent("PLAYER_LOGIN")
-installerBoot:SetScript("OnEvent", function(self)
-    self:UnregisterEvent("PLAYER_LOGIN")
-    C_Timer.After(1.5, function()
-        TomoMod_OpenInstaller(false)
-    end)
+installerBoot:RegisterEvent("PLAYER_ENTERING_WORLD")
+installerBoot:RegisterEvent("CINEMATIC_START")
+installerBoot:RegisterEvent("CINEMATIC_STOP")
+local putAway = false
+installerBoot:SetScript("OnEvent", function(self, event)
+    if event == "PLAYER_ENTERING_WORLD" then
+        self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+        loginAt = GetTime()
+        C_Timer.After(1.5, function()
+            TomoMod_OpenInstaller(false)
+        end)
+    elseif event == "CINEMATIC_START" then
+        local INS = _G.TomoMod_Installer
+        if INS and INS.IsShown and INS.IsShown() and INS.Hide then
+            INS.Hide(true)   -- quiet: not marked as done
+            putAway = true
+        end
+    elseif event == "CINEMATIC_STOP" then
+        if putAway then
+            putAway = false
+            C_Timer.After(1, function() TomoMod_OpenInstaller(true) end)
+        end
+    end
 end)

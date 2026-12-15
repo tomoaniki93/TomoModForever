@@ -705,8 +705,10 @@ function INS.Show()
     Show("welcome")
 end
 
-function INS.Hide()
+--- quiet: put away for a moment (a cinematic starts), not closed for good.
+function INS.Hide(quiet)
     if dimmer then dimmer:Hide() end
+    if quiet == true then return end
     -- Closing without finishing is a choice too: the fire is not offered
     -- again at every login.
     local ins = DB() and DB().installer
@@ -714,6 +716,10 @@ function INS.Hide()
         ins.completed = true
         if TMF.Print then TMF.Print(T("Le feu de camp t'attend avec /tmf install.", "The campfire waits for you with /tmf install.")) end
     end
+end
+
+function INS.IsShown()
+    return dimmer and dimmer:IsShown() and true or false
 end
 
 --- Jump to a step, optionally with a path chosen ("full", "discover",

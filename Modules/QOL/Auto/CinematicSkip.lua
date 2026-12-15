@@ -4,19 +4,23 @@
 
 TomoMod_CinematicSkip = TomoMod_CinematicSkip or {}
 local cinematicFrame
-local skipAttempts = 0
-local maxSkipAttempts = 10
+local MAX_SKIP_ATTEMPTS = 10
 
--- Obtenir un ID unique pour la cinématique actuelle
+-- Obtenir un ID unique pour la cinématique actuelle.
+-- [2.1.0] L'intro d'un nouveau personnage (niveau 1) est identifiée par sa
+-- race : à la première connexion le texte de zone est souvent encore vide,
+-- et toutes les intros partageaient l'ID "_" (la 2e race voyait la sienne
+-- passée d'office).
 local function GetCinematicID()
-    -- Utiliser le nom de la zone + timestamp approximatif comme identifiant
-    local zoneName = GetZoneText()
-    local subZone = GetSubZoneText()
-    
-    -- Créer un ID basé sur la localisation
-    local cinematicID = zoneName .. "_" .. subZone
-    
-    return cinematicID
+    local level = UnitLevel("player") or 0
+    if level <= 1 then
+        local _, race = UnitRace("player")
+        if race then return "INTRO_" .. race end
+    end
+    local zoneName = GetRealZoneText() or ""
+    if zoneName == "" then zoneName = GetZoneText() or "" end
+    local subZone = GetSubZoneText() or ""
+    return zoneName .. "_" .. subZone
 end
 
 -- Vérifier si une cinématique a déjà été vue
@@ -37,42 +41,17 @@ local function MarkCinematicAsSeen(cinematicID)
     TomoModForeverDB.cinematicSkip.viewedCinematics[cinematicID] = time()
 end
 
--- Tenter de skip la cinématique
-local function TrySkipCinematic()
-    if not TomoModForeverDB.cinematicSkip.enabled then return end
-    
-    -- Vérifier si on est dans une cinématique
-    if CinematicFrame and CinematicFrame:IsShown() then
-        local cinematicID = GetCinematicID()
-        
-        if HasSeenCinematic(cinematicID) then
-            -- Skip la cinématique
-            if CinematicFrame_CancelCinematic then
-                CinematicFrame_CancelCinematic()
-            else
-                CinematicFrame:Hide()
-            end
-            print("|cff00ff00TomoMod:|r " .. TomoMod_L["msg_cin_skipped"])
-        else
-            -- Première fois, marquer comme vue
-            MarkCinematicAsSeen(cinematicID)
-        end
+-- Passer la cinématique en cours (déjà décidé : elle a déjà été vue).
+-- Vrai quand elle est fermée.
+local function SkipCinematic()
+    if not (CinematicFrame and CinematicFrame:IsShown()) then return false end
+    if CinematicFrame_CancelCinematic then
+        CinematicFrame_CancelCinematic()
+    else
+        CinematicFrame:Hide()
     end
-    
-    -- Vérifier les movie frames (vidéos in-game)
-    if MovieFrame and MovieFrame:IsShown() then
-        local cinematicID = GetCinematicID()
-        
-        if HasSeenCinematic(cinematicID) then
-            -- Skip la vidéo
-            MovieFrame:StopMovie()
-            if GameMovieFinished then GameMovieFinished() end
-            print("|cff00ff00TomoMod:|r " .. TomoMod_L["msg_vid_skipped"])
-        else
-            -- Première fois, marquer comme vue
-            MarkCinematicAsSeen(cinematicID)
-        end
-    end
+    print("|cff00ff00TomoMod:|r " .. TomoMod_L["msg_cin_skipped"])
+    return true
 end
 
 -- Hook sur les événements de cinématiques
@@ -89,12 +68,23 @@ local function HookCinematicEvents()
         if not TomoModForeverDB.cinematicSkip.enabled then return end
         
         if event == "CINEMATIC_START" then
-            -- Délai court pour laisser le temps à la cinématique de se charger
-            skipAttempts = 0
-            C_Timer.NewTicker(0.1, function()
+            -- [2.1.0] Décider une seule fois, au début. Avant, chaque essai
+            -- du ticker refaisait le test : le 1er marquait la cinématique
+            -- comme vue, le 2e (0,1 s après) la passait. Toute cinématique,
+            -- l'intro d'un nouveau personnage comprise, était passée dès la
+            -- première fois.
+            local cinematicID = GetCinematicID()
+            if not HasSeenCinematic(cinematicID) then
+                MarkCinematicAsSeen(cinematicID)   -- première fois : on la regarde
+                return
+            end
+            -- Déjà vue : quelques essais, le temps que le cadre s'affiche.
+            local skipAttempts = 0
+            local ticker
+            ticker = C_Timer.NewTicker(0.1, function()
                 skipAttempts = skipAttempts + 1
-                TrySkipCinematic()
-            end, maxSkipAttempts)
+                if SkipCinematic() or skipAttempts >= MAX_SKIP_ATTEMPTS then ticker:Cancel() end
+            end, MAX_SKIP_ATTEMPTS)
             
         elseif event == "PLAY_MOVIE" then
             local movieID = ...
