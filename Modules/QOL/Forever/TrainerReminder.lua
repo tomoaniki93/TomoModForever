@@ -232,6 +232,63 @@ TR.Pending = function() return Pending(PlayerLevel()) end
 -- from PLAYER_LEVEL_UP before UnitLevel catches up.
 TR.PendingFor = function(level) return Pending(PlayerLevel(level)) end
 
+-- [2.1.0] Every spell of the class trainer, level by level, for the
+-- codex "Spells" tab. Each entry: { name, rank, icon, cost, level, id,
+-- state }, state = "known" | "now" (level reached) | "later" | "talent"
+-- (opened by a talent, a race or a quest, or a talent rank).
+-- Returns { [level] = { entries... } }, the sorted list of levels, and
+-- the player's level; nil when the class has no built-in list.
+function TR.Plan()
+    local _, class = UnitClass("player")
+    local data = TomoMod_TrainerData and TomoMod_TrainerData[class]
+    if not data then return nil end
+    local level = PlayerLevel()
+    local lowest, known, levelPrice = ClassLines(data)
+    local read = {}
+    for _, s in ipairs(Cache().spells) do read[Key(s.name, s.rank)] = s end
+    local byLevel, levels = {}, {}
+    for need, entries in pairs(data) do
+        local out = {}
+        for _, e in ipairs(entries) do
+            local id = e.id or (e.name and NAMED_IDS[e.name])
+            local r = e.r or 0
+            local name, icon
+            if id then name, icon = SpellNameIcon(id) end
+            name = name or e.name or (id and string.format(T("Sort %d", "Spell %d"), id)) or "?"
+            local state
+            if id and (Knows(id) or (e.f and known[e.f] and known[e.f] >= r)) then
+                state = "known"
+            elseif not id then
+                state = "talent"
+            else
+                local cheap = (e.cost or 0) * 5 < (levelPrice[need] or 0)
+                local opened = e.f and lowest[e.f] and lowest[e.f] >= 2
+                if (cheap or opened) and not KnowsSpellNamed(name) then
+                    state = "talent"
+                else
+                    state = need <= level and "now" or "later"
+                end
+            end
+            local fromTrainer = read[Key(name, r)]
+            out[#out + 1] = {
+                id = id, name = name, rank = RankLabel(r), r = r,
+                icon = icon or e.icon or (fromTrainer and fromTrainer.icon),
+                cost = (fromTrainer and fromTrainer.cost) or e.cost or 0,
+                level = need, state = state,
+            }
+        end
+        table.sort(out, function(x, y)
+            if x.cost ~= y.cost then return x.cost > y.cost end
+            return x.name < y.name
+        end)
+        byLevel[need] = out
+        levels[#levels + 1] = need
+    end
+    table.sort(levels)
+    return byLevel, levels, level
+end
+TR.Coins = Coins
+
 -- ---------------------------------------------------------------------
 -- Trainer read
 -- ---------------------------------------------------------------------

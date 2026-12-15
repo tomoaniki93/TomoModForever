@@ -1272,7 +1272,7 @@ K.RegisterPage({
     key = "auction",
     section = SECTION,
     label = T("Hôtel des ventes", "Auction house"),
-    kw = "hotel des ventes hdv auction house ah scan scanner prix price infobulle tooltip achat immediat buyout auctionator metier profession recette recipe composants reagents acheter buy",
+    kw = "hotel des ventes hdv auction house ah scan scanner prix price infobulle tooltip achat immediat buyout auctionator metier profession recette recipe composants reagents acheter buy vendre sell vente mise en vente post prix conseille suggested",
     -- Expert mode only, like everything about the auction house.
     visible = function() return K.Expert() end, fallback = "alts",
     build = function(parent)
@@ -1307,6 +1307,19 @@ K.RegisterPage({
                 T("Le bouton ajoute la recette à l'onglet Achats TMF, en bas de l'hôtel des ventes : ses composants, ce qui manque dans tes sacs, achetés au plus bas prix après confirmation.",
                   "The button adds the recipe to the TMF shopping tab at the bottom of the auction house: its reagents, what your bags miss, bought at the lowest price after a confirmation."))
             m:Done()
+
+            local v = page:Card(T("Vente", "Selling"))
+            v:Toggle(T("Onglet Ventes TMF", "TMF selling tab"), "auctionScan.sell", ASApply,
+                T("Un onglet en bas de l'hôtel des ventes : tes objets vendables, un prix conseillé tiré du dernier scan et un bouton Vendre par ligne.",
+                  "A tab at the bottom of the auction house: your sellable items, a suggested price from the last scan and a Sell button on each line."))
+            v:Slider(T("Sous le prix le plus bas (%)", "Under the lowest price (%)"), "auctionScan.sellUndercut", 0, 30, 1, nil, "%d",
+                T("Le prix conseillé est le plus bas prix du dernier scan, moins ce pourcentage.", "The suggested price is the lowest price of the last scan, minus this percentage."))
+            v:Seg(T("Durée par défaut", "Default duration"), "auctionScan.sellDuration", {
+                { text = "12 h", value = 1 }, { text = "24 h", value = 2 }, { text = "48 h", value = 3 },
+            }, nil, 3)
+            v:Info(T("Sans scan, le prix conseillé part de trois fois le prix marchand : vérifie-le avant de vendre.",
+                     "With no scan, the suggested price starts from three times the vendor price: check it before selling."))
+            v:Done()
         end)
     end,
 })

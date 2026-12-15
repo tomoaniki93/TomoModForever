@@ -187,8 +187,8 @@ Add{ key = "objectiveTracker", ch = "adventure", icon = "INV_Misc_Note_01", esse
      den = "Your quests sorted by zone, in order, without clutter." }
 Add{ key = "dungeonCodex", ch = "adventure", icon = "INV_Misc_Book_09", essential = true,
      fr = "Codex", en = "Codex", page = "dungeoncodex",
-     dfr = "Donjons, quêtes, butin, bestiaire et hauts faits (/codex).",
-     den = "Dungeons, quests, loot, bestiary and feats (/codex)." }
+     dfr = "Donjons, quêtes, butin, sorts à venir, bestiaire et hauts faits (/codex).",
+     den = "Dungeons, quests, loot, upcoming spells, bestiary and feats (/codex)." }
 Add{ key = "waypoint", ch = "adventure", icon = "Ability_Hunter_Pathfinding", essential = true,
      fr = "Point de route", en = "Waypoint", page = "waypoint",
      dfr = "Une flèche et un faisceau qui te guident jusqu'au but.",
@@ -409,8 +409,8 @@ Add{ key = "altItems", ch = "trade", icon = "INV_Misc_Bag_10",
      den = "What your other characters own, in the tooltip." }
 Add{ key = "auctionScan", ch = "trade", icon = "INV_Misc_Coin_02",
      fr = "Hôtel des ventes", en = "Auction house", page = "auction",
-     dfr = "Scanner, prix dans les infobulles, achat des composants.",
-     den = "Scanner, prices in tooltips, reagent shopping." }
+     dfr = "Scanner, prix dans les infobulles, achat des composants, vente rapide.",
+     den = "Scanner, prices in tooltips, reagent shopping, quick selling." }
 
 -- TOOLS (links) ------------------------------------------------------
 Add{ key = "editmode", ch = "tools", icon = "Spell_Arcane_Blink", link = "editmode",

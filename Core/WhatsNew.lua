@@ -64,6 +64,8 @@ CHANGELOG = {
             L["wn_210_campfire"],
             L["wn_210_more"],
             L["wn_210_hud"],
+            L["wn_210_sell"],
+            L["wn_210_spells"],
             L["wn_210_meter"],
             L["wn_210_light"],
         },

@@ -630,6 +630,8 @@ function AS.ApplySettings()
     end
     local SH = TomoMod_AuctionShop
     if SH and SH.ApplySettings then SH.ApplySettings() end
+    local SE = TomoMod_AuctionSell
+    if SE and SE.ApplySettings then SE.ApplySettings() end
 end
 
 function AS.SetEnabled(v)

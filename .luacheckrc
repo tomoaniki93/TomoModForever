@@ -129,7 +129,7 @@ globals = {
     "TomoModForeverDB", "TomoModForeverCharDB", "TomoModForeverAltsDB", "TomoModForeverAHDB",
     "TomoModForeverCompanionDB", "TomoModForeverDamageMeterDB", "TomoModForeverFlightDB",
     "TomoMod_AdventureTweaks", "TomoMod_AltItems", "TomoMod_AnimHUD", "TomoMod_AuctionScan",
-    "TomoMod_AuctionShop", "TomoMod_BagAlert", "TomoMod_Bestiary", "TomoMod_BGTimers",
+    "TomoMod_AuctionShop", "TomoMod_AuctionSell", "TomoMod_BagAlert", "TomoMod_Bestiary", "TomoMod_BGTimers",
     "TomoMod_Campfire", "TomoMod_ChatOverlord", "TomoMod_Curveball", "TomoMod_DotKill",
     "TomoMod_DungeonCodex", "TomoMod_DungeonCodexData", "TomoMod_DungeonLootData",
     "TomoMod_DungeonMap", "TomoMod_DungeonMapData", "TomoMod_DungeonQuestData",

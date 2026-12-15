@@ -80,8 +80,8 @@ local RED    = { 1.000, 0.450, 0.350 }
 local INK    = { 0.090, 0.065, 0.035 }   -- text on a gold button
 
 -- Layout of the codex window (the look only: see "Visual toolkit" below).
-local W, H      = 720, 470   -- [2.0.1] 40 px wider: room for the Keys tab
-local LIST_W    = 290
+local W, H      = 770, 470   -- [2.0.1] 40 px wider for the Keys tab, [2.1.0] 50 more for Spells
+local LIST_W    = 340
 local ROW_H     = 25
 local BAR_H     = 36     -- title bar
 local HEAD_H    = 58     -- detail header: name, levels, tags
@@ -374,7 +374,40 @@ KeysList = function()
 end
 end
 
+-- [2.1.0] Trainer spells (TrainerReminder.Plan): "learn now" first, then
+-- one entry per level. Rebuilt each time: matched by key on refresh.
+local function SpellsList()
+    local TR = TomoMod_TrainerReminder
+    local byLevel, levels, lvl
+    if TR and TR.Plan then byLevel, levels, lvl = TR.Plan() end
+    if not byLevel then return {} end
+    local nowList, nowCost = {}, 0
+    local out = { false }
+    for _, L in ipairs(levels) do
+        local e = { spells = true, key = "spell:" .. L, level = L, list = byLevel[L],
+                    en = string.format("Level %d", L), fr = string.format("Niveau %d", L) }
+        local cost, todo, known = 0, 0, 0
+        for _, sp in ipairs(e.list) do
+            if sp.state == "known" then known = known + 1
+            elseif sp.state ~= "talent" then todo = todo + 1; cost = cost + sp.cost end
+            if sp.state == "now" then nowList[#nowList + 1] = sp; nowCost = nowCost + sp.cost end
+        end
+        e.cost, e.todo, e.known, e.total = cost, todo, known, #e.list
+        e.state = (todo == 0 and "known") or (L <= lvl and "now") or "later"
+        out[#out + 1] = e
+    end
+    table.sort(nowList, function(a, b)
+        if a.level ~= b.level then return a.level > b.level end
+        return a.cost > b.cost
+    end)
+    out[1] = { spells = true, now = true, key = "spell:now", list = nowList, cost = nowCost, todo = #nowList,
+               total = #nowList, known = 0, state = #nowList > 0 and "now" or "known",
+               en = "To learn now", fr = "À apprendre maintenant" }
+    return out
+end
+
 local function BuildList(mode)
+    if mode == "spells" then return SpellsList() end
     if mode == "elite" then return EliteZones() end
     if mode == "beast" then return BestiaryList() end
     if mode == "key" then return KeysList() end
@@ -767,6 +800,7 @@ local function Cascade(list, count)
 end
 
 local RefreshList, ShowDetail, OpenLoot, ShowBestiary, ShowKeys
+local SP = {}   -- [2.1.0] Spells tab (filled further down)
 
 -- Text: a soft drop shadow rather than an outline, which stays crisp on the
 -- dark panel.
@@ -1036,7 +1070,8 @@ local function SetMode(mode)
     local db = DB()
     if db then db.mode = mode end
     win.tabs:Select((mode == "all" and win.tabAll) or (mode == "elite" and win.tabElite)
-        or (mode == "beast" and win.tabBeast) or (mode == "key" and win.tabKeys) or win.tabMine)
+        or (mode == "beast" and win.tabBeast) or (mode == "key" and win.tabKeys)
+        or (mode == "spells" and win.tabSpells) or win.tabMine)
     win.mode = mode
     list = BuildList(mode)
     offset = 0
@@ -1044,7 +1079,17 @@ local function SetMode(mode)
     -- Bestiary entries are rebuilt each time: matched by key.
     local keep
     for _, d in ipairs(list) do
-        if d == selected or (d.beast and selected and selected.beast and d.key == selected.key) then keep = d end
+        if d == selected or (d.beast and selected and selected.beast and d.key == selected.key)
+            or (d.spells and selected and selected.spells and d.key == selected.key) then keep = d end
+    end
+    -- Spells: the next level to train when nothing was chosen yet.
+    if not keep and mode == "spells" then
+        keep = (list[1] and list[1].todo > 0) and list[1] or nil
+        if not keep then
+            for _, d in ipairs(list) do
+                if not keep and d.level and d.state == "later" then keep = d end
+            end
+        end
     end
     selected = keep or list[1]
     RefreshList()
@@ -1245,11 +1290,13 @@ local function CreateWindow()
     local tabs = TabStrip(win, 26)
     tabs:SetPoint("TOPLEFT", 10, -(BAR_H + 7))
     local tabW = LIST_W - 20
-    win.tabMine = tabs:Add(math.floor(tabW * 0.27), T("Mon niveau", "My level"), function() SetMode("mine") end)
-    win.tabAll = tabs:Add(math.floor(tabW * 0.14), T("Tous", "All"), function() SetMode("all") end)
-    win.tabElite = tabs:Add(math.floor(tabW * 0.18), T("Élites", "Elites"), function() SetMode("elite") end)
+    win.tabMine = tabs:Add(math.floor(tabW * 0.23), T("Mon niveau", "My level"), function() SetMode("mine") end)
+    win.tabAll = tabs:Add(math.floor(tabW * 0.11), T("Tous", "All"), function() SetMode("all") end)
+    win.tabElite = tabs:Add(math.floor(tabW * 0.15), T("Élites", "Elites"), function() SetMode("elite") end)
     -- [2.0.1] keys and attunements (Attunements.lua)
-    win.tabKeys = tabs:Add(math.floor(tabW * 0.15), T("Clés", "Keys"), function() SetMode("key") end)
+    win.tabKeys = tabs:Add(math.floor(tabW * 0.12), T("Clés", "Keys"), function() SetMode("key") end)
+    -- [2.1.0] trainer spells, level by level (TrainerReminder.Plan)
+    win.tabSpells = tabs:Add(math.floor(tabW * 0.15), T("Sorts", "Spells"), function() SetMode("spells") end)
     -- [1.4.5] the monsters you killed (Bestiary.lua)
     win.tabBeast = tabs:Add(tabW - tabs.used, T("Bestiaire", "Bestiary"), function() SetMode("beast") end)
     win.tabs = tabs
@@ -1429,6 +1476,25 @@ RefreshList = function()
             Paint(r.plate, c, 0.13)
             r.name:SetText(DungeonName(d))
             local n = d == selected and YELLOW or (kind == "complete" and DIM) or TEXT
+            r.name:SetTextColor(n[1], n[2], n[3])
+            r:SetSelected(d == selected)
+            if d == selected then r:SetHover(false) end
+            r:Show()
+        elseif d and d.spells then
+            -- [2.1.0] Trainer level: the level on the plate, what is left to train.
+            local c = (d.state == "known" and DIM) or (d.state == "now" and GREEN) or TEXT
+            if d.now then c = d.todo > 0 and YELLOW or DIM end
+            r.lvl:SetText(d.now and tostring(d.todo) or tostring(d.level))
+            r.lvl:SetTextColor(c[1], c[2], c[3])
+            Paint(r.plate, c, 0.13)
+            local tail
+            if d.todo == 0 then
+                tail = d.now and "" or ("  |cff8cd966" .. T("appris", "learned") .. "|r")
+            else
+                tail = "  |cffa89e8a" .. SP.Coins(d.cost) .. "|r"
+            end
+            r.name:SetText(DungeonName(d) .. tail)
+            local n = d == selected and YELLOW or (d.state == "known" and DIM) or TEXT
             r.name:SetTextColor(n[1], n[2], n[3])
             r:SetSelected(d == selected)
             if d == selected then r:SetHover(false) end
@@ -2586,6 +2652,208 @@ ShowKeys = function(d)
     KP.Refresh()
 end
 
+-- ---------------------------------------------------------------------
+-- [2.1.0] Spells to come: what the class trainer teaches, level by level,
+-- with the price (TrainerReminder.Plan). One table to stay clear of the
+-- chunk's local limit.
+-- ---------------------------------------------------------------------
+SP.ROW_H, SP.FOOT_H, SP.rows, SP.offset, SP.visible = 34, 58, {}, 0, 0
+SP.COLOR = { known = DIM, now = GREEN, later = TEXT, talent = DIM }
+
+function SP.Coins(c)
+    local TR = TomoMod_TrainerReminder
+    if TR and TR.Coins then return TR.Coins(c or 0) end
+    return tostring(c or 0)
+end
+
+function SP.StateText(sp)
+    if sp.state == "known" then return "|cff8cd966" .. T("appris", "learned") .. "|r"
+    elseif sp.state == "now" then return "|cffffd100" .. T("à apprendre", "to learn") .. "|r"
+    elseif sp.state == "talent" then return "|cffa89e8a" .. T("talent, race ou quête", "talent, race or quest") .. "|r" end
+    return string.format(T("niveau %d", "level %d"), sp.level)
+end
+
+function SP.Row(parent, i)
+    local r = CreateFrame("Button", nil, parent)
+    r:SetHeight(SP.ROW_H - 2)
+    r:SetPoint("TOPLEFT", 0, -(i - 1) * SP.ROW_H)
+    r:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+    RowLook(r, true)
+    local under = Rule(r, nil, TEXT, 0.06, "BORDER")
+    under:SetPoint("BOTTOMLEFT", 0, -1); under:SetPoint("BOTTOMRIGHT", 0, -1)
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetSize(24, 24); r.icon:SetPoint("LEFT", 4, 0)
+    r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    r.check = r:CreateTexture(nil, "OVERLAY")
+    r.check:SetSize(14, 14); r.check:SetPoint("BOTTOMRIGHT", r.icon, "BOTTOMRIGHT", 4, -3)
+    r.check:SetTexture(ICON_DONE)
+    r.name = FS(r, FONT, 11, TEXT); r.name:SetPoint("TOPLEFT", 36, -3)
+    r.name:SetPoint("RIGHT", r, "RIGHT", -110, 0); r.name:SetWordWrap(false)
+    r.info = FS(r, FONT, 9, DIM); r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -2)
+    r.info:SetPoint("RIGHT", r, "RIGHT", -110, 0); r.info:SetWordWrap(false)
+    r.cost = FS(r, FONT, 10, TEXT, "RIGHT"); r.cost:SetPoint("RIGHT", -4, 0); r.cost:SetWidth(104)
+    r:SetScript("OnEnter", function(self)
+        local sp = self.sp
+        if not sp then return end
+        self:SetHover(true)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if sp.id and GameTooltip.SetSpellByID then
+            pcall(GameTooltip.SetSpellByID, GameTooltip, sp.id)
+        else
+            GameTooltip:SetText(sp.name, 1, 0.82, 0)
+        end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddDoubleLine(T("Chez le maître", "At the trainer"), SP.Coins(sp.cost), 1, 0.82, 0, 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function(self) self:SetHover(false); GameTooltip:Hide() end)
+    return r
+end
+
+function SP.Build(det)
+    local p = CreateFrame("Frame", nil, det)
+    p:SetPoint("TOPLEFT", 0, -HEAD_H)
+    p:SetPoint("BOTTOMRIGHT", 0, 0)
+    p:Hide()
+    det.spells = p
+    local head = CreateFrame("Frame", nil, p)
+    head:SetPoint("TOPLEFT"); head:SetPoint("TOPRIGHT"); head:SetHeight(TABS_H)
+    p.head = FS(head, FONT_BOLD, 11, GOLD)
+    p.head:SetPoint("LEFT", 16, 0)
+    local gem = Tex(head, "ARTWORK", "diamond")
+    gem:SetSize(8, 8); gem:SetPoint("LEFT", 2, 0); Paint(gem, YELLOW)
+    local line = Rule(head, "fade_h", GOLD, 0.8)
+    line:SetPoint("BOTTOMLEFT"); line:SetPoint("BOTTOMRIGHT")
+
+    local lf = CreateFrame("Frame", nil, p)
+    lf:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -8)
+    lf:SetPoint("RIGHT", p, "RIGHT", 0, 0)
+    lf:SetPoint("BOTTOM", p, "BOTTOM", 0, SP.FOOT_H)
+    lf:EnableMouseWheel(true)
+    lf:SetScript("OnMouseWheel", function(_, delta)
+        local n = SP.entry and #SP.entry.list or 0
+        SP.offset = math.min(math.max(0, n - SP.visible), math.max(0, SP.offset - delta))
+        SP.Refresh()
+    end)
+    SP.visible = math.max(1, math.floor((H - BAR_H - 12 - 14 - HEAD_H - TABS_H - 8 - SP.FOOT_H) / SP.ROW_H))
+    for i = 1, SP.visible do SP.rows[i] = SP.Row(lf, i) end
+    p.mark = ScrollMark(lf)
+    p.empty = FS(lf, FONT, 11, DIM); p.empty:SetPoint("TOPLEFT", 2, -6)
+    p.empty:SetWidth(W - LIST_W - 40); p.empty:SetWordWrap(true)
+
+    local foot = Rule(p, nil, BRONZE, 0.40)
+    foot:SetPoint("BOTTOMLEFT", 0, SP.FOOT_H - 6); foot:SetPoint("BOTTOMRIGHT", 0, SP.FOOT_H - 6)
+    p.total = FS(p, FONT_BOLD, 12, TEXT)
+    p.total:SetPoint("TOPLEFT", foot, "BOTTOMLEFT", 0, -9)
+    p.note = FS(p, FONT, 10, DIM)
+    p.note:SetPoint("TOPLEFT", p.total, "BOTTOMLEFT", 0, -5)
+    p.note:SetWidth(W - LIST_W - 40); p.note:SetWordWrap(true)
+    return p
+end
+
+function SP.Refresh()
+    local p = win.det.spells
+    local list = SP.entry and SP.entry.list or {}
+    for i = 1, SP.visible do
+        local r, sp = SP.rows[i], list[i + SP.offset]
+        r.sp = sp
+        if sp then
+            local c = SP.COLOR[sp.state] or TEXT
+            r.icon:SetTexture(sp.icon or 134400)
+            r.icon:SetDesaturated(sp.state == "later" or sp.state == "talent")
+            r.icon:SetAlpha(sp.state == "known" and 0.55 or 1)
+            r.check:SetShown(sp.state == "known")
+            r.name:SetText(sp.name .. (sp.rank and ("  |cffa89e8a" .. sp.rank .. "|r") or ""))
+            r.name:SetTextColor(c[1], c[2], c[3])
+            local info = SP.StateText(sp)
+            if SP.entry.now then info = string.format(T("niveau %d", "level %d"), sp.level) .. "  -  " .. info end
+            r.info:SetText(info)
+            r.cost:SetText(sp.cost > 0 and SP.Coins(sp.cost) or T("gratuit", "free"))
+            r.cost:SetAlpha(sp.state == "known" and 0.5 or 1)
+            r:Show()
+        else
+            r:Hide()
+        end
+    end
+    p.empty:SetShown(#list == 0)
+    p.mark:Place(SP.offset, SP.visible, #list)
+end
+
+function SP.Show(d)
+    local det = win.det
+    for _, k in ipairs({ "routeHead", "routeGem", "rline", "note", "pos", "pin", "foot", "wp", "map", "tabs", "tabLoot", "map2", "empty", "quests", "eliteHead" }) do
+        det[k]:Hide()
+    end
+    for _, s in ipairs(steps) do s.num:Hide(); s.txt:Hide(); s.fill:Hide(); s.ring:Hide() end
+    for _, k in ipairs({ "name", "sub", "tags" }) do det[k]:Show() end
+    local p = det.spells or SP.Build(det)
+    p:Show()
+    if det.shown ~= d.key then
+        det.shown = d.key
+        SP.offset = 0
+        det:SetAlpha(0)
+        Fade(det, 1, 0.22)
+    end
+    SP.entry = d
+    local className = UnitClass("player") or ""
+    det.name:SetText(DungeonName(d))
+    if d.now then
+        det.sub:SetText(d.todo > 0 and string.format(T("%d sort(s) à apprendre chez ton maître %s", "%d spell(s) to learn from your %s trainer"), d.todo, className)
+            or T("Rien à apprendre pour l'instant", "Nothing to learn for now"))
+    else
+        det.sub:SetText(string.format(T("%s  -  %d sort(s), %d appris", "%s  -  %d spell(s), %d learned"), className, d.total, d.known))
+    end
+    local lvl = PlayerLevel()
+    if d.now then
+        det.tags:SetText(T("Les sorts dont tu as le niveau et que tu ne connais pas encore.", "The spells you have the level for and do not know yet."))
+    elseif d.level <= lvl then
+        det.tags:SetText(d.todo > 0 and T("Niveau atteint : passe chez ton maître de classe.", "Level reached: visit your class trainer.")
+            or T("Tout est appris à ce niveau.", "Everything at this level is learned."))
+    else
+        det.tags:SetText(string.format(T("Dans %d niveau(x).", "In %d level(s)."), d.level - lvl))
+    end
+    p.head:SetText((d.now and T("À apprendre", "To learn") or T("Sorts du niveau", "Spells of the level")) .. "  -  " .. #d.list)
+    p.empty:SetText(T("Tu connais tous les sorts de ton niveau. Les prochains sont dans les niveaux plus bas dans la liste.",
+        "You know every spell of your level. The next ones are in the levels further down the list."))
+    p.total:SetText(d.todo > 0 and string.format(T("Total : %s", "Total: %s"), SP.Coins(d.cost))
+        or T("Rien à payer", "Nothing to pay"))
+    local money = GetMoney and GetMoney() or 0
+    local note = T("Prix de base ; les réductions de réputation s'appliquent chez le maître.", "Base prices; reputation discounts apply at the trainer.")
+    if d.todo > 0 and (d.now or d.level <= lvl) then
+        note = (money >= d.cost and ("|cff8cd966" .. T("Tu as de quoi tout payer.", "You can pay for it all.") .. "|r  ")
+            or ("|cffff7359" .. string.format(T("Il te manque %s.", "You are %s short."), SP.Coins(d.cost - money)) .. "|r  ")) .. note
+    end
+    p.note:SetText(note)
+    SP.offset = math.max(0, math.min(SP.offset, #d.list - SP.visible))
+    SP.Refresh()
+end
+
+-- Learning a spell, a level or money: the Spells tab follows, at most
+-- twice a second, keeping the chosen level and the scroll.
+SP.pending = false
+SP.events = CreateFrame("Frame")
+for _, e in ipairs({ "SPELLS_CHANGED", "LEARNED_SPELL_IN_TAB", "PLAYER_LEVEL_UP", "PLAYER_MONEY" }) do
+    pcall(SP.events.RegisterEvent, SP.events, e)
+end
+SP.events:SetScript("OnEvent", function()
+    if SP.pending or not (win and win:IsShown() and win.mode == "spells") then return end
+    SP.pending = true
+    C_Timer.After(0.5, function()
+        SP.pending = false
+        if not (win and win:IsShown() and win.mode == "spells") then return end
+        local key = selected and selected.key
+        list = BuildList("spells")
+        selected = list[1]
+        for _, d in ipairs(list) do if d.key == key then selected = d end end
+        offset = math.max(0, math.min(offset, #list - (VISIBLE or 1)))
+        RefreshList()
+        local keep = SP.offset
+        ShowDetail(selected)
+        SP.offset = math.max(0, math.min(keep, #(selected and selected.list or {}) - SP.visible))
+        if selected then SP.Refresh() end
+    end)
+end)
+
 -- Refresh after a kill, at most twice a second, only while it shows.
 local beastPending = false
 local function BestiaryChanged()
@@ -2608,6 +2876,8 @@ ShowDetail = function(d)
     local det = win.det
     if det.best then det.best:Hide() end
     if det.keys then det.keys:Hide() end
+    if det.spells then det.spells:Hide() end
+    if d and d.spells then return SP.Show(d) end
     if d and d.beast then return ShowBestiary(d) end
     if d and d.attune then return ShowKeys(d) end
     local show = d ~= nil
@@ -3137,7 +3407,7 @@ function DC.Toggle(show)
     end
     if show == nil then show = not win:IsShown() end
     if show then
-        SetMode((db.mode == "all" or db.mode == "elite" or db.mode == "beast" or db.mode == "key") and db.mode or "mine")
+        SetMode((db.mode == "all" or db.mode == "elite" or db.mode == "beast" or db.mode == "key" or db.mode == "spells") and db.mode or "mine")
         win:Show()
     else
         win:Hide()
@@ -3158,6 +3428,16 @@ end
 
 -- [2.0.1] The codex on its Keys tab; key: an entry of Attunements.lua
 -- ("ony", "scholo"...) to select.
+-- [2.1.0] The codex on its Spells tab: what the class trainer teaches.
+function DC.OpenSpells()
+    DC.Toggle(true)
+    if not (win and win:IsShown()) then return end
+    local db = DB()
+    if db then db.mode = "spells" end
+    selected = nil
+    SetMode("spells")
+end
+
 function DC.OpenKeys(key)
     DC.Toggle(true)
     if not (win and win:IsShown()) then return end
@@ -3306,6 +3586,9 @@ local function Slash(msg)
     elseif cmd == "cles" or cmd == "clés" or cmd == "attune" or cmd == "harmonisations" then
         -- [2.0.1] the Keys tab
         DC.OpenKeys(arg ~= "" and arg or nil)
+    elseif cmd == "sorts" or cmd == "spells" then
+        -- [2.1.0] the Spells tab
+        DC.OpenSpells()
     elseif cmd == "missing" or cmd == "keys" then
         for _, d in ipairs(Data().dungeons) do
             local map, x = Entrance(d)
@@ -3315,7 +3598,7 @@ local function Slash(msg)
             end
         end
     else
-        print(PREFIX .. "/codex  |  /codex bestiaire  |  /codex hautsfaits  |  /codex cles  |  /codex carte  |  /codex here  |  /codex set <key>  |  /codex reset <key>  |  /codex missing  |  /codex keys  |  /codex compare")
+        print(PREFIX .. "/codex  |  /codex bestiaire  |  /codex hautsfaits  |  /codex cles  |  /codex sorts  |  /codex carte  |  /codex here  |  /codex set <key>  |  /codex reset <key>  |  /codex missing  |  /codex keys  |  /codex compare")
     end
 end
 
@@ -3436,6 +3719,6 @@ function DC.Initialize()
             print(PREFIX .. string.format(T("Nouveau(x) donjon(s) à ta portée : %s. Itinéraire : /codex",
                 "New dungeon(s) within reach: %s. Route: /codex"), table.concat(names, ", ")))
         end
-        if win and win:IsShown() then SetMode((db.mode == "all" or db.mode == "elite" or db.mode == "beast" or db.mode == "key") and db.mode or "mine") end
+        if win and win:IsShown() then SetMode((db.mode == "all" or db.mode == "elite" or db.mode == "beast" or db.mode == "key" or db.mode == "spells") and db.mode or "mine") end
     end)
 end

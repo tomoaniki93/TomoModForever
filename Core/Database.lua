@@ -945,6 +945,9 @@ TomoMod_Defaults = {
         quantity = true,          -- how many were up
         age      = true,          -- how old the price is
         shop     = true,          -- "Find the reagents" on recipes (AuctionShop.lua)
+        sell     = true,          -- [2.1.0] "Ventes TMF" tab (AuctionSell.lua)
+        sellUndercut = 5,         -- % under the lowest scanned price
+        sellDuration = 2,         -- 1 = 12 h, 2 = 24 h, 3 = 48 h
     },
 
     -- [1.4.4] Curveball, a 3D pong offered on long flights (Curveball.lua).

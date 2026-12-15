@@ -78,7 +78,7 @@ local BOOT = {
     { "AltItems", "TomoMod_AltItems" }, { "HunterKit", "TomoMod_HunterKit" },
     { "BGTimers", "TomoMod_BGTimers" }, { "FlightGames", "TomoMod_FlightGames" },
     { "Curveball", "TomoMod_Curveball" }, { "AuctionScan", "TomoMod_AuctionScan" },
-    { "AuctionShop", "TomoMod_AuctionShop" }, { "DotKill", "TomoMod_DotKill" },
+    { "AuctionShop", "TomoMod_AuctionShop" }, { "AuctionSell", "TomoMod_AuctionSell" }, { "DotKill", "TomoMod_DotKill" },
     { "ThreatBar", "TomoMod_ThreatBar" }, { "Toasts", "TomoMod_Toasts" },
     { "TrainerReminder", "TomoMod_TrainerReminder" }, { "SpellRanks", "TomoMod_SpellRanks" },
     { "Bestiary", "TomoMod_Bestiary" }, { "HuntFeats", "TomoMod_HuntFeats" }, { "DungeonCodex", "TomoMod_DungeonCodex" },

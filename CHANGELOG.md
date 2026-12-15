@@ -24,6 +24,19 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 - **Changed** - No more simple and expert modes. `K.Expert()` now answers per page: each page keeps its advanced groups folded under *More settings* (sheet header or the notice at the end of the page), remembered page by page (`configGUI.advPages`). Outside a page build it answers true, so no page is hidden from the Grimoire any more (Diagnostics, Graphics, New ranks, Auction house, DoT finish, Threat bar).
 - **Changed** - The TMF action bars, the threat bar, DoT finish and the auction house tools no longer depend on the expert mode: their own switch decides. They are off by default; a player who was in simple mode keeps them off (migration `v210Hub`), a player who was in expert mode keeps them as they were.
 
+#### Auction house: selling
+
+- **New** - `Modules/QOL/Forever/AuctionSell.lua`: a *TMF selling* tab at the bottom of the auction house, after the TMF shopping tab. Left: every stack of your bags the auction house takes (`C_AuctionHouse.IsSellItemValid`), grouped by item, most valuable first, with its suggested price and a *Sell* button that posts it at once. Right: the chosen item, the lowest price of the last scan (count up, age), the vendor price, the unit price (gold / silver, *Suggested* to reset it), quantity (*Max*), duration 12 / 24 / 48 h, total and deposit, *Post*.
+- **New** - Suggested price: the lowest unit buyout of the last scan minus a percentage (`auctionScan.sellUndercut`, 5 by default), whole silver; with no scan, three times the vendor price. A warning when the price is under the vendor's or far above the lowest.
+- **New** - Commodities go up with `PostCommodity` (all at once), other items with `PostItem`, one auction per click. When the game asks for a confirmation (`AUCTION_HOUSE_POST_WARNING`), a *Confirm the post* button shows. The list follows `BAG_UPDATE_DELAYED` and `AUCTION_HOUSE_AUCTION_CREATED`; the buttons wait for the throttled message system.
+- **New** - Auction house page: *Selling* card (tab on/off, undercut, default duration).
+
+#### Codex: upcoming spells
+
+- **New** - A *Spells* tab in the codex (`/codex sorts`): *To learn now* first (every spell you have the level for and do not know, with the total and whether your money covers it), then one line per trainer level with what is left to pay. Each spell: icon, name, rank, price, and *learned* / *to learn* / *level N* / *talent, race or quest*. Hover for the spell tooltip.
+- **New** - `TomoMod_TrainerReminder.Plan()`: every spell of the class list with its state, from the same checks as the trainer reminder (spellbook, higher ranks, lines opened by talents), with the trainer's real prices when it was read.
+- **Changed** - The codex window is 50 px wider (770) to make room for the sixth tab.
+
 #### The Campfire (setup)
 
 - **New** - `TomoModForever_Options/Config/Installer.lua` is rewritten: a night camp (stars, pines, moon), a fire crackling at the bottom (the camp flames flipbook, logs, a breathing glow, rising embers).
