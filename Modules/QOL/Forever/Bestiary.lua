@@ -23,6 +23,16 @@
 --     mob is alive (often out of combat, when nothing is secret), so a
 --     kill inside an instance keeps them.
 -- Critters, pets and totems are left out.
+--   * inside an instance most of that is secret (names, GUIDs, often the
+--     state of the unit): the units see nothing there. The hostile death
+--     lines of the chat (CHAT_MSG_COMBAT_HOSTILE_DEATH: "X dies.", "You
+--     have slain X!") count instead, by name: an instance is your group's
+--     alone, so a death there is your group's. Level, type and rank come
+--     from the last time the name was readable, the boss flag from the
+--     boss names (see Bosses). Once such a line was read, the units stop
+--     counting in instances, so a kill is never counted twice.
+--   /codex bestiaire sonde: what the client lets the addon read on your
+--   target (readable, secret or nothing), to see what a place hides.
 --
 -- Data, account wide since 1.4.5 so the alts share one bestiary view:
 -- TomoModForeverAltsDB.bestiary[character] (the full-name key of
@@ -352,6 +362,18 @@ local function IsBossUnit(unit)
     return false
 end
 
+-- The last readable look at each name, for the kills only a chat line
+-- tells (inside instances): { lvl, cls, typ, boss }.
+local byName = {}
+local function Remember(info)
+    local o = byName[info.name] or {}
+    o.lvl = info.lvl or o.lvl
+    o.cls = info.cls or o.cls
+    o.typ = info.typ or o.typ
+    o.boss = info.boss or o.boss
+    byName[info.name] = o
+end
+
 -- What the bestiary keeps of a living mob, or nil for what it ignores
 -- (players, pets and totems, friends, critters, unreadable names).
 local function Info(unit, guid)
@@ -365,9 +387,11 @@ local function Info(unit, guid)
     if type(typ) == "string" and SKIP_TYPE[typ] then return nil end
     local lvl = tonumber(Call(UnitLevel, unit))
     local cls = Call(UnitClassification, unit)
-    return { name = name, lvl = lvl, cls = type(cls) == "string" and cls or nil,
-             typ = type(typ) == "string" and typ or nil, id = NpcID(guid),
-             boss = IsBossUnit(unit) or nil }
+    local info = { name = name, lvl = lvl, cls = type(cls) == "string" and cls or nil,
+                   typ = type(typ) == "string" and typ or nil, id = NpcID(guid),
+                   boss = IsBossUnit(unit) or nil }
+    Remember(info)
+    return info
 end
 
 -- The mob fights you or your group.
@@ -392,6 +416,8 @@ end
 -- ---------------------------------------------------------------------
 local watch   = {}   -- [key] = info + { engaged, seen, chk }
 local counted = {}   -- [key] = GetTime() of the kill, so one death counts once
+local chatCounts = false   -- a death line was read in an instance: it counts there
+local unitKills = {}       -- [name] = GetTime(), instance kills the units counted
 local listeners = {}
 
 -- force: the mob is fought for sure (your spell, your auto attack).
@@ -520,7 +546,122 @@ local function Died(unit)
         Debug("%s : %s", w.name, T("pas combattu par toi ou ton groupe, non compté", "not fought by you or your group, not counted"))
         return
     end
+    local _, inst = ZoneNow()
+    if inst then
+        if chatCounts then return end   -- the death line counts it
+        unitKills[w.name] = GetTime()
+    end
     Record(w)
+end
+
+-- ---------------------------------------------------------------------
+-- Death lines of the chat (instances)
+-- ---------------------------------------------------------------------
+-- Patterns from the client's own strings, so any language works; the
+-- victim is the first name of each.
+local DIES  = { "UNITDIESOTHER", "UNITDESTROYEDOTHER" }   -- "X dies.", "X is destroyed."
+local SLAIN = { "SELFKILLOTHER", "PARTYKILLOTHER" }       -- "You have slain X!", "X is slain by Y!"
+local patterns
+local function ToPattern(fmt)
+    if type(fmt) ~= "string" or fmt == "" then return nil end
+    local p = fmt:gsub("%%%d?%$?s", "\001")
+    p = p:gsub("([%(%)%.%[%]%*%+%-%?%^%$])", "%%%1")
+    p = p:gsub("\001", "(.+)")
+    return "^" .. p .. "$"
+end
+local function Patterns()
+    if patterns then return patterns end
+    patterns = {}
+    for _, list in ipairs({ { DIES, "dies" }, { SLAIN, "slain" } }) do
+        for _, g in ipairs(list[1]) do
+            local p = ToPattern(_G[g])
+            if p then patterns[#patterns + 1] = { p = p, kind = list[2] } end
+        end
+    end
+    return patterns
+end
+
+local lastDies = {}   -- [name] = GetTime() of the last "dies" line
+
+local function ChatKill(name)
+    local info = byName[name] or {}
+    if info.typ and SKIP_TYPE[info.typ] then return end
+    -- The first line read in an instance: if the units just counted this
+    -- kill, it is the same one.
+    if not chatCounts then
+        chatCounts = true
+        local t = unitKills[name]
+        if t and GetTime() - t < 3 then
+            Debug("%s : %s", name, T("déjà compté par les unités", "already counted by the units"))
+            return
+        end
+    end
+    Record({ name = name, lvl = info.lvl, cls = info.cls, typ = info.typ, boss = info.boss })
+end
+
+local function OnDeathLine(msg)
+    msg = Plain(msg)
+    if type(msg) ~= "string" then
+        Debug("%s", T("ligne de mort secrète, illisible", "secret death line, unreadable"))
+        return
+    end
+    local _, inst = ZoneNow()
+    if not inst then return end   -- outside, the units count (with the fight check)
+    for _, e in ipairs(Patterns()) do
+        local name = msg:match(e.p)
+        if name then
+            local now = GetTime()
+            if e.kind == "dies" then
+                lastDies[name] = now
+                ChatKill(name)
+            else
+                -- "You have slain X!" may come with "X dies.": count it
+                -- only when no "dies" line comes for X around it.
+                C_Timer.After(1, function()
+                    local t = lastDies[name]
+                    if not (t and math.abs(t - now) < 1.5) then ChatKill(name) end
+                end)
+            end
+            return
+        end
+    end
+    Debug("%s : %s", T("ligne de mort non reconnue", "death line not understood"), msg)
+end
+
+-- ---------------------------------------------------------------------
+-- Probe: what the client lets the addon read on the target
+-- ---------------------------------------------------------------------
+function B.Probe()
+    local function Show(label, fn, ...)
+        local ok, v = pcall(fn, ...)
+        local text
+        if not ok then text = "|cffff5050" .. T("erreur", "error") .. "|r"
+        elseif Secret(v) then text = "|cffff9f40" .. T("SECRET", "SECRET") .. "|r"
+        elseif v == nil then text = "|cff888888nil|r"
+        else text = "|cff7fff7f" .. tostring(v) .. "|r" end
+        print("   " .. label .. " : " .. text)
+    end
+    local _, inst = ZoneNow()
+    print(PREFIX .. T("Sonde du bestiaire sur ta cible", "Bestiary probe on your target")
+        .. (inst and T(" (en instance)", " (in an instance)") or T(" (hors instance)", " (outside instances)")))
+    if not UnitExists("target") then
+        print("   " .. T("Pas de cible.", "No target."))
+    else
+        Show("UnitName", UnitName, "target")
+        Show("UnitGUID", UnitGUID, "target")
+        Show("UnitLevel", UnitLevel, "target")
+        Show("UnitClassification", UnitClassification, "target")
+        Show("UnitCreatureType", UnitCreatureType, "target")
+        Show("UnitIsDead", UnitIsDead, "target")
+        Show("UnitCanAttack", UnitCanAttack, "player", "target")
+        Show("UnitThreatSituation", UnitThreatSituation, "player", "target")
+        Show("UnitIsTapDenied", UnitIsTapDenied, "target")
+        Show("UnitIsUnit boss1", UnitIsUnit, "target", "boss1")
+    end
+    print("   " .. T("Noms de boss connus", "Known boss names") .. " : " .. (function()
+        local n = 0; for _ in pairs(KnownBosses()) do n = n + 1 end; return n end)()
+        .. "  -  " .. T("lignes de mort lues en instance", "death lines read in instances") .. " : "
+        .. (chatCounts and T("oui", "yes") or T("pas encore", "not yet")))
 end
 
 local function Look(unit, now)
@@ -617,12 +758,14 @@ function B.Initialize()
                          "NAME_PLATE_UNIT_REMOVED", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
                          "UPDATE_MOUSEOVER_UNIT", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_ENTER_COMBAT",
                          "START_AUTOREPEAT_SPELL", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
-                         "ENCOUNTER_START", "ENCOUNTER_END" }) do
+                         "ENCOUNTER_START", "ENCOUNTER_END", "CHAT_MSG_COMBAT_HOSTILE_DEATH" }) do
         pcall(f.RegisterEvent, f, e)   -- an event missing from the client is ignored
     end
     f:SetScript("OnEvent", function(_, event, unit, ...)
         if not B.Enabled() then return end
-        if event == "ENCOUNTER_START" or event == "ENCOUNTER_END" then
+        if event == "CHAT_MSG_COMBAT_HOSTILE_DEATH" then
+            OnDeathLine(unit)   -- unit is the message here
+        elseif event == "ENCOUNTER_START" or event == "ENCOUNTER_END" then
             -- unit is the encounter ID here; then its name (client language).
             local name = Plain((...))
             if type(name) ~= "string" or name == "" then return end

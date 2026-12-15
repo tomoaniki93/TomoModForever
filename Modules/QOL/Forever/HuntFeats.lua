@@ -10,7 +10,7 @@
 --     run TMF and share it, in theirs.
 --   * Feats, by section: General (species, zones, species ranks), By type
 --     (beasts, humanoids, undead, demons, dragonkin, elementals, giants,
---     mechanicals; five tiers each), Elites and rares, Dungeons. Each one
+--     mechanicals; five tiers each), Elites and rares. Each one
 --     gives points; done ones keep their date.
 --   * A notification (Toasts.lua) for a feat or a rank, a chat line when
 --     the notifications are off. The first look after the update stamps
@@ -145,7 +145,6 @@ HF.SECTIONS = {
     { key = "general", fr = "Général",             en = "General" },
     { key = "types",   fr = "Par type",            en = "By type" },
     { key = "elite",   fr = "Élites et raretés",   en = "Elites and rares" },
-    { key = "dungeon", fr = "Donjons",             en = "Dungeons" },
     { key = "recent",  fr = "Derniers obtenus",    en = "Latest earned" },
 }
 
@@ -192,21 +191,6 @@ for _, g in ipairs({ { 1, 5, "Premier rare", "First rare" }, { 10, 10, "Chasseur
     Feat({ id = "rares_" .. g[1], section = "elite", stat = "rares", goal = g[1], points = g[2], icon = "INV_Misc_Gem_Pearl_04",
            name = { fr = g[3], en = g[4] },
            desc = { fr = "Tuer %s monstre(s) rare(s) différent(s).", en = "Kill %s different rare monster(s)." } })
-end
-for _, g in ipairs({ { 10, 10, "I" }, { 50, 25, "II" }, { 100, 25, "III" } }) do
-    Feat({ id = "bosses_" .. g[1], section = "dungeon", stat = "bosses", goal = g[1], points = g[2], icon = "Achievement_Boss_Onyxia",
-           name = { fr = "Tueur de boss " .. g[3], en = "Boss slayer " .. g[3] },
-           desc = { fr = "Vaincre %s boss différents.", en = "Defeat %s different bosses." } })
-end
-for _, g in ipairs({ { 500, 5, "I" }, { 2500, 10, "II" }, { 10000, 25, "III" } }) do
-    Feat({ id = "instkills_" .. g[1], section = "dungeon", stat = "instKills", goal = g[1], points = g[2], icon = "INV_Misc_Key_14",
-           name = { fr = "Nettoyeur de donjons " .. g[3], en = "Dungeon sweeper " .. g[3] },
-           desc = { fr = "Tuer %s monstres en donjon ou en raid.", en = "Kill %s monsters in dungeons or raids." } })
-end
-for _, g in ipairs({ { 5, 5, "I" }, { 15, 10, "II" }, { 30, 25, "III" } }) do
-    Feat({ id = "instances_" .. g[1], section = "dungeon", stat = "instances", goal = g[1], points = g[2], icon = "INV_Misc_Book_11",
-           name = { fr = "Explorateur des profondeurs " .. g[3], en = "Delver " .. g[3] },
-           desc = { fr = "Chasser dans %s donjons ou raids.", en = "Hunt in %s dungeons or raids." } })
 end
 
 HF.byId = {}
@@ -260,8 +244,7 @@ end
 --- Numbers the feats are read on, from a bestiary record.
 function HF.Stats(rec)
     rec = rec or Record()
-    local s = { kills = 0, species = 0, zones = 0, rank1 = 0, rank3 = 0, elites = 0, rares = 0, bosses = 0,
-                instKills = 0, instances = 0 }
+    local s = { kills = 0, species = 0, zones = 0, rank1 = 0, rank3 = 0, elites = 0, rares = 0 }
     if not rec then return s end
     s.kills = tonumber(rec.total) or 0
     local B = TomoMod_Bestiary
@@ -272,22 +255,16 @@ function HF.Stats(rec)
         s.species = s.species + 1
         if n >= r1 then s.rank1 = s.rank1 + 1 end
         if n >= r3 then s.rank3 = s.rank3 + 1 end
-        if (B and B.IsBoss and B.IsBoss(name, m)) or m.boss or m.c == "worldboss" then
-            s.bosses = s.bosses + 1
-        elseif m.c == "rare" or m.c == "rareelite" then
+        -- A boss is no rare.
+        local boss = (B and B.IsBoss and B.IsBoss(name, m)) or m.boss or m.c == "worldboss"
+        if not boss and (m.c == "rare" or m.c == "rareelite") then
             s.rares = s.rares + 1
         end
         if m.c == "elite" or m.c == "rareelite" then s.elites = s.elites + n end
         local key = TypeKey(m.t)
         if key then s["type_" .. key] = (s["type_" .. key] or 0) + n end
     end
-    for _, z in pairs(rec.zones or {}) do
-        s.zones = s.zones + 1
-        if z.i then
-            s.instances = s.instances + 1
-            s.instKills = s.instKills + (tonumber(z.n) or 0)
-        end
-    end
+    for _ in pairs(rec.zones or {}) do s.zones = s.zones + 1 end
     return s
 end
 

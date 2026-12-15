@@ -3568,13 +3568,15 @@ local function Slash(msg)
         local HF = TomoMod_HuntFeats
         if HF then if arg == "test" then HF.Test() else HF.Toggle() end end
     elseif cmd == "bestiaire" or cmd == "bestiary" then
-        -- [1.4.5] /codex bestiaire [debug | reset]
+        -- [1.4.5] /codex bestiaire [debug | sonde | reset]
         local B = TomoMod_Bestiary
         if not B then return end
         if arg == "debug" then
             B.SetDebug(not B.Debugging())
             print(PREFIX .. (B.Debugging() and T("Bestiaire : chaque mort vue est annoncée dans le chat.", "Bestiary: every death seen is reported in the chat.")
                 or T("Bestiaire : annonces arrêtées.", "Bestiary: reports stopped.")))
+        elseif arg == "sonde" or arg == "probe" then
+            B.Probe()
         elseif arg == "reset" then
             print(PREFIX .. T("Pour effacer le bestiaire de ce personnage : /codex bestiaire reset oui",
                               "To erase this character's bestiary: /codex bestiary reset yes"))
