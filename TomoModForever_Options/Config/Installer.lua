@@ -136,8 +136,8 @@ local STEPS = { welcome = 1, path = 2, look = 3, done = 4 }
 local function SetProgress(step)
     local n = STEPS[step] or 1
     for i, d in ipairs(nav.dots) do
-        d:SetVertexColor(i <= n and 1 or 0.35, i <= n and 0.82 or 0.32, i <= n and 0.35 or 0.28, i <= n and 1 or 0.8)
-        d:SetSize(i == n and 12 or 8, i == n and 12 or 8)
+        d:SetVertexColor(i <= n and 1 or 0.40, i <= n and 0.82 or 0.36, i <= n and 0.35 or 0.30, 1)
+        d:SetSize(i == n and 10 or 7, i == n and 10 or 7)
     end
 end
 
@@ -238,8 +238,8 @@ local function StepWelcome()
     state.step = "welcome"
     SetProgress("welcome")
     local s = NewStage()
-    local intro = Para(s, T("Installe-toi près du feu. Choisis comment tu veux commencer : tout pourra se changer ensuite dans le Grimoire (/tmf), élément par élément.",
-        "Sit down by the fire. Choose how you want to start: everything can be changed later in the Grimoire (/tmf), element by element."), 12, TC.text, W_ - 160)
+    local intro = Para(s, T("Installe-toi près du feu et choisis comment commencer. Tout se change ensuite, élément par élément, dans le Grimoire : tape /tmf.",
+        "Sit down by the fire and choose how to start. Everything can be changed later, element by element, in the Grimoire: type /tmf."), 12, TC.text, W_ - 160)
     intro:SetPoint("TOP", 0, 0)
     local gap = 18
     local cw = math.floor((W_ - 80 - gap * 2) / 3)
@@ -597,18 +597,14 @@ local function Create()
     O.Frame(frame, { corner = 48, inset = 3 })
 
     -- the fire
-    -- The fire's light stays inside the window (the glow is larger than
-    -- the room under the fire).
-    local clip = CreateFrame("Frame", nil, frame)
-    clip:SetPoint("TOPLEFT", 3, -3)
-    clip:SetPoint("BOTTOMRIGHT", -3, 3)
-    if clip.SetClipsChildren then clip:SetClipsChildren(true) end
-    clip:SetFrameLevel(frame:GetFrameLevel())
-    local fireHost = CreateFrame("Frame", nil, clip)
+    -- [2.1.0 fix] No clipping frame here: in game, SetClipsChildren hid the
+    -- whole fire. The glow is sized to stay inside the window instead.
+    local fireHost = CreateFrame("Frame", nil, frame)
     fireHost:SetSize(140, 120)
-    fireHost:SetPoint("BOTTOM", 0, 7)
-    local halo = O.Glow(fireHost, 380, { 1, 0.5, 0.15, 0.55 }, "BACKGROUND", 2)
-    halo:SetPoint("CENTER", fireHost, "BOTTOM", 0, 30)
+    fireHost:SetPoint("BOTTOM", 0, 8)
+    fireHost:SetFrameLevel(frame:GetFrameLevel() + 2)
+    local halo = O.Glow(fireHost, 250, { 1, 0.5, 0.15, 0.6 }, "BACKGROUND", 2)
+    halo:SetPoint("CENTER", fireHost, "BOTTOM", 0, 62)
     local logs = fireHost:CreateTexture(nil, "ARTWORK", nil, 1)
     logs:SetTexture(O.Tex("logs"))
     logs:SetSize(110, 55)
@@ -656,13 +652,15 @@ local function Create()
     nav.next:SetPoint("BOTTOMRIGHT", -36, 34)
     nav.back:SetFrameLevel(frame:GetFrameLevel() + 6)
     nav.next:SetFrameLevel(frame:GetFrameLevel() + 6)
+    -- Progress: four small gold diamonds under the title (solid, so they
+    -- read at any UI scale).
     nav.dots = {}
     for i = 1, 4 do
         local d = frame:CreateTexture(nil, "OVERLAY")
-        d:SetTexture(O.Tex("glow"))
-        d:SetBlendMode("ADD")
+        d:SetTexture(Theme.WHITE)
         d:SetSize(8, 8)
-        d:SetPoint("TOP", frame, "TOP", (i - 2.5) * 22, -34)
+        d:SetRotation(math.pi / 4)
+        d:SetPoint("CENTER", frame, "TOP", (i - 2.5) * 22, -40)
         nav.dots[i] = d
     end
 

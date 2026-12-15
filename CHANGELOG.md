@@ -46,6 +46,13 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 - **Changed** - Three lust sounds re-encoded (Vorbis q3).
 - Assets: from 52 MB to 24 MB on disk (14 MB of it are the dungeon maps); the release zip goes from 19.0 MB to 15.2 MB.
 
+#### Fixes after the first in-game test
+
+- **Fixed** - Campfire: the fire (logs, flames, glow, embers) did not show; the clipping frame around it is gone. The progress marks under the title are solid diamonds (the glow dots were invisible). Intro reworded so `/tmf` is not split across two lines.
+- **Fixed** - Grimoire: the title, the breadcrumb and the search box sit clear of the filigree corners; the divider under a sheet's header no longer overlaps the page's tab bar.
+- **Fixed** - Buttons whose label is wider than their width (long French reset labels in Profiles) grow instead of spilling over their edges (`W.CreateButton`).
+- **Fixed** - Codex: opening a dungeon's map while the codex is open placed the map over the codex and the two windows interleaved (codex list drawn over the map). The map now opens beside the codex (right, else left, else the codex slides to the left edge), both windows are toplevel and a click raises one whole (`DungeonMap.PlaceBeside`).
+
 #### Version
 
 - **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`) in six languages (`Locales\Locale_210.lua`).

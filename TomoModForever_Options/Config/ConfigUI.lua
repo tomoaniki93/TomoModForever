@@ -1376,8 +1376,9 @@ local function CreateWindow()
 
     -- header: title line and search
     local head = CreateFrame("Frame", nil, main)
-    head:SetPoint("TOPLEFT", 10, -10)
-    head:SetPoint("TOPRIGHT", -10, -10)
+    -- [2.1.0 fix] Clear of the filigree corners.
+    head:SetPoint("TOPLEFT", 24, -12)
+    head:SetPoint("TOPRIGHT", -24, -12)
     head:SetHeight(HEAD_H - 14)
     local brand = O.Title(head, 15, TC.title)
     brand:SetPoint("TOPLEFT", 8, -6)
@@ -1391,8 +1392,8 @@ local function CreateWindow()
 
     local sw = CreateFrame("Frame", nil, head)
     sw:SetHeight(30)
-    sw:SetPoint("BOTTOMLEFT", 4, 4)
-    sw:SetPoint("BOTTOMRIGHT", -4, 4)
+    sw:SetPoint("BOTTOMLEFT", -10, 4)
+    sw:SetPoint("BOTTOMRIGHT", 10, 4)
     local _, swEdge = Theme.Panel(sw, TC.control, TC.border, 0.9)
     local sIcon = Theme.IconTexture(sw, "search", 13, TC.textFaint)
     sIcon:SetPoint("LEFT", 10, 0)
@@ -1497,7 +1498,7 @@ local function CreateWindow()
     show:SetPoint("TOP", adv, "BOTTOM", 0, -4)
     sheetBits.show = show
     local shDiv = O.Divider(sh, 300)
-    shDiv:SetPoint("BOTTOM", 0, -2)
+    shDiv:SetPoint("BOTTOM", 0, 2)
 
     -- Fixed width: pages lay their rows out at the width they are built
     -- for, and the search builds them while the book is still narrow.

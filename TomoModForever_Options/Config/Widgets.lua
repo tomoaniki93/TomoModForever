@@ -1988,6 +1988,12 @@ function W.CreateButton(parent, text, width, yOffset, callback)
     btn:SetPoint("TOPLEFT", 16, yOffset)
     btn.label = btn._label
     btn._tmLabel = text
+    -- [2.1.0 fix] A label longer than the given width grows the button
+    -- instead of spilling over its edges (long French reset labels).
+    if btn._label and btn._label.GetStringWidth then
+        local need = (btn._label:GetStringWidth() or 0) + 32
+        if need > (width or 160) then btn:SetWidth(need) end
+    end
     if W._RegisterSearchEntry then W._RegisterSearchEntry(text, btn, "option") end
     return btn, yOffset - 36
 end

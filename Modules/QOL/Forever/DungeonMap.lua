@@ -504,6 +504,9 @@ local function CreateWindow()
     win:SetSize(W, H)
     win:SetPoint("CENTER")
     win:SetFrameStrata("HIGH")
+    -- [2.1.0 fix] Toplevel: opened from the codex (same strata), the two
+    -- windows used to interleave their layers. Now a click raises one whole.
+    win:SetToplevel(true)
     win:SetClampedToScreen(true)
     win:SetMovable(true)
     win:EnableMouse(true)
@@ -645,6 +648,34 @@ end
 -- API
 -- ---------------------------------------------------------------------
 
+--- Put the map next to `other` (the codex): on its right, else on its
+--- left, else slide `other` to the left edge and the map to its right.
+--- When the screen is too narrow for both, the map stays where it is,
+--- raised above.
+function DM.PlaceBeside(other)
+    if not (win and other) then return end
+    local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+    local l, r, t = other:GetLeft(), other:GetRight(), other:GetTop()
+    if not (l and r and t and sw) then return end
+    local s = (other:GetEffectiveScale() or 1) / (UIParent:GetEffectiveScale() or 1)
+    l, r, t = l * s, r * s, t * s
+    local ws = (win:GetEffectiveScale() or 1) / (UIParent:GetEffectiveScale() or 1)
+    local mw = W * ws
+    local GAP = 12
+    win:ClearAllPoints()
+    if sw - r >= mw + GAP then
+        win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (r + GAP) / ws, t / ws)
+    elseif l >= mw + GAP then
+        win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (l - GAP - mw) / ws, t / ws)
+    elseif sw >= (r - l) + mw + GAP * 3 then
+        other:ClearAllPoints()
+        other:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", GAP / s, t / s)
+        win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (GAP * 2 + (r - l)) / ws, t / ws)
+    else
+        win:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    end
+end
+
 --- Show a map (map key or codex key), on `onFloor` if given.
 function DM.Show(key, onFloor)
     local d = Data()
@@ -669,6 +700,10 @@ function DM.Show(key, onFloor)
         win.msg:Hide()
     end
     win:Show()
+    -- [2.1.0 fix] Opened while the codex is open: beside it, not on it.
+    local cx = _G.TomoMod_DungeonCodexFrame
+    if cx and cx:IsShown() then DM.PlaceBeside(cx) end
+    win:Raise()
     LayoutFloors()
     local f = onFloor
     if not f then
