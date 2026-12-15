@@ -1088,9 +1088,15 @@ end
 
 function C.RebuildCurrentPage()
     if not frame then return end
-    if view.kind ~= "sheet" or not current then
+    -- [2.1.1] The sheet on screen is the truth: a page that is shown gets
+    -- rebuilt even if view.kind drifted (see the search box note).
+    local sheetOpen = current and sheet and sheet:IsShown()
+    if not sheetOpen then
         RenderList()
         return
+    end
+    if view.kind ~= "sheet" then
+        view = { kind = "sheet", chapter = view.chapter or ChapterOfPage(current), page = current }
     end
     local entry = built[current]
     if entry then Park(entry); built[current] = nil end
@@ -1409,14 +1415,25 @@ local function CreateWindow()
     local clr = Theme.IconButton(sw, "close", 22, function() searchBox:SetText(""); searchBox:ClearFocus() end)
     clr:SetPoint("RIGHT", -4, 0)
     clr:Hide()
+    -- [2.1.1] WoW fires OnTextChanged on an EditBox's first show (and on any
+    -- SetText), even when the text did not change. The empty-text branch used
+    -- to turn view.kind into "chapter" while a sheet was still on screen: from
+    -- then on K.RefreshPage() only redrew the hidden list, so every page that
+    -- rebuilds itself (healer indicators: class, Party/Raid, spell ticks)
+    -- looked frozen. Only a real change of text acts, and clearing the field
+    -- never touches a sheet that is still open.
+    local lastSearch = ""
     searchBox:SetScript("OnTextChanged", function(self)
         local txt = self:GetText() or ""
         ph:SetShown(txt == "")
         clr:SetShown(txt ~= "")
+        if txt == lastSearch then return end
+        lastSearch = txt
         if txt ~= "" then
             if view.kind == "sheet" then ShowList() end
             if not indexedAll then IndexEverything(function() if (searchBox:GetText() or "") ~= "" then RenderList() end end) end
         elseif view.kind == "sheet" then
+            if current and sheet and sheet:IsShown() then return end
             view = { kind = "chapter", chapter = view.chapter }
         end
         RenderList()
