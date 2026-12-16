@@ -159,6 +159,13 @@ local function BuildChatFrameTab(parent)
     end)
     y = ny
 
+    -- [2.1.1] Hidden until the mouse goes over it.
+    local _, ny = W.CreateCheckbox(c, L["chat_v4_sidebar_fade"], sidebar.fadeOut == true, y, function(v)
+        sidebar.fadeOut = v
+        Apply()
+    end)
+    y = ny
+
     if Expert() then -- [1.4.0] advanced: expert mode only
     local _, ny = W.CreateSlider(c, L["chat_v4_sidebar_width"], sidebar.width or 32, 26, 48, 1, y, function(v)
         sidebar.width = v

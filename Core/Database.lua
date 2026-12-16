@@ -367,6 +367,7 @@ TomoMod_Defaults = {
             width = 32,
             iconSize = 20,
             spacing = 2,
+            fadeOut = false,   -- [2.1.1] hidden until hovered
             buttons = {
                 friends = true,
                 guild = true,

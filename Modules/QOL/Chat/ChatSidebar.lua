@@ -647,6 +647,72 @@ function Sidebar:LayoutButtons()
     self:RefreshSocialCounts()
 end
 
+-- [2.1.1] Only when hovering the chat (sidebar.fadeOut), the way
+-- AishCore shows its chat buttons (idea only, no code taken): the sidebar
+-- is there while the mouse is over any part of the chat (messages, tabs,
+-- input line, the sidebar itself, a few pixels around), while typing, or
+-- while one of its menus is open; it fades out a moment after that ends.
+-- Faded, the buttons still sit there: going over the chat brings them back.
+local HOLD, MARGIN = 1.5, 6
+
+local function Over(f)
+    return f and f:IsShown() and f:IsMouseOver(MARGIN, -MARGIN, -MARGIN, MARGIN)
+end
+
+local function Typing()
+    local get = _G.ChatEdit_GetActiveWindow
+        or (_G.ChatFrameUtil and _G.ChatFrameUtil.GetActiveWindow)
+    if type(get) ~= "function" then return false end
+    local ok, eb = pcall(get)
+    return ok and eb ~= nil and eb.HasFocus and eb:HasFocus() or false
+end
+
+local function KeepShown(host)
+    local LY = Chat.Modules.Layout
+    if Over(host) or Over(LY.panel) or Over(LY.messageHost) or Over(LY.tabsHost) or Over(LY.inputHost) then
+        return true
+    end
+    local sm, gm = Sidebar.statusMenu, Sidebar.settingsMenu
+    if (sm and sm:IsShown()) or (gm and gm:IsShown()) then return true end
+    return Typing()
+end
+
+function Sidebar:ApplyFade()
+    local host = Chat.Modules.Layout and Chat.Modules.Layout.sidebarHost
+    if not host then return end
+    local on = Chat.IsEnabled() and Chat.GetDB().sidebar.fadeOut == true
+    if not on then
+        if self.fader then self.fader:Hide() end
+        host:SetAlpha(1)
+        return
+    end
+    local fader = self.fader
+    if not fader then
+        fader = CreateFrame("Frame")
+        fader:SetScript("OnUpdate", function(f, elapsed)
+            f.wait = (f.wait or 0) - elapsed
+            local h = Chat.Modules.Layout.sidebarHost
+            if not h:IsShown() then return end
+            local now = GetTime()
+            if f.wait <= 0 then
+                f.wait = 0.05
+                if KeepShown(h) then f.last = now end
+            end
+            local target = (f.last and now - f.last < HOLD) and 1 or 0
+            local a = h:GetAlpha()
+            if a == target then return end
+            local U = TomoMod_Utils
+            if U and U.AnimLevel and U.AnimLevel() == "none" then h:SetAlpha(target) return end
+            a = a + (target - a) * math.min(1, elapsed * (target > a and 12 or 5))
+            if math.abs(a - target) < 0.01 then a = target end
+            h:SetAlpha(a)
+        end)
+        self.fader = fader
+    end
+    fader.last, fader.wait = nil, 0   -- starts fading unless the mouse is there
+    fader:Show()
+end
+
 function Sidebar:Initialize()
     self:BuildButtons()
     self:LayoutButtons()
@@ -671,6 +737,7 @@ function Sidebar:Initialize()
         Sidebar:RefreshStatus()
     end)
     self.events = events
+    self:ApplyFade()
 end
 
 function Sidebar:ApplySettings(enabled)
@@ -686,4 +753,5 @@ function Sidebar:ApplySettings(enabled)
         if self.statusMenu then self.statusMenu:Hide() end
         if self.settingsMenu then self.settingsMenu:Hide() end
     end
+    self:ApplyFade()
 end
