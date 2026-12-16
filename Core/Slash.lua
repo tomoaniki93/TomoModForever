@@ -418,6 +418,109 @@ Slash.Add({ words = { "debugbuffs" }, family = "debug", desc = T("trace des buff
         UFE._debugEnemyBuffs = not UFE._debugEnemyBuffs
         TMF.Print("Enemy buff debug: %s", UFE._debugEnemyBuffs and "|cff00ff00ON|r" or "|cffff0000OFF|r")
     end })
+-- What takes the clicks meant for the 3D world (camera, click-to-move):
+-- the frames under the cursor, and every visible mouse-enabled frame that
+-- covers a large part of the screen. "fix" turns the mouse off on those
+-- large frames (unprotected ones only), so play goes on without /reload.
+local function MouseLabel(f)
+    local name = f.GetName and f:GetName()
+    if name then return name end
+    local p, depth = f, 0
+    while p and depth < 8 do
+        p = p.GetParent and p:GetParent()
+        depth = depth + 1
+        local n = p and p.GetName and p:GetName()
+        if n then return ("%s(anonyme, %d niveau(x) sous)|r %s"):format(DIM, depth, n) end
+    end
+    return DIM .. tostring(f) .. "|r"
+end
+
+-- Frames of the newer clients may answer with secret values (nameplates,
+-- unit frames in combat...): such a value is never tested, it counts as
+-- "unknown" and the frame is skipped.
+local function Known(v)
+    if v == nil or (issecretvalue and issecretvalue(v)) then return nil end
+    return v
+end
+
+local function Ask(f, method)
+    local fn = f[method]
+    if not fn then return nil end
+    local ok, v = pcall(fn, f)
+    if not ok then return nil end
+    return Known(v)
+end
+
+local function MouseOn(f)
+    if f.IsMouseClickEnabled then return Ask(f, "IsMouseClickEnabled") == true end
+    return Ask(f, "IsMouseEnabled") == true
+end
+
+local function MouseDescribe(f)
+    local ok, text = pcall(function()
+        local alpha = Ask(f, "GetEffectiveAlpha") or Ask(f, "GetAlpha") or -1
+        return ("%s  %s/%d  %dx%d  alpha %.2f"):format(MouseLabel(f), tostring(Ask(f, "GetFrameStrata") or "?"),
+            Ask(f, "GetFrameLevel") or 0, Ask(f, "GetWidth") or 0, Ask(f, "GetHeight") or 0, alpha)
+    end)
+    return ok and text or (DIM .. tostring(f) .. "|r")
+end
+
+-- One frame: covers at least 30 % of the screen, visible, mouse on.
+local function MouseBig(f, screen)
+    if f.IsForbidden and Ask(f, "IsForbidden") ~= false then return false end
+    if f == UIParent or f == WorldFrame then return false end
+    if Ask(f, "IsVisible") ~= true or not MouseOn(f) then return false end
+    local s, w, h = Ask(f, "GetEffectiveScale"), Ask(f, "GetWidth"), Ask(f, "GetHeight")
+    if not (s and w and h) then return false end
+    return (w * s) * (h * s) / screen >= 0.3
+end
+
+local function MouseBigFrames()
+    local list = {}
+    local us = UIParent:GetEffectiveScale()
+    local screen = (UIParent:GetWidth() * us) * (UIParent:GetHeight() * us)
+    if screen <= 0 then return list end
+    local f = EnumerateFrames()
+    while f do
+        local ok, big = pcall(MouseBig, f, screen)
+        if ok and big then list[#list + 1] = f end
+        f = EnumerateFrames(f)
+    end
+    return list
+end
+
+Slash.Add({ words = { "souris", "mouse" }, family = "debug", args = "[fix]",
+    desc = T("ce qui bloque les clics sur le monde (fix : les débloque)", "what blocks clicks on the world (fix: unblocks)"),
+    run = function(rest)
+        local foci = GetMouseFoci and GetMouseFoci() or { GetMouseFocus and GetMouseFocus() }
+        TMF.Print(T("Sous le curseur :", "Under the cursor:"))
+        local any = false
+        for _, f in ipairs(foci) do
+            if f and not (f.IsForbidden and Ask(f, "IsForbidden") ~= false) then
+                any = true
+                print("  " .. (f == WorldFrame and "|cff00ff00WorldFrame (OK)|r" or MouseDescribe(f)))
+            end
+        end
+        if not any then print("  " .. DIM .. T("rien (le monde)", "nothing (the world)") .. "|r") end
+
+        local big = MouseBigFrames()
+        TMF.Print(T("Cadres visibles qui captent la souris sur 30 %% de l'écran ou plus : %d",
+            "Visible mouse-enabled frames covering 30%% of the screen or more: %d"), #big)
+        for _, f in ipairs(big) do print("  " .. MouseDescribe(f)) end
+
+        if rest == "fix" then
+            local n = 0
+            for _, f in ipairs(big) do
+                local protected = f.IsProtected and Ask(f, "IsProtected") ~= false
+                if not (protected and TMF.InCombat()) and pcall(f.EnableMouse, f, false) then
+                    n = n + 1
+                end
+            end
+            TMF.Print(T("Souris coupée sur %d cadre(s).", "Mouse turned off on %d frame(s)."), n)
+        elseif #big > 0 then
+            TMF.Print(T("/tmf souris fix pour les débloquer.", "/tmf mouse fix to unblock them."))
+        end
+    end })
 Slash.Add({ words = { "editdebug" }, family = "debug", desc = T("éléments du mode édition", "edit mode elements"),
     run = function()
         local EM = TMF.EditMode
