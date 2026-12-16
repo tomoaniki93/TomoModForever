@@ -371,7 +371,38 @@ function IP.ApplyStyle()
     clockBar:ClearAllPoints()
     subZoneText:ClearAllPoints()
     coordsText:ClearAllPoints()
-    if forever then
+    local MM = TomoMod_Minimap
+    if forever and FC.IsCodex() then
+        -- [2.1.1] Codex look: one window. The zone is its title bar (on
+        -- top of the map, full width), the clock its footer (under it),
+        -- and the frame goes round all three.
+        local C = FC.C
+        zoneBar:SetBackdrop(nil)
+        clockBar:SetBackdrop(nil)
+        zoneBar:SetHeight(26)
+        zoneBar:SetPoint("BOTTOMLEFT", minimap, "TOPLEFT", 0, 0)
+        zoneBar:SetPoint("BOTTOMRIGHT", minimap, "TOPRIGHT", 0, 0)
+        clockBar:SetHeight(28)
+        clockBar:SetPoint("TOPLEFT", minimap, "BOTTOMLEFT", 0, 0)
+        clockBar:SetPoint("TOPRIGHT", minimap, "BOTTOMRIGHT", 0, 0)
+        -- The footer's line goes on its top edge, against the map.
+        if clockPlate.under and not clockPlate.underTop then
+            clockPlate.underTop = true
+            clockPlate.under:ClearAllPoints()
+            clockPlate.under:SetPoint("TOPLEFT"); clockPlate.under:SetPoint("TOPRIGHT")
+        end
+        zoneText:SetTextColor(C.title[1], C.title[2], C.title[3], 1)
+        clockText:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+        clockLabel:SetTextColor(C.antique[1], C.antique[2], C.antique[3], 1)
+        coordsText:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+        subZoneText:SetPoint("TOPLEFT", minimap, "TOPLEFT", 8, -6)
+        coordsText:SetPoint("BOTTOM", minimap, "BOTTOM", 0, 6)
+        zoneBar:SetFrameLevel(minimap:GetFrameLevel() + 8)
+        clockBar:SetFrameLevel(minimap:GetFrameLevel() + 8)
+        if MM and MM.FitChrome then
+            if zoneBar:IsShown() then MM.FitChrome(zoneBar, clockBar) else MM.FitChrome(nil, nil) end
+        end
+    elseif forever then
         local C = FC.C
         zoneBar:SetBackdrop(nil)
         clockBar:SetBackdrop(nil)
@@ -508,6 +539,9 @@ function IP.Hide()
     if coordsText then coordsText:Hide() end
     if durabilityText then durabilityText:Hide() end
     if clockBar then clockBar:Hide() end
+    -- [2.1.1] The codex frame goes back round the map alone.
+    local MM = TomoMod_Minimap
+    if MM and MM.FitChrome then MM.FitChrome(nil, nil) end
 end
 
 function IP.Show()
@@ -516,6 +550,7 @@ function IP.Show()
     if coordsText then coordsText:Show() end
     if durabilityText then durabilityText:Show() end
     if clockBar then clockBar:Show() end
+    if Forever() then IP.ApplyStyle() end
 end
 
 -- =====================================

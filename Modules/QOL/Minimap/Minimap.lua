@@ -139,6 +139,17 @@ local function FrameAlpha()
     return math.max(0, math.min(1, v))
 end
 
+-- [2.1.1] Codex look: the frame wraps the zone bar, the map and the clock
+-- bar as one window (InfoPanel.lua calls it); nil, nil: the map alone.
+function TomoMod_Minimap.FitChrome(top, bottom)
+    if not minimapChrome then return end
+    minimapChrome:ClearAllPoints()
+    minimapChrome:SetPoint("TOPLEFT", top or Minimap, "TOPLEFT", -1, 1)
+    minimapChrome:SetPoint("BOTTOMRIGHT", bottom or Minimap, "BOTTOMRIGHT", 1, -1)
+    -- Over the bars (level +8), so the corners are not hidden under them.
+    minimapChrome:SetFrameLevel(Minimap:GetFrameLevel() + (top and 10 or 2))
+end
+
 function TomoMod_Minimap.ApplyFrameAlpha()
     local fa = FrameAlpha()
     if minimapChrome then minimapChrome:SetAlpha(fa) end

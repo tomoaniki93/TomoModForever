@@ -613,10 +613,27 @@ local function CreateWindow()
     end)
     world:HookScript("OnLeave", function() GameTooltip:Hide() end)
     local rule = win:CreateTexture(nil, "ARTWORK")
-    rule:SetTexture(FC and (FC.TEX .. "divider") or WHITE)
-    rule:SetHeight(FC and 10 or 1)
-    rule:SetPoint("TOPLEFT", 12, -BAR_H)
-    rule:SetPoint("TOPRIGHT", -12, -BAR_H)
+    if FC and FC.IsCodex() then
+        -- [2.1.1] Codex look: its title bar (light from above) and gold rule.
+        local K = FC.K
+        local barBg = win:CreateTexture(nil, "BACKGROUND", nil, -6)
+        barBg:SetPoint("TOPLEFT", 1, -1); barBg:SetPoint("TOPRIGHT", -1, -1); barBg:SetHeight(BAR_H - 1)
+        barBg:SetColorTexture(K.bar[1], K.bar[2], K.bar[3], 1)
+        local sheen = win:CreateTexture(nil, "BACKGROUND", nil, -5)
+        sheen:SetAllPoints(barBg)
+        sheen:SetTexture(FC.CODEX .. "fade_v")
+        sheen:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 0.16)
+        rule:SetTexture(FC.CODEX .. "fade_c")
+        rule:SetVertexColor(YELLOW[1], YELLOW[2], YELLOW[3], 0.95)
+        rule:SetHeight(1)
+        rule:SetPoint("TOPLEFT", 1, -BAR_H)
+        rule:SetPoint("TOPRIGHT", -1, -BAR_H)
+    else
+        rule:SetTexture(FC and (FC.TEX .. "divider") or WHITE)
+        rule:SetHeight(FC and 10 or 1)
+        rule:SetPoint("TOPLEFT", 12, -BAR_H)
+        rule:SetPoint("TOPRIGHT", -12, -BAR_H)
+    end
 
     -- Instance list (mouse wheel scrolls).
     local list = CreateFrame("Frame", nil, win)

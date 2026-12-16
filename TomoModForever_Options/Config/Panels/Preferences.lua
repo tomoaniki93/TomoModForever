@@ -36,6 +36,18 @@ K.RegisterPage({
             }, nil, T("Sceaux qui s'allument, braises, cartes qui apparaissent.", "Seals lighting up, embers, cards fading in."))
             c:Done()
 
+            -- [2.1.1] Look of the windows drawn by ForeverChrome.
+            c = page:Card(T("Habillage des fenêtres", "Window look"))
+            c:Seg(T("Chat, minimap, compteur de dégâts, carte des donjons", "Chat, minimap, damage meter, dungeon map"), "chrome.style", {
+                { text = T("Codex", "Codex"),          value = "codex" },
+                { text = T("Cuir Forever", "Forever leather"), value = "forever" },
+            }, function()
+                if StaticPopup_Show then StaticPopup_Show("TOMOMOD_MODULE_RELOAD") end
+            end, 2)
+            c:Info(T("Codex : panneau sombre, filet fin et coins dorés, comme le codex et son butin. Cuir Forever : cuir, moulures bronze et filigranes. La couleur des motifs (Forever, or, noir, classe) reste au choix dans chaque élément. Demande un rechargement.",
+                     "Codex: dark panel, thin line and gold corners, like the codex and its loot window. Forever leather: leather, bronze moulding and filigree. The pattern colour (Forever, gold, black, class) stays a choice in each element. Needs a reload."))
+            c:Done()
+
             c = page:Card(T("Grimoire", "Grimoire"))
             c:Seg(T("Côté de l'écran", "Screen side"), {
                 get = function() return K.GuiDB().side == "left" and "left" or "right" end,

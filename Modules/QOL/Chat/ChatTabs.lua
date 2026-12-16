@@ -67,7 +67,8 @@ local function ForeverButtonBackdrop(b, alpha)
     local FC = TomoMod_ForeverChrome
     if not FC then return false end
     FC.Backdrop(b, alpha or 0.88, true, "chat")
-    b:SetBackdropColor(0.82, 0.82, 0.82, alpha or 0.88)
+    local r, g, bl = FC.Shade(0.82)
+    b:SetBackdropColor(r, g, bl, alpha or 0.88)
     if b.fcLine then b.fcLine.alpha = 0.55 end
     local c = FC.GroupLine("chat")
     b:SetBackdropBorderColor(c[1], c[2], c[3], 0.55)
@@ -78,11 +79,13 @@ local function ForeverHover(b, on)
     if not b.fcBackdrop then return false end
     local FC = TomoMod_ForeverChrome
     if on then
-        b:SetBackdropColor(1, 1, 1, 0.96)
+        local r, g, bl = FC.Shade("hover")
+        b:SetBackdropColor(r, g, bl, 0.96)
         local c = FC.GroupLine("chat")
         b:SetBackdropBorderColor(math.min(1, c[1] * 1.3), math.min(1, c[2] * 1.3), math.min(1, c[3] * 1.3), 1)
     else
-        b:SetBackdropColor(0.82, 0.82, 0.82, 0.88)
+        local r, g, bl = FC.Shade(0.82)
+        b:SetBackdropColor(r, g, bl, 0.88)
         local c = FC.GroupLine("chat")
         b:SetBackdropBorderColor(c[1], c[2], c[3], 0.55)
     end

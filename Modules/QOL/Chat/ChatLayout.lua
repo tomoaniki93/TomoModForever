@@ -114,7 +114,7 @@ function Layout:Initialize()
             strata = "MEDIUM", level = 99, glintDelay = 12,
         })
         FC.Track(divider, "divider", "chat", 0.9)
-        divider:SetHeight(10)
+        divider:SetHeight(FC.DividerHeight(10))
         self.fcDivider = true
         -- The divider sits over the message surface, under the chrome.
         local dividerHost = CreateFrame("Frame", nil, panel)
@@ -293,12 +293,15 @@ function Layout:ApplySettings(enabled)
         -- Forever: leather textures, tinted white; the moulding is the border.
         self.panel:SetBackdropColor(0, 0, 0, 0)
         self.panel:SetBackdropBorderColor(0, 0, 0, 0)
-        if self.chrome.fill then self.chrome.fill:SetVertexColor(1, 1, 1, frameAlpha) end
-        self.messageHost:SetBackdropColor(1, 1, 1, messageAlpha)
-        self.tabsHost:SetBackdropColor(0.85, 0.85, 0.85, frameAlpha)
-        self.sidebarHost:SetBackdropColor(0.85, 0.85, 0.85, math.min(0.96, frameAlpha + 0.08))
+        local FC = TomoMod_ForeverChrome
+        local r1, g1, b1 = FC.Shade(1)
+        local r2, g2, b2 = FC.Shade(0.85)
+        if self.chrome.fill then FC.Fill(self.chrome.fill, frameAlpha) end
+        self.messageHost:SetBackdropColor(r1, g1, b1, messageAlpha)
+        self.tabsHost:SetBackdropColor(r2, g2, b2, frameAlpha)
+        self.sidebarHost:SetBackdropColor(r2, g2, b2, math.min(0.96, frameAlpha + 0.08))
         self.sidebarHost:SetBackdropBorderColor(0, 0, 0, 0)
-        self.inputHost:SetBackdropColor(0.85, 0.85, 0.85, math.min(0.96, frameAlpha + 0.08))
+        self.inputHost:SetBackdropColor(r2, g2, b2, math.min(0.96, frameAlpha + 0.08))
         -- [1.4.0] Colour of the patterns: Forever, gold, black or class.
         TomoMod_ForeverChrome.SetGroupTint("chat", Chat.GetDB().chromeColor or "forever")
     else

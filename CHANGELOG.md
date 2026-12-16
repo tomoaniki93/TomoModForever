@@ -93,9 +93,34 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
   - The empty branches of the Animation look (`_animHidden`, gone with AnimHUD) and of the quest tracker scroll test are folded into the conditions next to them.
   - `"211/_"` ignored: `_` stays the placeholder for skipped return values.
 
+#### Window look: Codex or Forever leather
+
+- **New** - Tools > Preferences > *Window look* (`chrome.style`, after a reload): the chat, the minimap, the damage meter and the dungeon map are drawn in one of two looks by `Core/ForeverChrome.lua`.
+  - **Codex** (default): the look of the codex and its loot window. Plain dark panel, a 1 px line, gold square corners and a soft shadow (nine slices of `Codex/shadow`); title plates become the codex title bar (light from above, a line under it); button sockets become dark squares with a thin line; dividers become a 1 px gold rule.
+  - **Forever leather**: the 1.3.9 look, unchanged (leather, bronze moulding, filigree, crest, glint).
+- **New** - Codex look on the minimap: one window. The zone bar is its title bar (on top of the map, full width), the clock bar its footer (under it, its line against the map), and the frame goes round all three (`TomoMod_Minimap.FitChrome(top, bottom)`, called by `InfoPanel.ApplyStyle`; back round the map alone when the info panel is hidden). The shadow is anchored on the frame, so it follows it.
+- **Changed** - The colour of the patterns of each element (Forever, gold, black, class) works in both looks: in the Codex look it colours the line and the corners.
+- **Changed** - New helpers `FC.Look()`, `FC.IsCodex()`, `FC.Shade(v)` and `FC.DividerHeight(h)`, and the codex palette `FC.K`. The chat (`ChatLayout`, `ChatTabs`), the damage meter and the dungeon map ask them instead of hard-coded leather tints, so `FC.Fill` and `FC.Backdrop` paint the right surface in each look.
+- **Note** - The default is the Codex look: a profile from an earlier version switches to it after the update. *Forever leather* in Preferences brings the leather back.
+
+#### Dungeon map inside an instance
+
+- **New** - Inside a dungeon or raid that has a map, the dungeon map window shows that instance only: the list of the other instances and its heading are hidden and the map takes their room. Outside, the full list is back (to plan the next run).
+- **New** - Inside, the floor follows the player (`Here()`) until a floor is picked by hand (floor button or passage pin). Entering or leaving an instance with the window open switches between the two layouts by itself (`PLAYER_ENTERING_WORLD`, `ZONE_CHANGED*`).
+- **Note** - No player arrow: on Forever the game gives an addon nothing inside an instance (no map, no position, no facing) and its own `UnitPositionFrame` draws nothing either. `/codex carte debug` (`/codex map debug`) prints what the client answers (instance, best map, `UnitPosition`, `GetPlayerMapPosition`, facing, `UnitPositionFrame` methods), for the day the position can be worked out another way.
+
+#### Chat sidebar on hover
+
+- **New** - Chat settings (the Chat element's sheet, `Panels/Skins.lua`): *Only when hovering the chat* (`chat.sidebar.fadeOut`, off by default). The sidebar fades out 1.5 s after the mouse leaves the chat, and comes back as soon as the mouse is over any part of it (messages, tabs, input line, the sidebar, a few pixels around), while you type, or while one of its menus (status, settings) is open. With animations off it shows and hides at once. Faded, its buttons still sit in their place.
+
+#### Diagnostics: what blocks the mouse
+
+- **New** - `/tmf souris` (`/tmf mouse`): prints the frames under the cursor (`WorldFrame (OK)` when the clicks reach the world) and every visible, mouse-enabled frame covering 30% of the screen or more, with its name (or its named parent), strata, level, size and alpha. `/tmf souris fix` turns the mouse off on those frames (protected ones are left alone in combat), to get the camera and click-to-move back without a reload. Made to track down a report of clicks on the world being lost after a boss loot in an instance.
+- **Fixed** - The first version of the command stopped on *attempt to perform boolean test on a secret boolean value*: some frames (nameplates, unit frames) answer with secret values on this client. Every question asked to a frame now goes through `pcall` and `issecretvalue`; a frame whose answer is secret is skipped.
+
 #### Version
 
-- **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`, twelve lines: `wn_210_reload` for the secure reload, `wn_210_bestiary` for the bestiary in instances and the dungeon feats removed, `wn_210_firstlogin` for the cinematics and the Campfire at a new character's first login, `wn_210_fixes` for the other fixes above) in six languages (`Locales\Locale_210.lua`).
+- **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`, fifteen lines: `wn_210_reload` for the secure reload, `wn_210_bestiary` for the bestiary in instances and the dungeon feats removed, `wn_210_firstlogin` for the cinematics and the Campfire at a new character's first login, `wn_210_fixes` for the other fixes above, `wn_210_look` for the window look, `wn_210_map` for the dungeon map inside an instance, `wn_210_chatfade` for the chat sidebar on hover) in six languages (`Locales\Locale_210.lua`).
 
 ## ####################################
 

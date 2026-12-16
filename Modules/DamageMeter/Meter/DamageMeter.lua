@@ -273,7 +273,7 @@ function ns.CreateMeterWindow(cfg)
         })
         fcDivider = window:CreateTexture(nil, "OVERLAY", nil, 2)
         FC.Track(fcDivider, "divider", "meter")
-        fcDivider:SetHeight(8)
+        fcDivider:SetHeight(FC.DividerHeight(8))
         fcDivider:SetPoint("LEFT", headerSep2, "LEFT", 4, 0)
         fcDivider:SetPoint("RIGHT", headerSep2, "RIGHT", -4, 0)
     end
@@ -1353,7 +1353,7 @@ function ns.CreateMeterWindow(cfg)
         end,
         SetBGAlpha = function(alpha)
             if ns.FOREVER_SKIN and chrome then
-                windowBG:SetVertexColor(1, 1, 1, alpha)
+                FC.Fill(windowBG, alpha)
             else
                 windowBG:SetVertexColor(ns.BG[1], ns.BG[2], ns.BG[3], alpha)
             end

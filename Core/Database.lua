@@ -813,6 +813,12 @@ TomoMod_Defaults = {
         level = "full",
     },
 
+    -- [2.1.1] Look of the chat, minimap, damage meter and dungeon map
+    -- windows (Core/ForeverChrome.lua): "codex" | "forever" (leather).
+    chrome = {
+        style = "codex",
+    },
+
     -- [1.3.6] Notifications (Toasts.lua): small bronze banners stacked at
     -- the top of the screen. Each kind can be switched off.
     toasts = {
