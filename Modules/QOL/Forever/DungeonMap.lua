@@ -155,6 +155,7 @@ local win
 local current, floor          -- map key, uiMapID
 local zoom, panX, panY = 1, 0, 0
 local listOffset = 0
+local follow = false          -- [2.1.1] the floor follows the player (until one is picked)
 local rows, pins, floorButtons = {}, {}, {}
 
 local function FS(parent, font, size, color, justify)
@@ -309,7 +310,7 @@ local function Pin(i)
     p:SetScript("OnEnter", PinTooltip)
     p:SetScript("OnLeave", function() GameTooltip:Hide() end)
     p:SetScript("OnClick", function(self)
-        if self.kind == "l" and self.to then DM.SetFloor(self.to) end
+        if self.kind == "l" and self.to then follow = false; DM.SetFloor(self.to) end
     end)
     pins[i] = p
     return p
@@ -362,6 +363,60 @@ local function ShowPins()
             end
             p:Show()
         end
+    end
+end
+
+-- ---------------------------------------------------------------------
+-- [2.1.1] The player's position, for later. On Forever the game gives an
+-- addon nothing inside an instance (no map, no position, no facing; its
+-- own UnitPositionFrame draws no arrow either): /codex carte debug shows
+-- what it answers, for the day TMF works the position out another way.
+-- ---------------------------------------------------------------------
+-- A floor drawn on the game's own map (0..1 space of its uiMapID).
+local function GameFloor(f)
+    local fl = f and Data().floors[f]
+    return fl ~= nil and fl.t ~= nil and not fl.img and not FULL_ART[f] and f < 1000000
+end
+
+-- [2.1.1b] /codex carte debug: what the game answers about the player's
+-- position here, to know which way can draw the arrow.
+function DM.Debug()
+    local P = "|cffffd100TMF carte|r "
+    local function S(v)
+        if type(issecretvalue) == "function" and issecretvalue(v) then return "<secret>" end
+        return tostring(v)
+    end
+    local okI, inInst, kind = pcall(IsInInstance)
+    print(P .. "IsInInstance: " .. S(okI and inInst) .. " (" .. S(kind) .. ")")
+    local okB, best = pcall(C_Map.GetBestMapForUnit, "player")
+    print(P .. "GetBestMapForUnit: " .. S(okB and best or "erreur"))
+    local here, hf = Here()
+    print(P .. "Here: " .. S(here) .. " / étage " .. S(hf) .. "  -  affiché: " .. S(current) .. " / " .. S(floor)
+        .. "  -  carte du jeu: " .. S(floor and GameFloor(floor)))
+    local okU, ux, uy, _, uc = pcall(UnitPosition, "player")
+    print(P .. "UnitPosition: " .. (okU and (S(ux) .. ", " .. S(uy) .. " (" .. S(uc) .. ")") or "erreur"))
+    for _, m in ipairs({ floor, best }) do
+        if m then
+            local okP, pos = pcall(C_Map.GetPlayerMapPosition, m, "player")
+            local x, y
+            if okP and type(pos) == "table" then
+                if pos.GetXY then x, y = pos:GetXY() else x, y = pos.x, pos.y end
+            end
+            print(P .. "GetPlayerMapPosition(" .. m .. "): " .. (okP and (type(pos) == "table" and (S(x) .. ", " .. S(y)) or S(pos)) or "erreur"))
+        end
+    end
+    local okF, facing = pcall(GetPlayerFacing)
+    print(P .. "GetPlayerFacing: " .. S(okF and facing))
+    local okC, f = pcall(CreateFrame, "UnitPositionFrame")
+    print(P .. "UnitPositionFrame: " .. (okC and f and "créé" or ("refusé : " .. S(f))))
+    if okC and f then
+        local list = {}
+        for _, m in ipairs({ "SetUiMapID", "SetPinTexture", "SetPinSize", "SetShouldShowUnits", "UpdatePlayerPins",
+                              "SetAlphaLimits", "AddUnit", "FinalizeUnits", "StartPlayerPing" }) do
+            list[#list + 1] = m .. (type(f[m]) == "function" and "+" or "-")
+        end
+        print(P .. "  " .. table.concat(list, " "))
+        f:Hide()
     end
 end
 
@@ -419,7 +474,7 @@ local function LayoutFloors()
     for i, f in ipairs(inst.floors) do
         local b = floorButtons[i]
         if not b then
-            b = Button(win.floorBar, 100, FLOOR_H - 4, "", function(self) DM.SetFloor(self.floor) end)
+            b = Button(win.floorBar, 100, FLOOR_H - 4, "", function(self) follow = false; DM.SetFloor(self.floor) end)
             floorButtons[i] = b
         end
         b.floor = f
@@ -533,6 +588,7 @@ local function CreateWindow()
     win.sub = FS(bar, FONT, 11, DIM, "LEFT")
     win.sub:SetPoint("LEFT", win.title, "RIGHT", 12, -1)
     local heading = FS(bar, FONT_BOLD, 13, GOLD, "LEFT")
+    win.heading = heading
     heading:SetPoint("LEFT", 6, 0)
     heading:SetText(T("Cartes des donjons", "Dungeon maps"))
     local close = CreateFrame("Button", nil, bar)
@@ -644,6 +700,24 @@ local function CreateWindow()
     return win
 end
 
+-- [2.1.1] Inside a dungeon or raid that has a map here, the window shows
+-- that one only: no list of the others, the map takes its room. The list
+-- is for the outside world (planning the next run).
+local function ApplyMode(inside)
+    win.inside = inside
+    local left = inside and 14 or LIST_W
+    win.list:SetShown(not inside)
+    win.heading:SetShown(not inside)
+    win.title:ClearAllPoints()
+    win.title:SetPoint("LEFT", inside and 6 or LIST_W, 0)
+    win.floorBar:ClearAllPoints()
+    win.floorBar:SetPoint("TOPLEFT", left, -(BAR_H + 10))
+    win.floorBar:SetPoint("TOPRIGHT", -14, -(BAR_H + 10))
+    win.view:ClearAllPoints()
+    win.view:SetPoint("TOPLEFT", left, -(BAR_H + 12 + FLOOR_H))
+    win.view:SetPoint("BOTTOMRIGHT", -14, FOOT_H + 10)
+end
+
 -- ---------------------------------------------------------------------
 -- API
 -- ---------------------------------------------------------------------
@@ -682,6 +756,12 @@ function DM.Show(key, onFloor)
     key = Resolve(key)
     if not (d and key) then return end
     CreateWindow()
+    -- [2.1.1] In a mapped instance, only its own map.
+    local here, hereFloor = Here()
+    if here and key ~= here then key, onFloor = here, hereFloor end
+    if here and not onFloor then onFloor = hereFloor end
+    follow = here ~= nil and onFloor ~= nil and onFloor == hereFloor
+    ApplyMode(here ~= nil)
     current = key
     local inst = d.instances[key]
     win.title:SetText(N(inst.n))
@@ -855,4 +935,25 @@ ev:RegisterEvent("ADDON_LOADED")
 ev:SetScript("OnEvent", function(self, event, name)
     if event == "PLAYER_LOGIN" or name == "Blizzard_WorldMap" then HookWorldMap() end
     if hooked then self:UnregisterAllEvents() end
+end)
+
+-- [2.1.1] Entering or leaving an instance with the window open: it
+-- switches to the instance alone, or back to the full list. Inside, the
+-- floor follows the player until another one is picked by hand.
+local zone = CreateFrame("Frame")
+zone:RegisterEvent("PLAYER_ENTERING_WORLD")
+zone:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+zone:RegisterEvent("ZONE_CHANGED_INDOORS")
+zone:RegisterEvent("ZONE_CHANGED")
+zone:SetScript("OnEvent", function(_, event)
+    if not (win and win:IsShown()) then return end
+    C_Timer.After(0.2, function()
+        if not (win and win:IsShown()) then return end
+        local here, f = Here()
+        if (here ~= nil) ~= (win.inside == true) or (here and here ~= current) then
+            DM.Open()
+        elseif here and follow and f and f ~= floor and event ~= "PLAYER_ENTERING_WORLD" then
+            DM.SetFloor(f)
+        end
+    end)
 end)

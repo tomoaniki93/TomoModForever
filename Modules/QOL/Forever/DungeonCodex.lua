@@ -3560,7 +3560,8 @@ local function Slash(msg)
         if win and win:IsShown() then ShowDetail(selected) end
     elseif cmd == "carte" or cmd == "map" then
         local M = TomoMod_DungeonMap
-        if M then M.Open(arg ~= "" and arg or nil) end
+        if M and arg == "debug" and M.Debug then M.Debug()
+        elseif M then M.Open(arg ~= "" and arg or nil) end
     elseif cmd == "compare" then
         DC.Compare()
     elseif cmd == "hautsfaits" or cmd == "feats" or cmd == "hf" then
