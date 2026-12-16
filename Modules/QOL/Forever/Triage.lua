@@ -427,6 +427,7 @@ end
 -- ---------------------------------------------------------------------
 local GOLD = { 1, 0.82, 0 }
 local GREY = { 0.72, 0.72, 0.72 }
+local DISCARD = { 1.00, 0.40, 0.28 }   -- same coral as the bag slot edge
 
 local function QuestMarksOn()
     local bags = TomoModForeverDB and TomoModForeverDB.bagsV4
@@ -450,7 +451,7 @@ local function AddBagLine(tip, bag, slot)
     if not (db and db.enabled and db.tooltip) then return end
     local rank, e = TR.RankOf(bag, slot)
     if rank then
-        tip:AddLine(string.format(T("À jeter n°%d  -  %s", "To throw away #%d  -  %s"), rank, Coins(e.value)), GOLD[1], GOLD[2], GOLD[3])
+        tip:AddLine(string.format(T("À jeter n°%d  -  %s", "To throw away #%d  -  %s"), rank, Coins(e.value)), DISCARD[1], DISCARD[2], DISCARD[3])
         tip:Show()
     end
 end

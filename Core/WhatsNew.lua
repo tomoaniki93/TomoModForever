@@ -67,6 +67,7 @@ CHANGELOG = {
             L["wn_210_look"],
             L["wn_210_map"],
             L["wn_210_chatfade"],
+            L["wn_210_bags"],
             L["wn_210_sell"],
             L["wn_210_spells"],
             L["wn_210_meter"],

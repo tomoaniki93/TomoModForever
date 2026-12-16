@@ -39,6 +39,9 @@ local SLOT_BASE   = { 0.102, 0.108, 0.116 }
 local SLOT_EMPTY  = { 0.088, 0.094, 0.102 }
 local SLOT_ALPHA  = 0.97
 local EMPTY_ALPHA = 0.90
+-- Throw-away candidates (Triage.lua): coral, so they never read as the gold
+-- quest border.
+local TRIAGE_COLOR = { 1.00, 0.40, 0.28 }
 
 -- How far the slot fill travels from SLOT_BASE towards the quality colour.
 -- Below ~0.12 the common/poor greys stop being separable from an empty slot;
@@ -251,7 +254,7 @@ function Slots:CreatePhysicalSlot(bagID, slotID)
     local triage = button:CreateFontString(nil, "OVERLAY", nil, 3)
     triage:SetFont(FONT_BOLD, 9, "OUTLINE")
     triage:SetPoint("CENTER", triagePlate, "CENTER", 0, 0)
-    triage:SetTextColor(1.00, 0.82, 0.00, 1)
+    triage:SetTextColor(TRIAGE_COLOR[1], TRIAGE_COLOR[2], TRIAGE_COLOR[3], 1)
     triage:Hide()
     wrapper.triage = triage
 
@@ -516,7 +519,8 @@ function Slots:Render(wrapper, item)
         if status then SetBorder(wrapper.border, 1.00, 0.82, 0.00, 0.90) end
     end
 
-    -- Throw-away rank: the N cheapest items, with a gold edge.
+    -- Throw-away rank: the N cheapest items, with a coral edge (gold stays
+    -- reserved for quest items, which looked identical before).
     if wrapper.triage then
         local tri = TomoMod_Triage
         local limit = tri and tri.BadgeLimit and tri.BadgeLimit() or 0
@@ -526,7 +530,7 @@ function Slots:Render(wrapper, item)
             wrapper.triage:Show()
             wrapper.triagePlate:SetWidth(rank >= 10 and 18 or 14)
             wrapper.triagePlate:Show()
-            SetBorder(wrapper.border, 1.00, 0.82, 0.00, 0.85)
+            SetBorder(wrapper.border, TRIAGE_COLOR[1], TRIAGE_COLOR[2], TRIAGE_COLOR[3], 0.90)
         else
             wrapper.triage:Hide()
             wrapper.triagePlate:Hide()

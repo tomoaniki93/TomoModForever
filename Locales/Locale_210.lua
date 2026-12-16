@@ -19,6 +19,7 @@ TomoMod_RegisterLocale("enUS", {
     ["wn_210_look"] = "New - Window look, in Tools then Preferences: the chat, the minimap, the damage meter and the dungeon map take the look of the codex by default (dark panel, thin line, gold corners, soft shadow); the minimap becomes one window, the zone as its title and the clock as its footer. Forever leather brings the leather and bronze moulding back. The colour of the patterns stays a choice in each element. Needs a reload.",
     ["wn_210_map"] = "New - Inside a dungeon or raid, the dungeon map shows that instance only and the map takes the whole window. The floor follows you until you pick one by hand. Outside, the full list of instances is back.",
     ["wn_210_chatfade"] = "New - Chat sidebar on hover (in the Chat settings, off by default): the sidebar fades out when the mouse leaves the chat and comes back as soon as you hover the chat, type, or open one of its menus.",
+    ["wn_210_bags"] = "Changed - Bags: when your bags are nearly full, the items worth throwing away (the cheapest ones, numbered) now have a coral edge and a coral rank, so they no longer look like quest items, which keep their gold border.",
 })
 
 TomoMod_RegisterLocale("frFR", {
@@ -37,6 +38,7 @@ TomoMod_RegisterLocale("frFR", {
     ["wn_210_look"] = "Nouveau - Habillage des fenêtres, dans Outils puis Préférences : le chat, la minimap, le compteur de dégâts et la carte des donjons prennent par défaut l'allure du codex (panneau sombre, filet fin, coins dorés, ombre douce) ; la minimap devient une seule fenêtre, la zone en titre et l'horloge en pied. Cuir Forever ramène le cuir et les moulures bronze. La couleur des motifs reste au choix dans chaque élément. Demande un rechargement.",
     ["wn_210_map"] = "Nouveau - En donjon ou en raid, la carte des donjons ne montre que l'instance où tu es et la carte prend toute la fenêtre. L'étage te suit jusqu'à ce que tu en choisisses un toi-même. Dehors, la liste complète des instances revient.",
     ["wn_210_chatfade"] = "Nouveau - Barre latérale du chat au survol (dans les réglages de Discussion, désactivé par défaut) : la barre s'estompe quand la souris quitte le chat et revient dès que tu survoles le chat, que tu écris ou que tu ouvres un de ses menus.",
+    ["wn_210_bags"] = "Changé - Sacs : quand tes sacs sont presque pleins, les objets à jeter (les moins chers, numérotés) ont maintenant un liseré et un rang couleur corail, pour ne plus se confondre avec les objets de quête, qui gardent leur bordure dorée.",
 })
 
 TomoMod_RegisterLocale("deDE", {
@@ -55,6 +57,7 @@ TomoMod_RegisterLocale("deDE", {
     ["wn_210_look"] = "Neu - Fensterstil, unter Werkzeuge und Einstellungen: Chat, Minimap, Schadensmesser und Dungeonkarte haben standardmäßig den Stil des Kodex (dunkles Feld, feine Linie, goldene Ecken, weicher Schatten); die Minimap wird ein einziges Fenster, die Zone als Titel und die Uhr als Fußleiste. Forever-Leder bringt Leder und Bronzeleisten zurück. Die Farbe der Muster bleibt in jedem Element wählbar. Erfordert ein Neuladen.",
     ["wn_210_map"] = "Neu - In einem Dungeon oder Schlachtzug zeigt die Dungeonkarte nur diese Instanz, die Karte nutzt das ganze Fenster. Die Ebene folgt dir, bis du selbst eine wählst. Draußen ist die volle Liste der Instanzen zurück.",
     ["wn_210_chatfade"] = "Neu - Chat-Seitenleiste bei Mauszeiger (in den Chat-Einstellungen, standardmäßig aus): die Leiste blendet aus, wenn die Maus den Chat verlässt, und kommt zurück, sobald du über den Chat fährst, schreibst oder eines ihrer Menüs öffnest.",
+    ["wn_210_bags"] = "Geändert - Taschen: wenn deine Taschen fast voll sind, haben die Gegenstände zum Wegwerfen (die billigsten, nummeriert) jetzt einen korallenroten Rand und Rang, damit sie nicht mehr wie Questgegenstände aussehen, die ihren goldenen Rand behalten.",
 })
 
 TomoMod_RegisterLocale("esES", {
@@ -73,6 +76,7 @@ TomoMod_RegisterLocale("esES", {
     ["wn_210_look"] = "Nuevo - Aspecto de las ventanas, en Herramientas y Preferencias: el chat, el minimapa, el medidor de daño y el mapa de mazmorras toman por defecto el aspecto del códice (panel oscuro, línea fina, esquinas doradas, sombra suave); el minimapa se vuelve una sola ventana, la zona como título y el reloj como pie. Cuero Forever recupera el cuero y las molduras de bronce. El color de los motivos sigue a elección en cada elemento. Requiere recargar.",
     ["wn_210_map"] = "Nuevo - Dentro de una mazmorra o banda, el mapa de mazmorras muestra solo esa instancia y el mapa ocupa toda la ventana. El piso te sigue hasta que eliges uno a mano. Fuera, vuelve la lista completa de instancias.",
     ["wn_210_chatfade"] = "Nuevo - Barra lateral del chat al pasar el ratón (en los ajustes del Chat, desactivado por defecto): la barra se desvanece cuando el ratón sale del chat y vuelve en cuanto pasas por el chat, escribes o abres uno de sus menús.",
+    ["wn_210_bags"] = "Cambiado - Bolsas: cuando tus bolsas están casi llenas, los objetos para tirar (los más baratos, numerados) tienen ahora un borde y un rango de color coral, para no confundirse con los objetos de misión, que conservan su borde dorado.",
 })
 
 TomoMod_RegisterLocale("itIT", {
@@ -91,6 +95,7 @@ TomoMod_RegisterLocale("itIT", {
     ["wn_210_look"] = "Nuovo - Aspetto delle finestre, in Strumenti e Preferenze: chat, minimappa, misuratore di danni e mappa dei dungeon prendono di base l'aspetto del codice (pannello scuro, linea sottile, angoli dorati, ombra morbida); la minimappa diventa una sola finestra, la zona come titolo e l'orologio come piè di pagina. Cuoio Forever riporta il cuoio e le modanature di bronzo. Il colore dei motivi resta a scelta in ogni elemento. Richiede un reload.",
     ["wn_210_map"] = "Nuovo - Dentro un dungeon o un raid, la mappa dei dungeon mostra solo quell'istanza e la mappa occupa tutta la finestra. Il piano ti segue finché non ne scegli uno a mano. Fuori, torna la lista completa delle istanze.",
     ["wn_210_chatfade"] = "Nuovo - Barra laterale della chat al passaggio del mouse (nelle impostazioni della Chat, disattivata di base): la barra svanisce quando il mouse lascia la chat e torna appena passi sulla chat, scrivi o apri uno dei suoi menu.",
+    ["wn_210_bags"] = "Cambiato - Borse: quando le borse sono quasi piene, gli oggetti da buttare (i più economici, numerati) hanno ora un bordo e un rango color corallo, per non confondersi più con gli oggetti delle missioni, che mantengono il bordo dorato.",
 })
 
 TomoMod_RegisterLocale("ptBR", {
@@ -109,4 +114,5 @@ TomoMod_RegisterLocale("ptBR", {
     ["wn_210_look"] = "Novo - Aparência das janelas, em Ferramentas e Preferências: o chat, o minimapa, o medidor de dano e o mapa de masmorras usam por padrão o visual do códice (painel escuro, linha fina, cantos dourados, sombra suave); o minimapa vira uma só janela, a zona como título e o relógio como rodapé. Couro Forever traz de volta o couro e as molduras de bronze. A cor dos padrões continua à escolha em cada elemento. Requer recarregar.",
     ["wn_210_map"] = "Novo - Dentro de uma masmorra ou raide, o mapa de masmorras mostra só essa instância e o mapa ocupa a janela inteira. O andar segue você até você escolher um manualmente. Fora, a lista completa de instâncias volta.",
     ["wn_210_chatfade"] = "Novo - Barra lateral do chat ao passar o mouse (nas configurações do Chat, desligada por padrão): a barra some quando o mouse sai do chat e volta assim que você passa sobre o chat, digita ou abre um de seus menus.",
+    ["wn_210_bags"] = "Alterado - Bolsas: quando suas bolsas estão quase cheias, os itens para jogar fora (os mais baratos, numerados) agora têm uma borda e uma posição cor de coral, para não se confundirem com os itens de missão, que mantêm a borda dourada.",
 })

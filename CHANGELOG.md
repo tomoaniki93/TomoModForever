@@ -113,6 +113,11 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 
 - **New** - Chat settings (the Chat element's sheet, `Panels/Skins.lua`): *Only when hovering the chat* (`chat.sidebar.fadeOut`, off by default). The sidebar fades out 1.5 s after the mouse leaves the chat, and comes back as soon as the mouse is over any part of it (messages, tabs, input line, the sidebar, a few pixels around), while you type, or while one of its menus (status, settings) is open. With animations off it shows and hides at once. Faded, its buttons still sit in their place.
 
+#### Bags: throw-away marks no longer look like quest items
+
+- **Changed** - When the bags are nearly full, the cheapest items worth throwing away (`TomoMod_Triage`, ranked) had the same gold edge and gold rank number as the quest border, so a quest item and a throw-away candidate looked alike. The throw-away edge and rank are now coral (`TRIAGE_COLOR`, `Modules/QOL/Bags/BagSlots.lua`); the gold stays for quest items and quest starters.
+- **Changed** - The *To throw away #N* line of the item tooltip uses the same coral (`Modules/QOL/Forever/Triage.lua`).
+
 #### Diagnostics: what blocks the mouse
 
 - **New** - `/tmf souris` (`/tmf mouse`): prints the frames under the cursor (`WorldFrame (OK)` when the clicks reach the world) and every visible, mouse-enabled frame covering 30% of the screen or more, with its name (or its named parent), strata, level, size and alpha. `/tmf souris fix` turns the mouse off on those frames (protected ones are left alone in combat), to get the camera and click-to-move back without a reload. Made to track down a report of clicks on the world being lost after a boss loot in an instance.
@@ -120,7 +125,7 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 
 #### Version
 
-- **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`, fifteen lines: `wn_210_reload` for the secure reload, `wn_210_bestiary` for the bestiary in instances and the dungeon feats removed, `wn_210_firstlogin` for the cinematics and the Campfire at a new character's first login, `wn_210_fixes` for the other fixes above, `wn_210_look` for the window look, `wn_210_map` for the dungeon map inside an instance, `wn_210_chatfade` for the chat sidebar on hover) in six languages (`Locales\Locale_210.lua`).
+- **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`, sixteen lines: `wn_210_reload` for the secure reload, `wn_210_bestiary` for the bestiary in instances and the dungeon feats removed, `wn_210_firstlogin` for the cinematics and the Campfire at a new character's first login, `wn_210_fixes` for the other fixes above, `wn_210_look` for the window look, `wn_210_map` for the dungeon map inside an instance, `wn_210_chatfade` for the chat sidebar on hover, `wn_210_bags` for the coral throw-away marks) in six languages (`Locales\Locale_210.lua`).
 
 ## ####################################
 
