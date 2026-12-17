@@ -1375,6 +1375,10 @@ function W.CreateInfoText(parent, text, yOffset)
     lbl:SetPoint("TOPRIGHT", 0, 0)
     lbl:SetJustifyH("LEFT")
     lbl:SetSpacing(2)
+    -- [2.1.1] Wrap, never cut: without these a long line ended in "..."
+    -- (the width is not always resolved when the page is built).
+    lbl:SetWordWrap(true)
+    if lbl.SetMaxLines then lbl:SetMaxLines(0) end
     SC(lbl, T.textDim)
     lbl:SetText(text)
 
@@ -1393,6 +1397,9 @@ function W.CreateInfoText(parent, text, yOffset)
         lines = math.max(lines, math.ceil(full * 1.18 / w))
     end
     frame:SetHeight(lines * 15 + 4)
+    -- The label gets the height of the lines counted above, so it lays its
+    -- text out on them instead of truncating to one.
+    lbl:SetHeight(lines * 15 + 2)
     return frame, yOffset - (lines * 15 + 10)
 end
 

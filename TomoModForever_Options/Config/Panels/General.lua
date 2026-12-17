@@ -480,35 +480,9 @@ function TomoMod_ConfigPanel_General(parent)
     y = W.FinalizeCard(fctCard, fty)
     else hidden = hidden + 1 end
 
-    -- ═══════════════════════════════════════════════
-    -- BLIZZARD COOLDOWN MANAGER — VISIBILITY
-    -- Moved here from the legacy Combat > Cooldowns panel.
-    -- ═══════════════════════════════════════════════
-    if Expert() then -- [1.4.0] advanced: expert mode only
-    local cdmCard, cdy = W.CreateCard(c, L["section_blizzard_cdm_visibility"], y)
-    local _, cdy = W.CreateInfoText(cdmCard.inner, L["info_blizzard_cdm_visibility"], cdy)
-
-    local Hd = TomoMod_CDMHolders
-    local function IsViewerHidden(key)
-        return Hd and Hd.IsViewerHidden and Hd.IsViewerHidden(key) or false
-    end
-    local function SetViewerHidden(key, value)
-        if Hd and Hd.SetViewerHidden then
-            Hd.SetViewerHidden(key, value)
-        end
-    end
-
-    local _, cdy = W.CreateCheckbox(cdmCard.inner, L["opt_hide_cdm_essential"],
-        IsViewerHidden("essential"), cdy, function(v) SetViewerHidden("essential", v) end)
-    local _, cdy = W.CreateCheckbox(cdmCard.inner, L["opt_hide_cdm_utility"],
-        IsViewerHidden("utility"), cdy, function(v) SetViewerHidden("utility", v) end)
-    local _, cdy = W.CreateCheckbox(cdmCard.inner, L["opt_hide_cdm_bufficon"],
-        IsViewerHidden("buffIcon"), cdy, function(v) SetViewerHidden("buffIcon", v) end)
-    local _, cdy = W.CreateCheckbox(cdmCard.inner, L["opt_hide_cdm_buffbar"],
-        IsViewerHidden("buffBar"), cdy, function(v) SetViewerHidden("buffBar", v) end)
-
-    y = W.FinalizeCard(cdmCard, cdy)
-    else hidden = hidden + 1 end
+    -- [2.1.1] The four "hide Blizzard's cooldown windows" boxes moved to the
+    -- Cooldown manager sheet (Panels/CooldownManager.lua): here, behind More
+    -- settings on the minimap sheet, they kept working out of sight.
 
     -- ═══════════════════════════════════════════════
     -- CURSOR RING

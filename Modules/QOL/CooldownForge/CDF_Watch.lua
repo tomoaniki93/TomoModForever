@@ -962,7 +962,14 @@ function CDF.ReleaseAuraProbe(icon)
 end
 
 -- Attaches a probe to an icon, or returns the one it already has.
+-- [2.1.1] Off on WoW: Forever. Measured with /tmf cdtest (build 71427):
+-- the probe's button is created but never drives our cooldown, not even
+-- out of combat, so each probe was a hidden container doing nothing.
+-- The readable sources below still serve buffs out of combat.
+CDF.PROBE_ENABLED = false
+
 function CDF.EnsureAuraProbe(icon, spellID)
+    if not CDF.PROBE_ENABLED then return nil end
     if not icon or not icon.cd then return nil end
     local existing = probes[icon]
     if existing and existing.spellID == spellID then return existing.probe end

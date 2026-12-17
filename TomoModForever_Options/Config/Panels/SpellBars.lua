@@ -194,7 +194,10 @@ K.RegisterPage({
                 c:Label(T("Créer depuis les listes de recharges de Blizzard :", "Create from Blizzard's cooldown lists:"))
                 c:Custom(function(parent, y)
                     local x = 16
-                    for _, key in ipairs({ "essential", "utility", "buff" }) do
+                    -- [2.1.1] No "Tracked buffs" import: on Forever a buff entry is
+                    -- blind in combat (the game hides auras from addons there).
+                    -- Tracked buffs stay with Blizzard's manager, which sees them.
+                    for _, key in ipairs({ "essential", "utility" }) do
                         local def = cdf.VIEWER_IMPORTS and cdf.VIEWER_IMPORTS[key]
                         if def then
                             local label = ({ essential = T("Essentiels", "Essential"),
@@ -244,8 +247,14 @@ K.RegisterPage({
                     K.Apply("cdf"); K.RefreshPage()
                     return true
                 end)
-            c:Info(T("Astuce : pour suivre un buff (pas une recharge), ajoute-le puis active « Mode buff » en mode expert.",
-                     "Tip: to track a buff (not a cooldown), add it then enable \"Buff mode\" in expert mode."))
+            -- [2.1.1] Buffs on Forever: the game hides them from addons in combat
+            -- (measured with /tmf cdtest), so a bar of its own can only follow
+            -- them out of combat. Blizzard's manager draws them itself.
+            c:Info(T("Buffs : en combat, le jeu cache les buffs aux addons. Pour suivre un buff en combat, ajoute-le aux buffs suivis du gestionnaire de recharges de Blizzard : TMF l'habille avec le reste. Ces barres-ci gèrent les recharges.",
+                     "Buffs: in combat the game hides buffs from addons. To follow a buff in combat, add it to the tracked buffs of Blizzard's cooldown manager: TMF skins it with the rest. These bars handle cooldowns."))
+            c:Button(T("Ouvrir le gestionnaire de recharges", "Open the cooldown manager"), function()
+                if TomoMod_Config and TomoMod_Config.OpenCategory then TomoMod_Config.OpenCategory("cdm") end
+            end, 240)
             c:Done()
 
             c = page:Card(T("Apparence", "Look"))
@@ -299,8 +308,8 @@ K.RegisterPage({
             c:Done()
 
             c = page:Card(T("Mode buff par sort", "Buff mode per spell"), { adv = true })
-            c:Info(T("Un sort en mode buff s'affiche seulement quand le buff est actif, avec sa durée.",
-                     "A spell in buff mode shows only while the buff is up, with its duration."))
+            c:Info(T("Un sort en mode buff s'affiche seulement quand le buff est actif, avec sa durée. Hors combat uniquement : en combat, le jeu cache les buffs aux addons (utilise plutôt les buffs suivis du gestionnaire de recharges).",
+                     "A spell in buff mode shows only while the buff is up, with its duration. Out of combat only: in combat the game hides buffs from addons (use the tracked buffs of the cooldown manager instead)."))
             for _, e in ipairs(bar.entries or {}) do
                 if e.kind == "spell" then
                     local name = EntryInfo(e)

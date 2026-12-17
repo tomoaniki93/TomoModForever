@@ -83,6 +83,7 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
   - Every TMF dialog that reloads (module reload, spec change, profile, CVars, lifecycle prompt) gets the same on its first button (`SR.HookPopup`).
   - Code paths without a click (`/tmf reset`, `/tmf uf reset`, profile import, backup restore, reset all) call `SR.Reload()`: at once outside Forever, a small dialog with a secure button on Forever, a message in combat.
   - The chat sidebar no longer writes into the chat box at all.
+- **Fixed** - The reload dialog stopped on *SecureReload.lua:46: Action[SetPoint] failed because[Cannot anchor protected frames to regions]* each time it showed (module switch asking for a reload): the secure overlay was anchored to the dialog's button with `SetAllPoints`, which the client now refuses for a protected frame. The overlay is placed in absolute coordinates on UIParent from the button's rect (scale converted), and follows it while shown (`OnUpdate`, out of combat only) since a dialog can still move after `OnShow` (layout, stacked dialogs). A rect that cannot be read yet, or is secret, is tried again on the next frame.
 
 #### Clean lint (CI)
 
@@ -123,9 +124,32 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 - **New** - `/tmf souris` (`/tmf mouse`): prints the frames under the cursor (`WorldFrame (OK)` when the clicks reach the world) and every visible, mouse-enabled frame covering 30% of the screen or more, with its name (or its named parent), strata, level, size and alpha. `/tmf souris fix` turns the mouse off on those frames (protected ones are left alone in combat), to get the camera and click-to-move back without a reload. Made to track down a report of clicks on the world being lost after a boss loot in an instance.
 - **Fixed** - The first version of the command stopped on *attempt to perform boolean test on a secret boolean value*: some frames (nameplates, unit frames) answer with secret values on this client. Every question asked to a frame now goes through `pcall` and `issecretvalue`; a frame whose answer is secret is skipped.
 
+#### Cooldown manager: hiding Blizzard's windows
+
+- **Changed** - The four boxes that hide Blizzard's cooldown windows (Essential, Utility, Buff icons, Buff bars, `TomoMod_CDMHolders.SetViewerHidden`) move from the Minimap sheet (`Panels/General.lua`) to the Cooldown manager sheet (`Panels/CooldownManager.lua`), in their own card right under the module's switch, always shown. On the Minimap sheet they sat behind *More settings*: out of sight but still applied, so a box ticked once made the whole manager invisible and the module looked like it did nothing.
+- **New** - `/tomocdm state` (`/tomocdm etat`): the whole chain, window by window. The TMF module (on, initialised), Blizzard's manager (`cooldownViewerEnabled` CVar, `Blizzard_CooldownViewer` loaded), the windows TMF hides; then for each of the four windows: shown, visible, alpha, size, parent, anchor, icons held and shown, the TMF holder it is bound to (shown, size, anchor) and its first shown icon (parent, anchor, effective alpha, size). Values the client keeps secret print as `<secret>`, never tested.
+
+#### Spell bars: what the client answers
+
+- **New** - `/tmf cdtest` (`Modules/QOL/CooldownForge/CDF_IO.lua`, debug family of `/tmf help`): asks the game the same questions as CooldownForge and prints the answers, never testing a secret value (printed as `<secret>`). Made to decide what the spell bars can do on Forever before changing them.
+  - `/tmf cdtest`: the client (build, interface, `WOW_PROJECT_ID`, combat, addon restriction), the APIs the bars use (cooldown and charge durations, duration objects, `SetCooldownFromDurationObject`, `SetTimerDuration`, aura and totem durations, `C_CooldownViewer`), the specialization, Blizzard's windows and their spell lists, and your bars with their entries (up to 15).
+  - `/tmf cdtest <id|name>`: one spell. Name, rank, known (`IsSpellKnown`, `IsPlayerSpell`, CooldownForge), the rank your spellbook gives for that name, cooldown, duration object and whether the game accepts to draw it, charges, ready for CooldownForge.
+  - `/tmf cdtest aura <id|name>`: one buff on you, through every path CooldownForge has: direct read, your buff list (not read in combat), Blizzard's tracked buffs, TMF's register of readable IDs, the game's aura probe (`AuraContainer`), its instance number (`GetAuraDuration`, `GetAuraDataByAuraInstanceID`), and Blizzard's own icon.
+  - `/tmf cdtest combat [...]`: the same, run by itself 1 s into the next fight, then 0.5 s after each cast of the tested spell (3 more times at most), until the fight ends; no typing needed in combat.
+  - The last report is kept in `TomoModForeverDB.cdTestLast` (SavedVariables), to be read or sent after the session. The report is in French.
+
+#### Spell bars: buffs on Forever
+
+What `/tmf cdtest` measured on build 71427: in combat the game hides the player's buffs from addons, and the game's aura probe never drives a TMF cooldown, not even out of combat. The spell bars now keep to cooldowns and leave the buffs to Blizzard's cooldown manager, which sees them and which TMF skins.
+
+- **Changed** - The aura probe is off (`CDF.PROBE_ENABLED = false`, `CDF_Watch.lua`): `CDF.EnsureAuraProbe` returns nil, so no hidden container is built per buff icon any more. Buffs are still followed out of combat through the readable sources.
+- **Removed** - Spell bars sheet: the *Tracked buffs* button of *Create from Blizzard's cooldown lists* (a bar of buff entries is blind in combat). *Essential* and *Utility* stay.
+- **Changed** - The buff tip of the spell bars sheet explains where to follow a buff in combat (the tracked buffs of Blizzard's cooldown manager) and gets an *Open the cooldown manager* button (`TomoMod_Config.OpenCategory("cdm")`). The *Buff mode per spell* card says the mode works out of combat only.
+- **Fixed** - Grimoire: a long info text could end in "..." on one line instead of wrapping, the width of the page not always being resolved when it is built (`W.CreateInfoText`). The text now always wraps (`SetWordWrap`, no line limit) and gets the height of the lines counted for it.
+
 #### Version
 
-- **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`, sixteen lines: `wn_210_reload` for the secure reload, `wn_210_bestiary` for the bestiary in instances and the dungeon feats removed, `wn_210_firstlogin` for the cinematics and the Campfire at a new character's first login, `wn_210_fixes` for the other fixes above, `wn_210_look` for the window look, `wn_210_map` for the dungeon map inside an instance, `wn_210_chatfade` for the chat sidebar on hover, `wn_210_bags` for the coral throw-away marks) in six languages (`Locales\Locale_210.lua`).
+- **Changed** - Version 2.1.0 in both TOC files; What's new entry for 2.1.0 (`wn_210_*`, nineteen lines: `wn_210_reload` for the secure reload, `wn_210_bestiary` for the bestiary in instances and the dungeon feats removed, `wn_210_firstlogin` for the cinematics and the Campfire at a new character's first login, `wn_210_fixes` for the other fixes above, `wn_210_look` for the window look, `wn_210_map` for the dungeon map inside an instance, `wn_210_chatfade` for the chat sidebar on hover, `wn_210_bags` for the coral throw-away marks, `wn_210_cdm` for the cooldown manager's hiding boxes, `wn_210_cdmtest` for `/tomocdm state` and `/tmf cdtest`, `wn_210_cdfbuffs` for the spell bars leaving buffs to the cooldown manager) in six languages (`Locales\Locale_210.lua`).
 
 ## ####################################
 

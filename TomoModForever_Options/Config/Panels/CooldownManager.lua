@@ -116,6 +116,26 @@ local function BuildCooldownManagerTab(parent)
         L["opt_cdm_combat_alpha"], cdm.combatAlpha,           function(v) cdm.combatAlpha = v; ApplyCDM() end)
     y = W.FinalizeCard(card, cy)
 
+    -- [2.1.1] Hiding Blizzard's windows, moved here from the minimap sheet
+    -- (where it sat behind More settings, out of sight but still applied: a
+    -- box ticked once made the whole manager invisible, "nothing happens").
+    -- Always shown, right under the switch, since it decides whether
+    -- anything appears at all.
+    local Hd = TomoMod_CDMHolders
+    local function IsViewerHidden(key) return Hd and Hd.IsViewerHidden and Hd.IsViewerHidden(key) or false end
+    local function SetViewerHidden(key, v) if Hd and Hd.SetViewerHidden then Hd.SetViewerHidden(key, v) end end
+    local cardHide, hy = W.CreateCard(c, L["section_blizzard_cdm_visibility"], y)
+    local _, hy = W.CreateInfoText(cardHide.inner, L["info_blizzard_cdm_visibility"], hy)
+    local _, hy = W.CreateCheckbox(cardHide.inner, L["opt_hide_cdm_essential"],
+        IsViewerHidden("essential"), hy, function(v) SetViewerHidden("essential", v) end)
+    local _, hy = W.CreateCheckbox(cardHide.inner, L["opt_hide_cdm_utility"],
+        IsViewerHidden("utility"), hy, function(v) SetViewerHidden("utility", v) end)
+    local _, hy = W.CreateCheckbox(cardHide.inner, L["opt_hide_cdm_bufficon"],
+        IsViewerHidden("buffIcon"), hy, function(v) SetViewerHidden("buffIcon", v) end)
+    local _, hy = W.CreateCheckbox(cardHide.inner, L["opt_hide_cdm_buffbar"],
+        IsViewerHidden("buffBar"), hy, function(v) SetViewerHidden("buffBar", v) end)
+    y = W.FinalizeCard(cardHide, hy)
+
     -- Placement (Phase 4 — remplace le bouton Edit Mode)
     local cardPrev, cy = W.CreateCard(c, L["section_cdm_placement"], y)
     local _, cy = W.CreateInfoText(cardPrev.inner, L["info_cdm_placement"], cy)
