@@ -119,10 +119,15 @@ A rethink of how TomoMod Forever is set up and set: the settings become the **Gr
 - **Changed** - When the bags are nearly full, the cheapest items worth throwing away (`TomoMod_Triage`, ranked) had the same gold edge and gold rank number as the quest border, so a quest item and a throw-away candidate looked alike. The throw-away edge and rank are now coral (`TRIAGE_COLOR`, `Modules/QOL/Bags/BagSlots.lua`); the gold stays for quest items and quest starters.
 - **Changed** - The *To throw away #N* line of the item tooltip uses the same coral (`Modules/QOL/Forever/Triage.lua`).
 
+#### Loot rolls: no more invisible block after a boss loot
+
+- **Fixed** - After a boss loot in an instance, clicks on the world (camera, click-to-move) were lost in the middle of the screen until a reload. `/fstack` showed `GroupLootContainer`: TMF hid the game's roll frames, but only hid them, so they stayed in the container's list. The container kept its size and stayed shown, an invisible block that caught the mouse. A game roll frame TMF takes over is now taken out of the container (`GroupLootContainer_RemoveFrame`, new `Drop(f)` in `Modules/QOL/Forever/LootRoll.lua`) as well as hidden, and once none of the game's roll frames is left shown, the container is hidden too (`TidyContainer()`, after the `OnShow` hook and after each `HideBlizzardFrames`). The game shows it again for its next roll.
+
 #### Diagnostics: what blocks the mouse
 
 - **New** - `/tmf souris` (`/tmf mouse`): prints the frames under the cursor (`WorldFrame (OK)` when the clicks reach the world) and every visible, mouse-enabled frame covering 30% of the screen or more, with its name (or its named parent), strata, level, size and alpha. `/tmf souris fix` turns the mouse off on those frames (protected ones are left alone in combat), to get the camera and click-to-move back without a reload. Made to track down a report of clicks on the world being lost after a boss loot in an instance.
 - **Fixed** - The first version of the command stopped on *attempt to perform boolean test on a secret boolean value*: some frames (nameplates, unit frames) answer with secret values on this client. Every question asked to a frame now goes through `pcall` and `issecretvalue`; a frame whose answer is secret is skipped.
+- **Changed** - `/tmf souris fix` also turns the mouse off on the frames under the cursor, whatever their size (`WorldFrame` and forbidden frames left out), not only on the ones covering 30% of the screen: an invisible block smaller than that (the game's `GroupLootContainer` after a boss loot) escaped the fix. Without `fix`, the command always ends with the hint: put the cursor on the blocked spot, then `/tmf souris fix`.
 
 #### Cooldown manager: hiding Blizzard's windows
 

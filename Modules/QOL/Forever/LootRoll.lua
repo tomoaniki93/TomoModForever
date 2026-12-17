@@ -110,6 +110,27 @@ local function Unwanted(f)
     return id == nil or active[id] ~= nil
 end
 
+-- [2.1.0] A game roll frame is taken out of GroupLootContainer, not only
+-- hidden. Hidden alone it stayed in the container's list: the container
+-- kept its size and stayed shown, an invisible block over the middle of
+-- the screen that caught the mouse after a boss loot (seen with /fstack:
+-- GroupLootContainer). Once nothing of the game's is left in it, the
+-- container is hidden too; the game shows it again for its next roll.
+local function Drop(f)
+    local c = _G.GroupLootContainer
+    if c and GroupLootContainer_RemoveFrame then pcall(GroupLootContainer_RemoveFrame, c, f) end
+    if f:IsShown() then f:Hide() end
+end
+
+local function TidyContainer()
+    local c = _G.GroupLootContainer
+    if not (c and c:IsShown()) then return end
+    for _, f in ipairs(BlizzardRollFrames()) do
+        if f:IsShown() then return end
+    end
+    c:Hide()
+end
+
 local HideBlizzardFrames
 local hookedFrames = {}
 local function HookFrames()
@@ -117,7 +138,7 @@ local function HookFrames()
         if not hookedFrames[f] and f.HookScript then
             hookedFrames[f] = true
             f:HookScript("OnShow", function(self)
-                if blizzOff and Unwanted(self) then self:Hide() end
+                if blizzOff and Unwanted(self) then Drop(self); TidyContainer() end
             end)
         end
     end
@@ -127,8 +148,9 @@ function HideBlizzardFrames()
     if not blizzOff then return end
     HookFrames()
     for _, f in ipairs(BlizzardRollFrames()) do
-        if f:IsShown() and Unwanted(f) then f:Hide() end
+        if f:IsShown() and Unwanted(f) then Drop(f) end
     end
+    TidyContainer()
 end
 
 local function SetBlizzard(on)

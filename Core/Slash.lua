@@ -409,7 +409,7 @@ Slash.Add({ words = { "pethappy" }, family = "debug", desc = T("humeur du famili
     run = function() Call("TomoMod_UnitFrames", "DebugHappiness") end })
 Slash.Add({ words = { "forge", "cdf" }, family = "debug", desc = T("auras des barres de sorts", "spell bar auras"),
     run = function() Call("TomoMod_CooldownForge", "DumpAura") end })
--- [2.1.1] What the client answers to the spell bars (CDF_IO.lua).
+-- [2.1.0] What the client answers to the spell bars (CDF_IO.lua).
 Slash.Add({ words = { "cdtest" }, family = "debug", args = "[combat] [<sort> | aura <effet>]",
     desc = T("ce que le client répond aux barres de sorts", "what the client answers to the spell bars"),
     run = function(rest, rawRest) Call("TomoMod_CooldownForge", "Probe", rawRest or rest) end })
@@ -513,16 +513,28 @@ Slash.Add({ words = { "souris", "mouse" }, family = "debug", args = "[fix]",
         for _, f in ipairs(big) do print("  " .. MouseDescribe(f)) end
 
         if rest == "fix" then
+            -- [2.1.0] The frame under the cursor counts too, whatever its
+            -- size: an invisible block smaller than 30 %% of the screen (the
+            -- game's GroupLootContainer after a boss loot) escaped the fix.
+            local targets, seen = {}, {}
+            for _, f in ipairs(big) do seen[f] = true; targets[#targets + 1] = f end
+            for _, f in ipairs(foci) do
+                if f and f ~= WorldFrame and not seen[f] and f.EnableMouse
+                   and not (f.IsForbidden and Ask(f, "IsForbidden") ~= false) then
+                    seen[f] = true; targets[#targets + 1] = f
+                end
+            end
             local n = 0
-            for _, f in ipairs(big) do
+            for _, f in ipairs(targets) do
                 local protected = f.IsProtected and Ask(f, "IsProtected") ~= false
                 if not (protected and TMF.InCombat()) and pcall(f.EnableMouse, f, false) then
                     n = n + 1
                 end
             end
             TMF.Print(T("Souris coupée sur %d cadre(s).", "Mouse turned off on %d frame(s)."), n)
-        elseif #big > 0 then
-            TMF.Print(T("/tmf souris fix pour les débloquer.", "/tmf mouse fix to unblock them."))
+        else
+            TMF.Print(T("Curseur sur la zone bloquée, puis /tmf souris fix pour la débloquer.",
+                "Cursor on the blocked spot, then /tmf mouse fix to unblock it."))
         end
     end })
 Slash.Add({ words = { "editdebug" }, family = "debug", desc = T("éléments du mode édition", "edit mode elements"),
