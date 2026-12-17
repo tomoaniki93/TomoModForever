@@ -38,18 +38,47 @@ local function Protected()
     return C and C.IsForever and C.IsForever() or false
 end
 
+local function Secret(v) return issecretvalue ~= nil and issecretvalue(v) end
+
+-- [2.1.1] A protected frame may no longer be anchored to the button it
+-- covers ("Cannot anchor protected frames to regions", seen on the
+-- StaticPopup buttons): the overlay is placed in absolute coordinates on
+-- UIParent instead, from the button's rect. Returns false when the rect
+-- cannot be read (not laid out yet, or secret).
+local function Place(o, v)
+    local l, b, w, h = v:GetRect()
+    if not (l and b and w and h) or Secret(l) or Secret(b) or Secret(w) or Secret(h) then return false end
+    if w <= 0 or h <= 0 then return false end
+    local s = v:GetEffectiveScale() / o:GetEffectiveScale()
+    l, b, w, h = l * s, b * s, w * s, h * s
+    if o._l == l and o._b == b and o._w == w and o._h == h and o:GetNumPoints() > 0 then return true end
+    o._l, o._b, o._w, o._h = l, b, w, h
+    o:ClearAllPoints()
+    o:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", l, b)
+    o:SetSize(w, h)
+    return true
+end
+
 local function Sync(o)
     if InCombatLockdown() then return end
     local v = o.visual
     if o.active and v and v:IsVisible() then
-        o:ClearAllPoints()
-        o:SetAllPoints(v)
         o:SetFrameStrata(v:GetFrameStrata())
         o:SetFrameLevel(math.min((v:GetFrameLevel() or 1) + 20, 9000))
+        Place(o, v)
         o:Show()
     else
         o:Hide()
     end
+end
+
+-- The button can move or resize while shown (a popup being laid out
+-- after OnShow, popups stacking): follow it, out of combat only.
+local function Follow(o)
+    if InCombatLockdown() then return end
+    local v = o.visual
+    if not (o.active and v and v:IsVisible()) then o:Hide() return end
+    Place(o, v)
 end
 
 local function New(visual, pre)
@@ -79,6 +108,7 @@ local function New(visual, pre)
         local f = self.visual and self.visual:GetScript("OnLeave")
         if f then pcall(f, self.visual) end
     end)
+    o:SetScript("OnUpdate", Follow)
     visual:HookScript("OnShow", function() Sync(o) end)
     visual:HookScript("OnHide", function() Sync(o) end)
     overlays[#overlays + 1] = o

@@ -1265,9 +1265,76 @@ _G.TomoMod_CooldownManager = CDM
 -- /tomocdm debug  — prints viewer state, methods, settings
 -- /tomocdm force  — forces horizontal layout on buff icons
 -- =====================================
+-- [2.1.1] /tomocdm state -- the whole chain, viewer by viewer: is
+-- Blizzard's manager on, does each window exist, where is it, how many
+-- icons does it hold and show, which TMF holder is it bound to. Values the
+-- client keeps secret are printed as <secret>, never tested.
+local function CDMState()
+    local P = "|cff00ccffTMF CDM|r "
+    local function Secret(v) return issecretvalue ~= nil and issecretvalue(v) end
+    local function S(v) if Secret(v) then return "<secret>" end return tostring(v) end
+    local function Q(obj, m, ...)
+        if not (obj and obj[m]) then return "-" end
+        local ok, v = pcall(obj[m], obj, ...)
+        return ok and S(v) or "erreur"
+    end
+    local settings = GetSettings()
+    local cvar = C_CVar and C_CVar.GetCVar and C_CVar.GetCVar("cooldownViewerEnabled")
+    print(P .. ("module TMF %s, initialisé %s  -  gestionnaire Blizzard (CVar cooldownViewerEnabled) %s  -  addon Blizzard_CooldownViewer chargé %s"):format(
+        S(settings and settings.enabled), S(isInitialized), S(cvar),
+        S(C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Blizzard_CooldownViewer"))))
+    local hidden = {}
+    for k, v in pairs(settings and settings.hiddenViewers or {}) do if v then hidden[#hidden + 1] = k end end
+    print(P .. "fenêtres masquées par TMF : " .. (#hidden > 0 and table.concat(hidden, ", ") or "aucune"))
+    for _, name in ipairs({ "EssentialCooldownViewer", "UtilityCooldownViewer", "BuffIconCooldownViewer", "BuffBarCooldownViewer" }) do
+        local v = _G[name]
+        if not v then
+            print(P .. name .. " : absente")
+        else
+            local kids = { v:GetChildren() }
+            local shown = 0
+            for _, c in ipairs(kids) do
+                local ok, sh = pcall(c.IsShown, c)
+                if ok and not Secret(sh) and sh then shown = shown + 1 end
+            end
+            local parent = v:GetParent()
+            local pt, rel, rp, x, y = v:GetPoint(1)
+            print(P .. ("%s : affichée %s, visible %s, opacité %s, taille %sx%s, parent %s, ancre %s -> %s %s (%s, %s), icônes %d dont %d affichées"):format(
+                name:gsub("CooldownViewer", ""), Q(v, "IsShown"), Q(v, "IsVisible"), Q(v, "GetAlpha"),
+                S(math.floor((v:GetWidth() or 0) + 0.5)), S(math.floor((v:GetHeight() or 0) + 0.5)),
+                S(parent and parent:GetName() or parent and "sans nom" or "nil"),
+                S(pt), S(rel and rel.GetName and rel:GetName() or rel and "sans nom" or "nil"), S(rp),
+                S(x and math.floor(x)), S(y and math.floor(y)), #kids, shown))
+            local h = Holders and Holders.GetContainer and Holders.GetContainer(v)
+            if h then
+                local hp, _, _, hx, hy = h:GetPoint(1)
+                print(P .. ("   conteneur TMF : affiché %s, visible %s, taille %sx%s, ancre %s (%s, %s)"):format(
+                    Q(h, "IsShown"), Q(h, "IsVisible"), S(math.floor((h:GetWidth() or 0) + 0.5)),
+                    S(math.floor((h:GetHeight() or 0) + 0.5)), S(hp), S(hx and math.floor(hx)), S(hy and math.floor(hy))))
+            else
+                print(P .. "   conteneur TMF : aucun")
+            end
+            for _, c in ipairs(kids) do
+                local ok, sh = pcall(c.IsShown, c)
+                if ok and not Secret(sh) and sh then
+                    local cp, crel, crp, cx, cy = c:GetPoint(1)
+                    print(P .. ("   1re icône affichée : parent %s, ancre %s -> %s %s (%s, %s), opacité %s, taille %s"):format(
+                        S(c:GetParent() and (c:GetParent():GetName() or "sans nom")), S(cp),
+                        S(crel and (crel.GetName and crel:GetName() or "sans nom")), S(crp),
+                        S(cx and math.floor(cx)), S(cy and math.floor(cy)), Q(c, "GetEffectiveAlpha"),
+                        S(math.floor((c:GetWidth() or 0) + 0.5))))
+                    break
+                end
+            end
+        end
+    end
+end
+
 SLASH_TOMOCDMDEBUG1 = "/tomocdm"
 SlashCmdList["TOMOCDMDEBUG"] = function(msg)
-    if msg == "debug" then
+    if msg == "state" or msg == "etat" then
+        CDMState()
+    elseif msg == "debug" then
         print("|cff00ccffTomoMod CDM Debug:|r")
         print("  isInitialized: " .. tostring(isInitialized))
 
@@ -1334,6 +1401,6 @@ SlashCmdList["TOMOCDMDEBUG"] = function(msg)
         end
 
     else
-        print("|cff00ccffTomoMod CDM:|r Commands: debug, force, unlock, preview")
+        print("|cff00ccffTomoMod CDM:|r Commands: state, debug, force, unlock, preview")
     end
 end

@@ -409,6 +409,10 @@ Slash.Add({ words = { "pethappy" }, family = "debug", desc = T("humeur du famili
     run = function() Call("TomoMod_UnitFrames", "DebugHappiness") end })
 Slash.Add({ words = { "forge", "cdf" }, family = "debug", desc = T("auras des barres de sorts", "spell bar auras"),
     run = function() Call("TomoMod_CooldownForge", "DumpAura") end })
+-- [2.1.1] What the client answers to the spell bars (CDF_IO.lua).
+Slash.Add({ words = { "cdtest" }, family = "debug", args = "[combat] [<sort> | aura <effet>]",
+    desc = T("ce que le client répond aux barres de sorts", "what the client answers to the spell bars"),
+    run = function(rest, rawRest) Call("TomoMod_CooldownForge", "Probe", rawRest or rest) end })
 Slash.Add({ words = { "cr" }, family = "debug", desc = T("compteur de résurrections", "battle res counter"),
     run = function() TMF.EditMode.Toggle() end })
 Slash.Add({ words = { "debugbuffs" }, family = "debug", desc = T("trace des buffs ennemis", "enemy buff trace"),
