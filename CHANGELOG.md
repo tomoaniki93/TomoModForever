@@ -1,6 +1,6 @@
 ## ####################################
 
-## CHANGELOG 2.1.0
+## CHANGELOG 2.1.0 - Release
 
 A rethink of how TomoMod Forever is set up and set: the settings become the **Grimoire**, the setup becomes the **Campfire**, every element of the addon gets its own switch, one HUD stays, and the download gets much lighter.
 
