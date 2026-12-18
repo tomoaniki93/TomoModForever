@@ -4,7 +4,7 @@
 
 **TomoModForever** (TMF) is a full interface replacement built for **World of Warcraft: Forever**. It started as a streamlined edition of TomoMod and has grown into an addon of its own. It keeps TomoMod's interface (unit frames, groups, nameplates, castbars, chat, bags, mail, damage meter, skins) and adds a large set of tools made for Forever's levelling, dungeons and world. Everything is drawn in Forever's colours: aged bronze, antique gold and golden yellow.
 
-**Author:** TomoAniki · **Interface:** 16001 · **Version:** 1.4.4 · **Languages:** English, Français, Deutsch, Español, Italiano, Português (BR)
+**Author:** TomoAniki · **Interface:** 16001 · **Version:** 2.1.0 · **Languages:** English, Français, Deutsch, Español, Italiano, Português (BR)
 
 ---
 
