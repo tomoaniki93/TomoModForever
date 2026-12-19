@@ -1,0 +1,84 @@
+name: Release
+
+# Publishes a GitHub release of TomoMod Forever, with the addon zip built by
+# Tools/build_release.py and the matching section of CHANGELOG.md as notes.
+#
+# Two ways to start it:
+#   - Actions tab > Release > Run workflow: takes the version written in
+#     TomoModForever.toc (## Version), creates the tag on the latest commit
+#     of the branch and publishes the release. Nothing to type.
+#   - Pushing a tag yourself (git tag 2.1.1 && git push origin 2.1.1): the
+#     tag must be the same as the ## Version of the .toc, or it stops.
+# A version containing alpha or beta is published as a pre-release.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "[0-9]*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version
+        id: ver
+        run: |
+          version="$(sed -n 's/^## Version:[[:space:]]*//p' TomoModForever.toc | tr -d '\r' | head -n1)"
+          if [ -z "$version" ]; then
+            echo "::error file=TomoModForever.toc::no ## Version line"
+            exit 1
+          fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "$version" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} but the .toc says ${version}: change one of them"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/${version}" >/dev/null 2>&1 \
+             && [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            echo "::error::version ${version} is already released: raise ## Version in the .toc first"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # Same layout as what players install: Tools, CI and repo files out,
+      # sub-addons moved next to the main folder (see .pkgmeta).
+      - name: Build the zip
+        run: python3 Tools/build_release.py --out .release
+
+      # The notes: the "## CHANGELOG <version>" section, up to the next
+      # "## ####" separator. If there is none, a one-line note.
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v="${{ steps.ver.outputs.version }}"
+          awk -v v="$v" '
+            /^## CHANGELOG / { inside = (index($0, "## CHANGELOG " v) == 1); if (inside) next }
+            inside && /^## #+/ { exit }
+            inside { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "TomoMod Forever ${v}." > notes.md
+            echo "::warning file=CHANGELOG.md::no '## CHANGELOG ${v}' section, short notes used"
+          fi
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.ver.outputs.version }}"
+          pre=""
+          case "$v" in *alpha*|*beta*) pre="--prerelease" ;; esac
+          gh release create "$v" .release/*.zip \
+            --title "TomoMod Forever $v" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA" \
+            $pre
